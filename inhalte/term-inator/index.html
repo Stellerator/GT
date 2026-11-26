@@ -269,6 +269,33 @@ button.eqs:hover{background:var(--card2)}
 .status:empty{display:none}
 .wbtn small{hyphens:manual}
 
+/* V07: Protokoll-Check (Schritte zurücksortieren) */
+#puzzle{position:absolute;inset:0;z-index:20;border-radius:var(--r);background:rgba(14,13,28,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.pzhead{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.pztext{max-width:520px;color:var(--mute);font-weight:600;font-size:16px;line-height:1.4}
+.pzchips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:640px;margin-top:8px}
+.pzchip{font-size:30px;font-weight:800;color:var(--cyan);background:var(--card2);border:2px solid rgba(53,214,255,.45);border-radius:16px;padding:10px 18px;min-height:60px;min-width:90px;touch-action:none;cursor:grab;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.pzchip .soft{font-size:.6em}
+.pzchip.sel{border-color:var(--warn);background:rgba(255,194,75,.18)}
+.pzchip.drag{position:relative;z-index:60;cursor:grabbing;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:none}
+.pzchip.shake{animation:shake .45s}
+.pl .st.slot{min-width:84px;min-height:34px;border:2px dashed rgba(53,214,255,.55);border-radius:10px;background:rgba(53,214,255,.07);text-align:center;padding:2px 6px;cursor:pointer}
+.pl .st.slot.placed{border-style:solid;border-color:transparent;background:none;cursor:default}
+.pl .st.slot.wrong{animation:wrongslot .6s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes wrongslot{0%,100%{border-color:rgba(53,214,255,.55)}30%{border-color:var(--bad);background:rgba(255,107,136,.2)}}
+/* V07: Einheiten-Check */
+.ukicker{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.ugiven{font-weight:700;font-size:18px;text-align:center}
+.uopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.uopt{font-size:24px;font-weight:800;min-height:60px;justify-content:center}
+.uopt.right{border-color:var(--ok);background:rgba(62,224,143,.18);color:var(--ok);opacity:1}
+.uopt.wrong{border-color:var(--bad);background:rgba(255,107,136,.12);color:var(--bad);text-decoration:line-through}
+.umsg{text-align:center;color:var(--mute);font-weight:700;min-height:22px}
+.umsg.ok{color:var(--ok);font-size:18px}.umsg.err{color:var(--bad)}
+.wline{text-align:center;margin:2px 0;font-weight:700;color:var(--mute)}
+@media (max-width:820px){.main.pzmode{grid-template-rows:minmax(240px,1fr) auto}.main.pzmode #proto{max-height:52vh}}
+
 </style>
 </head>
 <body>
@@ -1003,22 +1030,21 @@ const WORLDS = [
     learn: { title: 'Faktor rüberziehen', text: 'Zieh einen Faktor über das =. Auf der anderen Seite wird er zum Teiler.', from: 'F = m*a', mv: { type: 'factor', side: 'r', key: 'm', where: 'num' } },
     missions: [
       { eq: 'F = m*a', t: 'a', topic: 'Dynamik' },
-      { eq: 'U = R*I', t: 'R', topic: 'Elektrik' },
-      { eq: 'P = U*I', t: 'I', topic: 'Elektrik' },
-      { eq: 'p = m*v', t: 'm', topic: 'Dynamik' },
-      { eq: 'W = F*s', t: 's', topic: 'Energie' },
-      { eq: 'F = D*Δs', t: 'D', topic: 'Dynamik' },
+      { eq: 'P*t = m*g*h', t: 'h', topic: 'Energie' },
+      { eq: 'E_pot = m*g*h', t: 'g', topic: 'Energie', puzzle: true },
+      { eq: 'W = F*s', t: 'F', topic: 'Energie',
+        units: { given: [['W', 'J'], ['s', 'm']], options: ['J/m', 'J·m', 'm/J', 'J'], calc: '[F] = [W] / [s] = J/m = N' } },
     ],
     boss: { eq: 'E_pot = m*g*h', t: 'h', topic: 'Energie' } },
   { id: 2, name: 'Brüche',
     learn: { title: 'Nenner rüberziehen', text: 'Zieh den Nenner über das =. Auf der anderen Seite wird er zum Faktor.', from: 'v = s/t', mv: { type: 'factor', side: 'r', key: 't', where: 'den' } },
     missions: [
-      { eq: 'v = s/t', t: 's', topic: 'Kinematik' },
-      { eq: 'ρ = m/V', t: 'm', topic: 'Dynamik' },
-      { eq: 'P = W/t', t: 'W', topic: 'Energie' },
       { eq: 'v = s/t', t: 't', topic: 'Kinematik' },
-      { eq: 'ρ = m/V', t: 'V', topic: 'Dynamik' },
-      { eq: 'P = W/t', t: 't', topic: 'Energie' },
+      { eq: 'ρ = m/V', t: 'V', topic: 'Dynamik', puzzle: true },
+      { eq: 'P = W/t', t: 't', topic: 'Energie',
+        units: { given: [['W', 'J'], ['P', 'W']], options: ['J/W', 'W/J', 'J·W', 'W'], calc: '[t] = [W] / [P] = J/W = s' } },
+      { eq: 'a = v/t', t: 't', topic: 'Kinematik',
+        units: { given: [['v', 'm/s'], ['a', 'm/s²']], options: ['s', 's²', 'm', '1/s'], calc: '[t] = [v] / [a] = (m/s) / (m/s²) = s' } },
     ],
     boss: { eq: 'F_G = G*m_1*m_2/r^2', t: 'm_1', topic: 'Dynamik' } },
   { id: 3, name: 'Quadrat und Wurzel',
@@ -1029,7 +1055,7 @@ const WORLDS = [
       { eq: 'P = U^2/R', t: 'R', topic: 'Elektrik' },
       { eq: 'P = U^2/R', t: 'U', topic: 'Elektrik' },
       { eq: 'F_G = G*m_1*m_2/r^2', t: 'r', topic: 'Dynamik' },
-      { eq: 'E_sp = 1/2*D*s^2', t: 's', topic: 'Energie' },
+      { eq: 'E_sp = 1/2*D*s^2', t: 's', topic: 'Energie', puzzle: true },
     ],
     boss: { eq: 'E_kin = 1/2*m*v^2', t: 'v', topic: 'Energie' } },
   { id: 4, name: 'Plus und Minus',
@@ -1039,7 +1065,7 @@ const WORLDS = [
       { eq: 'v = v_0 + a*t', t: 'v_0', topic: 'Kinematik' },
       { eq: 's = s_0 + v*t', t: 'v', topic: 'Kinematik' },
       { eq: 'v = v_0 + a*t', t: 'a', topic: 'Kinematik' },
-      { eq: 'v = v_0 + a*t', t: 't', topic: 'Kinematik' },
+      { eq: 'v = v_0 + a*t', t: 't', topic: 'Kinematik', puzzle: true },
       { eq: 's = 1/2*a*t^2 + v_0*t', t: 'v_0', topic: 'Kinematik' },
     ],
     boss: { eq: 's = 1/2*a*t^2 + v_0*t', t: 'a', topic: 'Kinematik' } },
@@ -1048,7 +1074,7 @@ const WORLDS = [
     missions: [
       { eq: '1/R = 1/R_1 + 1/R_2', t: 'R', topic: 'Elektrik' },
       { eq: '1/f = 1/g + 1/b', t: 'f', topic: 'Optik' },
-      { eq: '1/f = 1/g + 1/b', t: 'g', topic: 'Optik' },
+      { eq: '1/f = 1/g + 1/b', t: 'g', topic: 'Optik', puzzle: true },
       { eq: '1/R = 1/R_1 + 1/R_2', t: 'R_1', topic: 'Elektrik' },
     ],
     boss: { eq: '1/f = 1/g + 1/b', t: 'b', topic: 'Optik' } },
@@ -1079,7 +1105,7 @@ const QUIET = { merge: 'in den Bruch', unmerge: 'aus dem Bruch', mergeall: 'in e
 const QUIET_NOTE = { merge: 'In den Bruch geschrieben.', unmerge: 'Aus dem Bruch geschrieben.', mergeall: 'In einen Bruch geschrieben.', split: 'Vor den Bruch geschrieben.', distribute: 'Ausmultipliziert.', factorout: 'Ausgeklammert.' };
 
 // ---------- Speicher (alles in try/catch) ----------
-const KEY = 'terminator-v1';
+const KEY = 'terminator-v2';   // V07: neue Missionslisten in Welt 1/2 → neuer Spielstand
 let SAVE = { stars: {}, boss: {}, learned: {}, all: false };
 try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) SAVE = Object.assign(SAVE, s); } catch (e) {}
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
@@ -1196,6 +1222,7 @@ function protoRows() {
 function render(fresh) {
   if (!G) return;
   closeWheel(); hideBig();
+  const pz = $('puzzle'); if (pz) pz.remove(); document.querySelector('.main').classList.remove('pzmode');
   const play = $('play');
   play.classList.remove('preview', 'quietpv');
   play.innerHTML = sideHtml(G.eq.l, 'l') + '<button class="eqs" id="eqs" aria-label="Werkzeuge">=</button>' + sideHtml(G.eq.r, 'r');
@@ -1585,15 +1612,116 @@ function copyBtn() {
     try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
   };
 }
+// Nach dem Lösen: ggf. Protokoll-Check (Schritte zurücksortieren) und Einheiten-Check (MC); jeder Fehler kostet einen Stern, mindestens 1 bleibt.
 function win() {
   if (G.boss) return bossWin();
-  const st = G.steps <= G.par ? 3 : G.steps <= G.par + 2 ? 2 : 1;
+  const g0 = G;
+  g0.base = G.steps <= G.par ? 3 : G.steps <= G.par + 2 ? 2 : 1;
+  g0.errP = 0; g0.errU = 0; g0.didP = false; g0.didU = false;
+  const finish = () => { if (G === g0) showWin(); };
+  const units = () => { if (G !== g0) return; if (g0.stage.units) { g0.didU = true; unitCheck(finish); } else finish(); };
+  if (g0.stage.puzzle && protoRows().filter(r => r.step).length >= 2) { g0.didP = true; puzzle(units); } else units();
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const errLine = (name, n) => '<p class="wline">' + name + ': ' + (n ? n + ' Fehler (−' + n + ' ★)' : 'fehlerfrei ✓') + '</p>';
+
+// ---------- Protokoll-Check: Die Schritte wandern in die Mitte und müssen wieder hinter die richtige Zeile ----------
+function puzzle(done) {
+  const g0 = G, rows = protoRows();
+  document.querySelector('.main').classList.add('pzmode');   // Hochformat: Protokoll wird für den Check größer
+  const proto = $('proto'); proto.scrollTop = 0;
+  const sts = [...proto.querySelectorAll('.pl .st')];
+  const items = [];
+  sts.forEach((s, i) => { if (rows[i] && rows[i].step) items.push({ text: rows[i].step, from: s.getBoundingClientRect() }); });
+  sts.forEach((s, i) => { if (rows[i] && rows[i].step) { s.innerHTML = ''; s.className = 'st slot'; s.dataset.slot = i; } });
+  const order = items.map((_, i) => i);
+  if (order.length > 1) { let tries = 0; do shuffle(order); while (order.every((v, i) => v === i) && ++tries < 20); }
+  const box = document.createElement('div'); box.id = 'puzzle';
+  box.innerHTML = '<div class="pzhead">Protokoll-Check</div>' +
+    '<div class="pztext">Wohin gehört welcher Schritt? Zieh jeden Schritt hinter die Zeile im Protokoll, auf die er angewendet wurde. Jeder Fehler kostet einen Stern.</div>' +
+    '<div class="pzchips">' + order.map(k => '<button class="pzchip" data-k="' + k + '">' + stepHtml(items[k].text) + '</button>').join('') + '</div>';
+  document.querySelector('.stage').appendChild(box);
+  note('');
+  const chips = [...box.querySelectorAll('.pzchip')];
+  if (!REDUCED) chips.forEach(c => {   // Flug vom Protokoll in die Mitte
+    const it = items[+c.dataset.k], to = c.getBoundingClientRect();
+    c.animate([{ transform: 'translate(' + (it.from.left - to.left) + 'px,' + (it.from.top - to.top) + 'px) scale(.6)', opacity: .4 }, { transform: 'none', opacity: 1 }],
+      { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 150 + 120 * +c.dataset.k, fill: 'backwards' });
+  });
+  let pick = null;
+  const select = c => { chips.forEach(x => x.classList.remove('sel')); pick = c; if (c) c.classList.add('sel'); };
+  const place = (c, slot) => {
+    if (G !== g0 || !slot || slot.classList.contains('placed')) return;
+    const want = rows[+slot.dataset.slot].step, it = items[+c.dataset.k];
+    if (it.text === want) {
+      slot.innerHTML = stepHtml(want); slot.classList.add('placed', 'stamp'); c.remove(); select(null);
+      if (!box.querySelector('.pzchip')) {
+        note(g0.errP ? 'Protokoll wieder vollständig.' : 'Protokoll fehlerfrei zurücksortiert ✓');
+        setTimeout(() => { box.remove(); document.querySelector('.main').classList.remove('pzmode'); if (G === g0) done(); }, REDUCED ? 200 : 700);
+      }
+    } else {
+      g0.errP++; select(null);
+      c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      slot.classList.remove('wrong'); void slot.offsetWidth; slot.classList.add('wrong');
+      note('Falsch – dieser Schritt gehört nicht hinter diese Zeile. Das kostet einen Stern.', true);
+    }
+  };
+  proto.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => { if (pick) place(pick, s); }));
+  chips.forEach(c => {
+    c.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const x0 = e.clientX, y0 = e.clientY; let drag = false;
+      try { c.setPointerCapture(e.pointerId); } catch (er) {}
+      const mv = ev => {
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!drag && Math.hypot(dx, dy) > 6) { drag = true; c.classList.add('drag'); select(null); }
+        if (drag) c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      };
+      const up = ev => {
+        c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+        c.classList.remove('drag'); c.style.transform = '';
+        if (!drag) { select(pick === c ? null : c); return; }
+        const slot = document.elementsFromPoint(ev.clientX, ev.clientY).map(el => el.closest && el.closest('.slot')).find(Boolean);
+        if (slot) place(c, slot);
+      };
+      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    });
+  });
+}
+
+// ---------- Einheiten-Check: Einheit der umgestellten Größe per Multiple Choice ----------
+function unitCheck(done) {
+  const g0 = G, U = g0.stage.units;
+  $('modal').innerHTML = '<div class="ukicker">Einheiten-Check</div><h2>Welche Einheit hat ' + rv(g0.target) + '?</h2>' +
+    '<div class="sol">' + eqHtml(g0.eq) + '</div>' +
+    '<p class="ugiven">Gegeben: ' + U.given.map(([v, u]) => '[' + rv(v) + '] = ' + esc(u)).join(' &nbsp;·&nbsp; ') + '</p>' +
+    '<div class="uopts">' + shuffle(U.options.slice()).map(o => '<button class="btn uopt" data-u="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>' +
+    '<p class="umsg" id="umsg">Jede falsche Antwort kostet einen Stern.</p><div class="mrow" id="urow"></div>';
+  $('ov').style.display = 'flex';
+  balance($('modal'));
+  document.querySelectorAll('.uopt').forEach(b => b.onclick = () => {
+    if (b.dataset.u === U.options[0]) {
+      b.classList.add('right');
+      document.querySelectorAll('.uopt').forEach(x => { x.disabled = true; });
+      $('umsg').className = 'umsg ok'; $('umsg').textContent = U.calc + ' ✓';
+      $('urow').innerHTML = '<button class="btn primary" id="uNext">Weiter →</button>';
+      $('uNext').onclick = () => { closeOv(); done(); };
+    } else {
+      g0.errU++; b.classList.add('wrong'); b.disabled = true;
+      $('umsg').className = 'umsg err'; $('umsg').textContent = 'Leider nicht – ein Stern weniger. Versuch es noch einmal.';
+    }
+  });
+}
+
+function showWin() {
+  const st = Math.max(1, G.base - G.errP - G.errU);
   const key = G.stage.key;
   SAVE.stars[key] = Math.max(st, SAVE.stars[key] || 0); persist();
   const nx = nextAfter(G.stage);
   $('modal').innerHTML = '<h2>Geschafft!</h2>' +
     '<div class="big-stars">' + [1, 2, 3].map(i => '<span class="' + (i <= st ? '' : 'off') + '">★</span>').join('') + '</div>' +
-    '<p style="color:var(--mute);text-align:center">' + G.steps + ' Züge · Ziel ' + G.par + (st < 3 ? ' – mit ' + G.par + ' Zügen gibt es drei Sterne.' : '') + '</p>' +
+    '<p style="color:var(--mute);text-align:center">' + G.steps + ' Züge · Ziel ' + G.par + (G.base < 3 ? ' – mit ' + G.par + ' Zügen gibt es drei Sterne.' : '') + '</p>' +
+    (G.didP ? errLine('Protokoll-Check', G.errP) : '') + (G.didU ? errLine('Einheiten-Check', G.errU) : '') +
     wayHtml() +
     '<div class="mrow"><button class="btn" id="mCopy">Protokoll kopieren</button><button class="btn" id="mMap">Karte</button>' +
     (nx ? '<button class="btn primary" id="mNext">' + (nx.boss ? 'Zum Endgegner →' : 'Weiter →') + '</button>' : '') + '</div>';
@@ -1774,7 +1902,7 @@ function teacher() {
 }
 
 showMap();
-window.TU_DEBUG = { startStage, goStage, doMove, get G() { return G; }, get SAVE() { return SAVE; }, STAGES };
+window.TU_DEBUG = { startStage, goStage, doMove, protoRows, stepHtml, get G() { return G; }, get SAVE() { return SAVE; }, STAGES };
 })();
 
 </script>

@@ -1,5 +1,5 @@
 /* GT-Portal Service Worker – Version und Dateiliste setzt bauen.js ein */
-const VERSION = '20261126-c49892f';
+const VERSION = '20261126-8ca1572';
 const FILES = ["./","assets/apple-touch-icon.png","assets/icon-192.png","assets/icon-512.png","assets/standard-folien.svg","assets/standard-spiel.svg","assets/standard-zusammenfassung.svg","index.html","inhalte/kupplung/icon.svg","inhalte/kupplung/index.html","inhalte/redline/icon.svg","inhalte/rueckstoss/icon.svg","inhalte/rueckstoss/index.html","inhalte/term-inator/icon.svg","inhalte/term-inator/index.html","manifest.webmanifest"];
 const CACHE = 'gt-' + VERSION;
 
