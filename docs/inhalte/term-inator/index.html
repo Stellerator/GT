@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>TERM-INATOR</title>
+<style>
+:root{
+  --bg:#0b0b14; --card:#171726; --card2:#1f1f33; --card3:#292945; --line:rgba(255,255,255,.09);
+  --txt:#f5f5ff; --mute:#aeaecd; --dim:#8d8daf;
+  --brand:#7c5cff; --brand2:#ff5caa; --cyan:#35d6ff; --ok:#3ee08f; --bad:#ff6b88; --warn:#ffc24b;
+  --grad:linear-gradient(135deg,#7c5cff 0%,#b55cff 48%,#ff5caa 100%);
+  --r:22px; --r2:16px;
+  --font:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--txt);font-family:var(--font);font-size:16px;overscroll-behavior:none;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+body{user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;min-height:60px}
+header h1{font-size:20px;margin:0;flex:1;font-weight:800;letter-spacing:.01em}
+header h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.icon-btn{width:44px;height:44px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:18px;display:grid;place-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:16px;font-weight:800;font-size:16px;background:var(--card2);border:1px solid var(--line)}
+.btn.primary{background:var(--grad);border:0}
+.btn:disabled{opacity:.35}
+.btn.pulse{box-shadow:0 0 0 3px var(--cyan);animation:pulse 1s infinite}
+.chip{min-height:44px;padding:0 16px;border-radius:999px;background:var(--card);border:1px solid var(--line);font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.chip.on{background:var(--grad);border-color:transparent}
+.stars{color:var(--warn);letter-spacing:1px;font-size:14px}
+.stars .off{color:#47476b}
+
+/* Menü */
+#menu{flex:1;overflow:auto;padding:4px 14px 30px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.lcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px}
+.lcard .fm{font-size:26px;min-height:70px;display:flex;align-items:center;justify-content:center;background:var(--card2);border-radius:var(--r2);margin-bottom:10px}
+.lcard .tp{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--dim);margin-bottom:6px}
+.lcard .tg{display:flex;flex-wrap:wrap;gap:8px}
+.lcard .chip{min-height:46px;flex-direction:column;gap:0;justify-content:center;padding:2px 14px;border-radius:16px}
+.lcard .chip .stars{font-size:11px}
+
+/* Spiel */
+#game{flex:1;display:none;min-height:0;flex-direction:column}
+.info{display:flex;align-items:center;gap:10px;padding:0 14px 8px;flex-wrap:wrap}
+.pill{padding:6px 12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);font-weight:800;font-size:14px;color:var(--mute)}
+.main{flex:1;display:grid;grid-template-columns:1fr 280px;gap:12px;padding:0 14px 14px;min-height:0}
+@media (max-width:820px){.main{grid-template-columns:1fr;grid-template-rows:1fr 150px}}
+.stage{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);display:flex;flex-direction:column;min-height:0}
+#play{flex:1;display:flex;align-items:center;justify-content:center;gap:26px;padding:10px;touch-action:none;overflow:auto;font-size:44px}
+.side{min-width:130px;min-height:120px;padding:14px 18px;border-radius:24px;border:3px dashed transparent;display:flex;align-items:center;justify-content:center;transition:border-color .15s,background .15s}
+.side.drop{border-color:var(--cyan);background:rgba(53,214,255,.08)}
+.eqs{font-size:1.2em;font-weight:800;transition:transform .25s;cursor:pointer;padding:6px}
+.eqs.pop{animation:pop .5s}
+.row{display:inline-flex;align-items:center;gap:.18em;justify-content:center}
+.row.wrap{gap:.1em}
+.atom{display:inline-flex;align-items:center;padding:.06em .22em;border-radius:.3em;background:var(--card2);border:2px solid var(--line);touch-action:none;cursor:grab;min-width:44px;min-height:44px;justify-content:center;transition:background .15s,border-color .15s}
+.atom.static{background:transparent;border-color:transparent;cursor:default;min-width:0}
+.atom.target{background:rgba(124,92,255,.35);border-color:var(--brand)}
+.atom.lifted{opacity:.25}
+.atom.hint{animation:pulse 1s infinite;border-color:var(--cyan)}
+.ghost{position:fixed;left:0;top:0;z-index:50;pointer-events:none;background:var(--card3);border-radius:.3em;box-shadow:0 14px 34px rgba(0,0,0,.5);font-size:44px;padding:.06em .22em;transition:none}
+.ghost.back{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+.var{font-family:"Times New Roman",Cambria,serif;font-style:italic;font-weight:600}
+.var sub{font-size:.6em;font-style:normal;line-height:0;position:relative;top:.15em}
+.num{font-weight:700;font-variant-numeric:tabular-nums}
+.dot{opacity:.55;padding:0 .08em}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle}
+.frac>.n{padding:0 .15em .06em;border-bottom:.07em solid currentColor;display:flex;align-items:center;gap:.15em;justify-content:center;min-width:100%}
+.frac>.d{padding:.06em .15em 0;display:flex;align-items:center;gap:.15em;justify-content:center}
+.sqrt{position:relative;display:inline-flex;align-items:stretch;padding-left:.62em;margin:.08em .04em}
+.sqrt>.rad{position:absolute;left:0;top:0;width:.62em;height:100%;overflow:visible}
+.sqrt>.rc{border-top:2px solid currentColor;padding:.1em .12em 0 .1em;display:inline-flex;align-items:center}
+sup{font-size:.6em;line-height:0;position:relative;top:-.15em}
+.sgn{padding:0 .1em;opacity:.8}
+.note{min-height:44px;padding:8px 16px;color:var(--mute);font-weight:600;font-size:15px}
+.note.err{color:var(--warn)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap;padding:10px 14px;border-top:1px solid var(--line)}
+.ctrl .sp{flex:1}
+#proto{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;overflow:auto;font-size:20px;min-height:0}
+#proto h3{margin:0 0 8px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.pl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--line)}
+.pl .st{font-size:14px;color:var(--cyan);font-weight:800;white-space:nowrap}
+.pl .row{font-size:.9em}
+.pl .eqs{font-size:1em;cursor:default;padding:0 4px}
+
+/* Overlays */
+.ov{position:fixed;inset:0;background:rgba(5,5,12,.75);display:none;align-items:center;justify-content:center;z-index:40;padding:16px}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:26px;max-width:560px;width:100%;padding:22px;max-height:92vh;overflow:auto}
+.modal h2{margin:0 0 8px}
+.rule{display:flex;gap:12px;align-items:center;background:var(--card2);border-radius:var(--r2);padding:12px;margin:10px 0;font-weight:600}
+.rule .demo{font-size:26px;min-width:120px;text-align:center}
+.rule .arrow{animation:nudge 1.6s infinite}
+.sol{font-size:20px;background:var(--card2);border-radius:var(--r2);padding:10px 14px;margin:10px 0;max-height:34vh;overflow:auto}
+.big-stars{font-size:46px;text-align:center;color:var(--warn)}
+.big-stars .off{color:#47476b}
+.big-stars span{display:inline-block;animation:pop .6s both}
+.big-stars span:nth-child(2){animation-delay:.15s}.big-stars span:nth-child(3){animation-delay:.3s}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;justify-content:flex-end}
+/* Kürzen / Summanden / Auswahl */
+.atom.term{gap:.08em}
+.cell{display:inline-flex;align-items:center;justify-content:center;padding:.02em .14em;border-radius:.25em;border:2px solid transparent;min-width:36px;min-height:40px}
+.cell.target{background:rgba(124,92,255,.35);border-color:var(--brand)}
+.cell.static{min-width:0}
+.sel{border-color:var(--warn)!important;background:rgba(255,194,75,.22)!important}
+.cell.hint{animation:pulse 1s infinite;border-color:var(--cyan)}
+.side.hintside{border-color:var(--cyan);animation:pulse 1s infinite}
+button.eqs{font-size:inherit;color:inherit;min-width:56px;min-height:56px;border-radius:18px}
+button.eqs:hover{background:var(--card2)}
+.eqs.hint{animation:pulse 1s infinite;box-shadow:0 0 0 3px var(--cyan)}
+
+
+/* Vorschau beim Ziehen */
+#play.preview .side{opacity:.9}
+#play.preview .side.dest{border-color:var(--cyan);background:rgba(53,214,255,.07)}
+#play.preview .atom{cursor:grabbing}
+.atom.new,.cell.new{border:2px dashed var(--cyan)!important;background:rgba(53,214,255,.16)!important;color:#bff1ff}
+.side.newbar .frac>.n{border-bottom-style:dashed;border-bottom-color:var(--cyan)}
+.ghost.faint{opacity:.35}
+
+/* Rad-Menü */
+#wheel{position:fixed;inset:0;z-index:45;pointer-events:none;display:none}
+.wbtn{position:fixed;width:64px;height:64px;border-radius:50%;pointer-events:auto;background:var(--card3);border:1px solid rgba(255,255,255,.18);box-shadow:0 10px 26px rgba(0,0,0,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;animation:wpop .22s cubic-bezier(.3,1.5,.5,1) both}
+.wbtn b{font-size:17px;line-height:1.05;font-family:"Times New Roman",Cambria,serif}
+.wbtn small{font-size:9.5px;font-weight:800;color:var(--mute);letter-spacing:.01em;line-height:1.05;max-width:60px;text-align:center}
+.wbtn:active{transform:scale(.92)}
+.picker{position:fixed;width:340px;pointer-events:auto;background:var(--card3);border:1px solid rgba(255,255,255,.18);border-radius:20px;padding:12px;box-shadow:0 14px 34px rgba(0,0,0,.55);display:flex;flex-wrap:wrap;gap:8px;animation:wpop .2s both}
+.picker .ph{width:100%;font-size:13px;font-weight:800;color:var(--mute)}
+.pchip{min-width:52px;min-height:48px;padding:0 10px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:22px;font-weight:700}
+@keyframes wpop{from{opacity:0;transform:scale(.4)}to{opacity:1;transform:none}}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(53,214,255,.6)}50%{box-shadow:0 0 0 8px rgba(53,214,255,0)}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.35)}100%{transform:scale(1)}}
+@keyframes nudge{0%,100%{transform:translateX(0)}50%{transform:translateX(10px)}}
+@keyframes enter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.enter{animation:enter .3s ease}
+
+/* Protokoll: Kommandostrich-Schritt hinter der Gleichung, auf die er angewendet wird */
+.pl{border-radius:10px;padding:6px 6px}
+.pl .st{font-size:16px;color:var(--cyan);font-weight:800;white-space:nowrap;display:inline-block}
+.kbar{display:inline-block;margin-right:.18em;opacity:.9}
+.soft{color:var(--dim);font-weight:700;font-size:.82em;white-space:normal}
+.pl .st .soft{display:inline-block;max-width:96px;text-align:right}
+.pending{visibility:hidden}
+.st.stamp{animation:stamp .5s cubic-bezier(.3,1.6,.5,1)}
+.pl.flash{animation:flash 1.1s ease}
+.pl.enter{animation:enter .35s ease}
+@keyframes stamp{0%{transform:scale(1.9)}100%{transform:scale(1)}}
+@keyframes flash{0%{background:rgba(53,214,255,.38)}100%{background:transparent}}
+
+/* großer Schritt am Rand während des Ziehens */
+#bigstep{position:absolute;left:0;top:50%;transform:translate(12px,-50%) scale(.9);transform-origin:0 50%;font-size:54px;font-weight:800;color:var(--cyan);
+  pointer-events:none;opacity:0;transition:opacity .18s,transform .22s cubic-bezier(.3,1.5,.5,1);text-shadow:0 0 24px rgba(53,214,255,.55);white-space:nowrap;z-index:5}
+#bigstep.show{opacity:1;transform:translate(0,-50%) scale(1)}
+#bigstep.instant{transition:none}
+#bigstep.softbig,.flystep.softbig{font-size:30px}
+#bigstep .soft,.flystep .soft{color:#9fe9ff;font-size:1em}
+.flystep{position:fixed;z-index:60;pointer-events:none;color:var(--cyan);font-weight:800;white-space:nowrap;transform-origin:0 0;
+  text-shadow:0 0 18px rgba(53,214,255,.8),0 0 40px rgba(124,92,255,.6)}
+.flystep.trail{color:#b9a6ff;text-shadow:0 0 14px rgba(124,92,255,.8)}
+@media (max-width:820px){#bigstep{font-size:42px}}
+
+/* ½ vor dem Bruch: sieht aus wie ein normaler Bruch (intern eigener Faktor) */
+.kcard{display:inline-flex;align-items:center}
+.kcard.hint{animation:pulse 1s infinite;border-radius:.3em}
+/* Umschreiben in der Vorschau: ohne Hervorhebung, nur leiser Text am Rand */
+#bigstep.quiet{font-size:19px;font-weight:700;color:var(--mute);text-shadow:none}
+
+/* = und − sitzen in der Schrift etwas unter der Boxmitte: bei Brüchen auf Höhe des Bruchstrichs anheben */
+.row:has(.frac) > .eqs, #play:has(.frac) > .eqs{position:relative;top:-.1em}
+.row:has(> .frac) > .sgn, .term:has(.frac) > .sgn{position:relative;top:-.1em}
+
+/* ===== V05: Karte (Startbildschirm) ===== */
+#menu{max-width:860px;margin:0 auto;width:100%}
+.maptop{display:flex;gap:8px;justify-content:flex-end;margin:2px 0 12px}
+.mcard{display:flex;align-items:center;gap:18px;background:var(--card);border:2px solid var(--brand);border-radius:26px;padding:20px 22px;box-shadow:0 14px 40px rgba(124,92,255,.18)}
+.mcard.isboss{border-color:var(--bad);box-shadow:0 14px 40px rgba(255,107,136,.2)}
+.mbody{flex:1;min-width:0}
+.mlabel{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--cyan)}
+.mcard.isboss .mlabel{color:var(--bad)}
+.mformula{font-size:40px;margin:10px 0 8px}
+.mgoal{color:var(--mute);font-weight:700}
+.mgo{min-height:60px;font-size:19px;padding:0 26px}
+.mrobot{width:86px;flex:none}
+.worlds{display:grid;gap:10px;margin-top:18px}
+.wrow{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px 14px;flex-wrap:wrap}
+.wrow.wlocked{opacity:.45}
+.wname{width:250px;font-weight:800;white-space:nowrap}
+.wname b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--card3);margin-right:6px}
+.wok{color:var(--ok)}
+.dots{display:flex;gap:8px;flex-wrap:wrap;flex:1}
+.mdot{width:46px;height:46px;border-radius:50%;background:var(--card2);border:2px solid var(--line);font-weight:800;font-size:14px;color:var(--mute);display:grid;place-items:center;letter-spacing:-1px}
+.mdot.done{background:rgba(62,224,143,.16);border-color:rgba(62,224,143,.55);color:var(--warn);font-size:11px}
+.mdot.cur{border-color:var(--cyan);color:var(--txt);animation:pulse 1.4s infinite}
+.mdot.locked{opacity:.4}
+.mdot.bossdot{border-radius:14px;font-size:20px}
+.mdot.bossdot.done{font-size:20px}
+@media (max-width:620px){.mcard{flex-wrap:wrap}.mformula{font-size:32px}.wname{width:100%}.mgo{width:100%}}
+
+/* ===== Spiel: Kopfzeile ===== */
+.bosspill{border-color:rgba(255,107,136,.5);color:#ffb3c2}
+.ptopic{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);align-self:center}
+
+/* ===== Endgegner ===== */
+#bossbar{align-items:center;gap:14px;padding:10px 16px 0}
+.rbwrap{width:78px;flex:none}
+.bbtext{display:flex;flex-direction:column;gap:3px}
+.bbtext b{color:var(--bad);letter-spacing:.08em}
+.bbtext span{font-size:13px;color:var(--mute);font-weight:700}
+.cells{display:flex;gap:5px;margin-top:3px}
+.cells i{width:26px;height:12px;border-radius:4px;background:var(--cyan);box-shadow:0 0 10px rgba(53,214,255,.5)}
+.cells i.used{background:var(--card3);box-shadow:none}
+.robot{width:100%;height:auto;overflow:visible;animation:bob 2.4s ease-in-out infinite}
+.robot .rb-skin{fill:#4f5470;stroke:#9aa0b8;stroke-width:3}
+.robot .rb-visor{fill:#12131c}
+.robot .rb-eye{fill:#ff3b4e;filter:drop-shadow(0 0 6px #ff3b4e);transform-box:fill-box;transform-origin:center;animation:eye 1.8s ease-in-out infinite}
+.robot .rb-tip{fill:#ff3b4e}
+.robot .rb-grill line{stroke:#9aa0b8;stroke-width:3;stroke-linecap:round}
+.robot .rb-bolt rect,.robot .rb-jaw rect{fill:#3c4056;stroke:#9aa0b8;stroke-width:2}
+.robot .crack{fill:none;stroke:#0b0b14;stroke-width:3;stroke-linecap:round;opacity:0;transition:opacity .3s}
+.robot.show-c1 .c1,.robot.show-c2 .c2,.robot.show-c3 .c3{opacity:1}
+.robot g{transform-box:fill-box;transform-origin:center;transition:transform .8s cubic-bezier(.3,.6,.4,1),opacity .8s}
+.robot.hit{animation:hit .45s ease}
+.robot.boom{animation:none}
+.robot.boom .rb-ant{transform:translate(-30px,-50px) rotate(-70deg);opacity:0}
+.robot.boom .rb-l{transform:translate(-40px,20px) rotate(-90deg);opacity:0}
+.robot.boom .rb-r{transform:translate(40px,20px) rotate(90deg);opacity:0}
+.robot.boom .rb-jaw{transform:translate(0,40px) rotate(25deg);opacity:0}
+.robot.boom .rb-head{transform:translate(0,14px) rotate(-12deg)}
+.robot.boom .rb-eye{fill:#3a3d52;filter:none;animation:none}
+.robot.laugh .rb-eye{animation:glare .5s ease-in-out infinite alternate}
+.robot.laugh{animation:shake .35s ease-in-out infinite}
+.bossend{width:150px;margin:0 auto 4px}
+.bosstitle{text-align:center;font-size:30px;background:linear-gradient(135deg,#35d6ff,#7c5cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bosstitle.lose{background:none;color:var(--bad)}
+.flash-screen{position:fixed;inset:0;z-index:70;pointer-events:none;animation:flashout .9s ease forwards}
+.flash-screen.white{background:#fff}
+.flash-screen.red{background:#ff2d4a}
+@keyframes flashout{0%{opacity:.75}100%{opacity:0}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@keyframes eye{0%,100%{opacity:1}50%{opacity:.7}}
+@keyframes glare{from{transform:scale(1)}to{transform:scale(1.6)}}
+@keyframes hit{0%{transform:translateX(0)}20%{transform:translateX(-7px) rotate(-4deg)}50%{transform:translateX(6px) rotate(3deg)}100%{transform:none}}
+@keyframes shake{0%,100%{transform:rotate(0)}50%{transform:rotate(3deg) translateY(-2px)}}
+
+/* ===== Lernkarten ===== */
+.ltag{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--cyan)}
+.ltext{color:var(--mute);font-weight:600}
+.ltext.small{font-size:14px}
+.ldemo{position:relative;height:150px;margin:12px 0;background:var(--card2);border-radius:var(--r2);overflow:hidden;font-size:30px}
+.ldemo .lA,.ldemo .lB{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:12px}
+.ldemo .side{min-width:0;min-height:0;padding:4px 8px}
+.ldemo .atom{min-width:36px;min-height:36px;cursor:default}
+.ldemo .lA{animation:lA 5s infinite}
+.ldemo .lB{animation:lB 5s infinite}
+.ldemo .lstep{position:absolute;right:14px;top:10px;font-size:22px;font-weight:800;color:var(--cyan);animation:lB 5s infinite}
+.ldemo .pick{border-color:var(--cyan);background:rgba(53,214,255,.18);animation:pickmove 5s infinite}
+@keyframes lA{0%,42%{opacity:1}50%,94%{opacity:0}100%{opacity:1}}
+@keyframes lB{0%,44%{opacity:0}52%,92%{opacity:1}100%{opacity:0}}
+@keyframes pickmove{0%,10%{transform:none}35%{transform:translateY(-10px) scale(1.12)}45%,100%{transform:none}}
+.lhelp{background:var(--card2);border-radius:var(--r2);padding:10px 12px;margin:10px 0}
+.lhelp .ldemo{background:var(--card);height:120px;font-size:24px}
+.tinput{width:100%;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--txt);font-size:22px;padding:0 14px;font-weight:800;letter-spacing:.1em;user-select:text;-webkit-user-select:text}
+.terr{color:var(--bad);min-height:20px;font-weight:700}
+
+/* V06: Statuszeile (warum noch nicht gelöst) */
+.status{padding:0 16px 8px;color:var(--warn);font-weight:800;font-size:15px;min-height:0}
+.status:empty{display:none}
+.wbtn small{hyphens:manual}
+
+/* V07: Protokoll-Check (Schritte zurücksortieren) */
+#puzzle{position:absolute;inset:0;z-index:20;border-radius:var(--r);background:rgba(14,13,28,.94);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center}
+.pzhead{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.pztext{max-width:520px;color:var(--mute);font-weight:600;font-size:16px;line-height:1.4}
+.pzchips{display:flex;flex-wrap:wrap;gap:14px;justify-content:center;max-width:640px;margin-top:8px}
+.pzchip{font-size:30px;font-weight:800;color:var(--cyan);background:var(--card2);border:2px solid rgba(53,214,255,.45);border-radius:16px;padding:10px 18px;min-height:60px;min-width:90px;touch-action:none;cursor:grab;box-shadow:0 10px 26px rgba(0,0,0,.45)}
+.pzchip .soft{font-size:.6em}
+.pzchip.sel{border-color:var(--warn);background:rgba(255,194,75,.18)}
+.pzchip.drag{position:relative;z-index:60;cursor:grabbing;box-shadow:0 18px 40px rgba(0,0,0,.6);transition:none}
+.pzchip.shake{animation:shake .45s}
+.pl .st.slot{min-width:84px;min-height:34px;border:2px dashed rgba(53,214,255,.55);border-radius:10px;background:rgba(53,214,255,.07);text-align:center;padding:2px 6px;cursor:pointer}
+.pl .st.slot.placed{border-style:solid;border-color:transparent;background:none;cursor:default}
+.pl .st.slot.wrong{animation:wrongslot .6s}
+@keyframes shake{0%,100%{transform:none}20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+@keyframes wrongslot{0%,100%{border-color:rgba(53,214,255,.55)}30%{border-color:var(--bad);background:rgba(255,107,136,.2)}}
+/* V07: Einheiten-Check */
+.ukicker{font-size:13px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:var(--cyan)}
+.ugiven{font-weight:700;font-size:18px;text-align:center}
+.uopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.uopt{font-size:24px;font-weight:800;min-height:60px;justify-content:center}
+.uopt.right{border-color:var(--ok);background:rgba(62,224,143,.18);color:var(--ok);opacity:1}
+.uopt.wrong{border-color:var(--bad);background:rgba(255,107,136,.12);color:var(--bad);text-decoration:line-through}
+.umsg{text-align:center;color:var(--mute);font-weight:700;min-height:22px}
+.umsg.ok{color:var(--ok);font-size:18px}.umsg.err{color:var(--bad)}
+.wline{text-align:center;margin:2px 0;font-weight:700;color:var(--mute)}
+@media (max-width:820px){.main.pzmode{grid-template-rows:minmax(240px,1fr) auto}.main.pzmode #proto{max-height:52vh}}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="icon-btn" id="bBack" style="display:none" aria-label="Menü">←</button>
+    <h1><span>TERM-INATOR</span></h1>
+    <button class="icon-btn" id="bHelp" aria-label="Regeln">?</button>
+  </header>
+  <div id="menu"></div>
+  <div id="game">
+    <div class="info" id="info"></div>
+    <div class="main">
+      <div class="stage">
+        <div id="bossbar" style="display:none"></div>
+        <div id="play"></div>
+        <div id="bigstep" aria-live="polite"></div>
+        <div class="note" id="note"></div>
+        <div class="status" id="status"></div>
+        <div class="ctrl" id="ctrl"></div>
+      </div>
+      <div id="proto"></div>
+    </div>
+  </div>
+</div>
+<div id="wheel"></div>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<script>
+/* Termumformer – Gleichungs-Engine (rein, ohne UI). Läuft im Browser und in Node.
+   Kanonische Form eines Produkts/Bruchs: { s:±1, np, dq, n:[{key,base,exp}], d:[...] }
+   (Vorzeichen, Zahl im Zähler, Zahl im Nenner, Faktoren oben, Faktoren unten).
+   Zähler und Nenner werden NICHT automatisch gekürzt – das macht der Mensch (Zug „cancel“). */
+(function (root) {
+'use strict';
+
+// ---------- Knoten ----------
+const N = v => ({ t: 'n', v }), V = name => ({ t: 'v', name });
+const SUM = a => ({ t: 'sum', a }), PROD = a => ({ t: 'prod', a });
+const FRAC = (n, d) => ({ t: 'frac', n, d }), POW = (b, e) => ({ t: 'pow', b, e });
+const SQRT = a => ({ t: 'sqrt', a }), NEG = a => ({ t: 'neg', a });
+
+const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a || 1; };
+const lcm = (a, b) => a / gcd(a, b) * b;
+function toRat(x) {
+  if (Number.isInteger(x)) return { p: x, q: 1 };
+  let q = 1; while (Math.abs(Math.round(x * q) - x * q) > 1e-9 && q < 1e9) q *= 10;
+  const p = Math.round(x * q), g = gcd(p, q); return { p: p / g, q: q / g };
+}
+
+// ---------- Serialisierung (Schlüssel) ----------
+function ser(n) {
+  switch (n.t) {
+    case 'n': return String(n.v);
+    case 'v': return n.name;
+    case 'neg': return '-' + ser(n.a);
+    case 'sum': return '(' + n.a.map(ser).sort().join('+') + ')';
+    case 'prod': return '[' + n.a.map(ser).sort().join('*') + ']';
+    case 'frac': return '{' + ser(n.n) + '/' + ser(n.d) + '}';
+    case 'pow': return ser(n.b) + '^' + n.e;
+    case 'sqrt': return '√' + ser(n.a);
+  }
+}
+
+// ---------- kanonische Form ----------
+// k = „lose Bruchkarte“ (z. B. das ½ in ½·a·t²): { p, q, n:[], d:[] } – wird als eigenes Kärtchen gezeigt.
+// Sie entsteht nur, wenn die Formel so geschrieben ist (Parser) oder durch „Aufteilen“.
+const cl = l => l.map(x => ({ ...x }));
+const zero = () => ({ s: 1, np: 0, dq: 1, n: [], d: [], k: null });
+const one_ = () => ({ s: 1, np: 1, dq: 1, n: [], d: [], k: null });
+function mergeF(a, b) {
+  const f = cl(a);
+  for (const y of b) { const x = f.find(z => z.key === y.key); if (x) x.exp += y.exp; else f.push({ ...y }); }
+  return f.filter(x => x.exp > 0);
+}
+const clK = k => k ? { p: k.p, q: k.q, n: cl(k.n), d: cl(k.d) } : null;
+function cardMul(a, b) {
+  if (!a) return clK(b); if (!b) return clK(a);
+  return { p: a.p * b.p, q: a.q * b.q, n: mergeF(a.n, b.n), d: mergeF(a.d, b.d) };
+}
+// Karte ohne Nenner löst sich auf; ist der Rest leer, wird die Karte zum Hauptbruch.
+function fixC(c) {
+  c = { ...c, n: c.n.filter(x => x.exp > 0), d: c.d.filter(x => x.exp > 0), k: clK(c.k) };
+  if (c.np === 0) return zero();
+  const k = c.k;
+  if (k) {
+    k.n = k.n.filter(x => x.exp > 0); k.d = k.d.filter(x => x.exp > 0);
+    const trivialMain = c.np === 1 && c.dq === 1 && !c.n.length && !c.d.length;
+    if ((k.q === 1 && !k.d.length) || trivialMain) return absorbC(c);
+  }
+  return c;
+}
+function absorbC(c) {
+  if (!c.k) return c;
+  const k = c.k;
+  return { s: c.s, np: c.np * k.p, dq: c.dq * k.q, n: mergeF(k.n, c.n), d: mergeF(k.d, c.d), k: null };
+}
+function mulC(a, b) {
+  if (a.np === 0 || b.np === 0) return zero();
+  return fixC({ s: a.s * b.s, np: a.np * b.np, dq: a.dq * b.dq, n: mergeF(a.n, b.n), d: mergeF(a.d, b.d), k: cardMul(a.k, b.k) });
+}
+function invC(a) {
+  if (a.np === 0 || (a.k && a.k.p === 0)) throw new Error('Division durch 0');
+  const k = a.k ? { p: a.k.q, q: a.k.p, n: cl(a.k.d), d: cl(a.k.n) } : null;
+  return fixC({ s: a.s, np: a.dq, dq: a.np, n: cl(a.d), d: cl(a.n), k });
+}
+function powC(a, e) {
+  if (e < 0) return powC(invC(a), -e);
+  if (e === 0) return one_();
+  const sc = l => l.map(x => ({ ...x, exp: x.exp * e }));
+  const k = a.k ? { p: Math.pow(a.k.p, e), q: Math.pow(a.k.q, e), n: sc(a.k.n), d: sc(a.k.d) } : null;
+  return fixC({ s: e % 2 ? a.s : 1, np: Math.pow(a.np, e), dq: Math.pow(a.dq, e), n: sc(a.n), d: sc(a.d), k });
+}
+const sigF = l => l.map(x => x.key + '^' + x.exp).sort().join('*');
+const denSig = c => { const a = absorbC(c); return a.dq + '|' + sigF(a.d); };
+const cardSig = k => k ? k.p + '/' + k.q + ':' + sigF(k.n) + '/' + sigF(k.d) : '';
+
+function canon(n) {
+  switch (n.t) {
+    case 'n': { const r = toRat(n.v); return r.p === 0 ? zero() : { s: 1, np: r.p, dq: r.q, n: [], d: [], k: null }; }
+    case 'v': return { s: 1, np: 1, dq: 1, n: [{ key: n.name, base: n, exp: 1 }], d: [], k: null };
+    case 'neg': { const c = canon(n.a); return { ...c, s: -c.s }; }
+    case 'prod': {
+      if (n.card && n.a.length > 1 && n.a[0].t === 'frac') {
+        const c0 = absorbC(canon(n.a[0]));
+        const rest = n.a.slice(1).map(canon).reduce(mulC, one_());
+        if (c0.np === 0 || rest.np === 0) return zero();
+        return fixC({ ...rest, s: rest.s * c0.s, k: cardMul(rest.k, { p: c0.np, q: c0.dq, n: c0.n, d: c0.d }) });
+      }
+      return n.a.map(canon).reduce(mulC, one_());
+    }
+    case 'frac': return mulC(canon(n.n), invC(canon(n.d)));
+    case 'pow': return powC(canon(n.b), n.e);
+    case 'sqrt': {
+      const c = absorbC(canon(n.a));
+      const sq = k => { const r = Math.round(Math.sqrt(k)); return r * r === k ? r : null; };
+      if (c.s === 1 && c.np > 0 && sq(c.np) !== null && sq(c.dq) !== null && [...c.n, ...c.d].every(x => x.exp % 2 === 0))
+        return { s: 1, np: sq(c.np), dq: sq(c.dq), n: c.n.map(x => ({ ...x, exp: x.exp / 2 })), d: c.d.map(x => ({ ...x, exp: x.exp / 2 })), k: null };
+      const node = SQRT(build(c));
+      return { s: 1, np: 1, dq: 1, n: [{ key: ser(node), base: node, exp: 1 }], d: [], k: null };
+    }
+    case 'sum': return sumC(n);
+  }
+}
+function collectTerms(n, sg, out) {
+  if (n.t === 'sum') { n.a.forEach(x => collectTerms(x, sg, out)); return; }
+  if (n.t === 'neg') { collectTerms(n.a, -sg, out); return; }
+  const c = canon(n);
+  if (c.np === 0) return;
+  if (!c.k && c.n.length === 1 && !c.d.length && c.n[0].exp === 1 && c.n[0].base.t === 'sum' && c.np === 1 && c.dq === 1) {
+    collectTerms(c.n[0].base, sg * c.s, out); return;
+  }
+  out.push({ ...c, s: c.s * sg });
+}
+function sumC(n) {
+  const raw = []; collectTerms(n, 1, raw);
+  const map = new Map();
+  for (const t of raw) {
+    const sig = t.dq + '|' + sigF(t.n) + '/' + sigF(t.d) + '|' + cardSig(t.k);
+    if (map.has(sig)) map.get(sig).val += t.s * t.np; else map.set(sig, { t, val: t.s * t.np });
+  }
+  const terms = [...map.values()].filter(m => m.val !== 0).map(m => ({ ...m.t, s: m.val < 0 ? -1 : 1, np: Math.abs(m.val) }));
+  if (!terms.length) return zero();
+  if (terms.length === 1) return terms[0];
+  const node = SUM(terms.map(build));
+  return { s: 1, np: 1, dq: 1, n: [{ key: ser(node), base: node, exp: 1 }], d: [], k: null };
+}
+const factorNode = f => f.exp > 1 ? POW(f.base, f.exp) : f.base;
+const oneOf = a => a.length === 1 ? a[0] : PROD(a);
+function fracNode(np, dq, n, d) {
+  const nu = n.map(factorNode), de = d.map(factorNode);
+  const nAll = (np !== 1 || !nu.length) ? [N(np), ...nu] : nu;
+  const dAll = dq !== 1 ? [N(dq), ...de] : de;
+  return dAll.length ? FRAC(oneOf(nAll), oneOf(dAll)) : oneOf(nAll);
+}
+function build(c) {
+  c = fixC(c);
+  if (c.np === 0) return N(0);
+  let r = fracNode(c.np, c.dq, c.n, c.d);
+  if (c.k) {
+    const card = fracNode(c.k.p, c.k.q, c.k.n, c.k.d);
+    r = PROD([card, ...(r.t === 'prod' ? r.a : [r])]);
+    r.card = true;
+  }
+  return c.s < 0 ? NEG(r) : r;
+}
+const norm = n => build(canon(n));
+
+// ---------- Auswertung / Hilfen ----------
+function ev(n, vals) {
+  switch (n.t) {
+    case 'n': return n.v;
+    case 'v': { if (!(n.name in vals)) throw new Error('Wert fehlt: ' + n.name); return vals[n.name]; }
+    case 'neg': return -ev(n.a, vals);
+    case 'sum': return n.a.reduce((s, x) => s + ev(x, vals), 0);
+    case 'prod': return n.a.reduce((s, x) => s * ev(x, vals), 1);
+    case 'frac': return ev(n.n, vals) / ev(n.d, vals);
+    case 'pow': return Math.pow(ev(n.b, vals), n.e);
+    case 'sqrt': return Math.sqrt(ev(n.a, vals));
+  }
+}
+function varsOf(n, s = new Set()) {
+  if (n.t === 'v') s.add(n.name);
+  else for (const k of ['a', 'n', 'd', 'b']) {
+    const x = n[k]; if (Array.isArray(x)) x.forEach(y => varsOf(y, s)); else if (x && typeof x === 'object') varsOf(x, s);
+  }
+  return s;
+}
+const contains = (n, name) => varsOf(n).has(name);
+const eqVars = eq => [...new Set([...varsOf(eq.l), ...varsOf(eq.r)])];
+
+// Zeuge: Werte, die die Ausgangsgleichung erfüllen (Sicherheitsnetz gegen Engine-Fehler)
+function makeWitness(eq, target, rnd = Math.random) {
+  const names = eqVars(eq);
+  for (let tries = 0; tries < 80; tries++) {
+    const vals = {};
+    for (const nm of names) vals[nm] = Math.round((0.6 + rnd() * 4) * 100) / 100;
+    const f = x => { vals[target] = x; return ev(eq.l, vals) - ev(eq.r, vals); };
+    let prev = 1e-4, fp = f(prev);
+    for (let i = 1; i <= 600; i++) {
+      const x = 1e-4 * Math.pow(1e8, i / 600), fx = f(x);
+      if (isFinite(fp) && isFinite(fx) && fp * fx <= 0) {
+        let a = prev, b = x;
+        for (let k = 0; k < 200; k++) { const m = (a + b) / 2; if (f(a) * f(m) <= 0) b = m; else a = m; }
+        vals[target] = (a + b) / 2;
+        if (Math.abs(f(vals[target])) < 1e-8 * (1 + Math.abs(ev(eq.l, vals)))) return vals;
+        break;
+      }
+      prev = x; fp = fx;
+    }
+  }
+  return null;
+}
+function checkEq(eq, vals) {
+  try {
+    const a = ev(eq.l, vals), b = ev(eq.r, vals);
+    return isFinite(a) && isFinite(b) && Math.abs(a - b) <= 1e-7 * (1 + Math.abs(a) + Math.abs(b));
+  } catch (e) { return false; }
+}
+
+// ---------- Text-Darstellung (Protokoll) ----------
+const SUBS = { 0: '₀', 1: '₁', 2: '₂', 3: '₃', 4: '₄', 5: '₅', 6: '₆', 7: '₇', 8: '₈', 9: '₉', a: 'ₐ', e: 'ₑ', h: 'ₕ', i: 'ᵢ', j: 'ⱼ', k: 'ₖ', l: 'ₗ', m: 'ₘ', n: 'ₙ', o: 'ₒ', p: 'ₚ', r: 'ᵣ', s: 'ₛ', t: 'ₜ', u: 'ᵤ', v: 'ᵥ', x: 'ₓ' };
+const SUPS = { 2: '²', 3: '³', 4: '⁴' };
+const VULG = { '1/2': '½', '1/3': '⅓', '2/3': '⅔', '1/4': '¼', '3/4': '¾', '1/5': '⅕' };
+function plainVar(name) {
+  const [b, s] = name.split('_');
+  if (!s) return b;
+  return [...s].every(ch => SUBS[ch]) ? b + [...s].map(ch => SUBS[ch]).join('') : b + '_' + s;
+}
+function plain(n, top = true) {
+  const par = (x, c) => c ? '(' + x + ')' : x;
+  switch (n.t) {
+    case 'n': return String(n.v).replace('.', ',');
+    case 'v': return plainVar(n.name);
+    case 'neg': return '−' + par(plain(n.a, false), n.a.t === 'sum');
+    case 'sum': return par(n.a.map((x, i) => x.t === 'neg' ? (i ? ' − ' : '−') + plain(x.a, false) : (i ? ' + ' : '') + plain(x, false)).join(''), !top);
+    case 'prod': return n.a.map(x => {
+      if (x.t === 'frac' && x.n.t === 'n' && x.d.t === 'n' && VULG[x.n.v + '/' + x.d.v]) return VULG[x.n.v + '/' + x.d.v];
+      return par(plain(x, false), x.t === 'frac');
+    }).join('·');
+    case 'frac': return par(plain(n.n, true), n.n.t === 'sum' || n.n.t === 'frac') + '/' + par(plain(n.d, true), n.d.t === 'sum' || n.d.t === 'prod' || n.d.t === 'frac');
+    case 'pow': return par(plain(n.b, false), n.b.t !== 'v' && n.b.t !== 'n') + (SUPS[n.e] || '^' + n.e);
+    case 'sqrt': return '√(' + plain(n.a, true) + ')';
+  }
+}
+const plainEq = eq => plain(eq.l) + ' = ' + plain(eq.r);
+
+// ---------- Parser ----------
+function parse(str) {
+  const toks = [];
+  const re = /\s*(\d+(?:[.,]\d+)?|Δ?[A-Za-zα-ωΑ-Ω](?:_[A-Za-z0-9]+)?|[-+*/^()=·])/gy;
+  let m; re.lastIndex = 0;
+  while (re.lastIndex < str.length && (m = re.exec(str))) toks.push(m[1]);
+  if (str.replace(/\s/g, '').length !== toks.join('').length) throw new Error('Unbekanntes Zeichen in: ' + str);
+  let i = 0;
+  const peek = () => toks[i], next = () => toks[i++];
+  function sum() {
+    let terms = [term()];
+    while (peek() === '+' || peek() === '-') { const op = next(); const t = term(); terms.push(op === '-' ? NEG(t) : t); }
+    return terms.length === 1 ? terms[0] : SUM(terms);
+  }
+  function term() {
+    let a = unary();
+    while (peek() === '*' || peek() === '·' || peek() === '/') {
+      const op = next(), b = unary();
+      if (op === '/') a = FRAC(a, b);
+      else if (a.t === 'prod') { const c = a.card; a = PROD([...a.a, b]); a.card = c; }
+      else { const fr = a.t === 'frac'; a = PROD([a, b]); a.card = fr; }   // ½·a … → Bruch-Kärtchen
+    }
+    return a;
+  }
+  function unary() { if (peek() === '-') { next(); return NEG(unary()); } return power(); }
+  function power() {
+    let b = atom();
+    if (peek() === '^') { next(); const e = Number(next()); b = POW(b, e); }
+    return b;
+  }
+  function atom() {
+    const t = next();
+    if (t === undefined) throw new Error('Unerwartetes Ende');
+    if (t === '(') { const s = sum(); if (next() !== ')') throw new Error('Klammer fehlt'); return s; }
+    if (/^\d/.test(t)) return N(Number(t.replace(',', '.')));
+    return V(t);
+  }
+  const l = sum();
+  if (next() !== '=') throw new Error('Gleichheitszeichen fehlt');
+  const r = sum();
+  if (i < toks.length) throw new Error('Rest nach Gleichung');
+  return { l: norm(l), r: norm(r) };
+}
+
+// ---------- Anordnung (Atome zum Ziehen / Antippen) ----------
+// Teile: n = Zähler, d = Nenner, kn/kd = Zähler/Nenner des Bruch-Kärtchens (z. B. ½)
+// Zug-Orte (where): num, den, knum, kden
+const mvF = (side, key, where) => ({ type: 'factor', side, key, where });
+const PART = { num: 'n', den: 'd', knum: 'kn', kden: 'kd' };
+const isUpper = part => part === 'n' || part === 'kn';
+const cpC = c => ({ ...c, n: cl(c.n), d: cl(c.d), k: clK(c.k) });
+function partOf(c, part) {
+  if (part === 'n') return [c, 'n', 'np'];
+  if (part === 'd') return [c, 'd', 'dq'];
+  if (part === 'kn') return [c.k, 'n', 'p'];
+  if (part === 'kd') return [c.k, 'd', 'q'];
+  throw new Error('Unbekannter Teil');
+}
+function takeFactor(c, part, key) {
+  const c2 = cpC(c), [h, ln, nn] = partOf(c2, part);
+  if (!h) throw new Error('Hier steht kein Bruch wie ½ vor dem Rest.');
+  let val, item = null;
+  if (key === '#') { val = N(h[nn]); if (val.v === 1) throw new Error('Da steht nur eine 1.'); h[nn] = 1; }
+  else {
+    const i = h[ln].findIndex(x => x.key === key);
+    if (i < 0) throw new Error('Faktor nicht gefunden.');
+    item = h[ln][i]; val = factorNode(item); h[ln].splice(i, 1);
+  }
+  return { c2, val, item };
+}
+function prodLayout(c, side, term, movable) {
+  const sole = movable && !c.k && c.n.length === 1 && !c.d.length && c.np === 1 && c.dq === 1 && c.s === 1;
+  const ref = (part, key) => ({ side, term, part, key });
+  const W = (where, key) => movable ? mvF(side, key, where) : null;
+  function group(num, list, part, where, needOne) {
+    const out = [];
+    if (num !== 1) out.push({ node: N(num), move: W(where, '#'), ref: ref(part, '#') });
+    for (const f of list) out.push({ node: factorNode(f), move: (sole && part === 'n' && f.exp === 2) ? { type: 'root', side } : W(where, f.key), ref: ref(part, f.key) });
+    if (!out.length && needOne) out.push({ node: N(1), move: null, ref: null });
+    return out;
+  }
+  const nu = group(c.np, c.n, 'n', 'num', true), de = group(c.dq, c.d, 'd', 'den', false);
+  const card = c.k ? { nu: group(c.k.p, c.k.n, 'kn', 'knum', true), de: group(c.k.q, c.k.d, 'kd', 'kden', false) } : null;
+  const sign = movable && c.s < 0 && (c.n.length + c.d.length + (c.k ? 1 : 0)) ? { move: mvF(side, '#sign', 'num') } : null;
+  return { kind: 'prod', neg: c.s < 0, sign, nu, de, card };
+}
+function layout(node, side) {
+  if (node.t === 'sum') {
+    return { kind: 'sum', terms: node.a.map((t, i) => {
+      const neg = t.t === 'neg', inner = neg ? t.a : t;
+      return { neg, node: inner, move: { type: 'term', side, idx: i }, inner: prodLayout(canon(inner), side, i, false) };
+    }) };
+  }
+  return prodLayout(canon(node), side, null, true);
+}
+const denEq = cs => cs.every(c => denSig(c) === denSig(cs[0]));
+const hasDen = c => { const a = absorbC(c); return a.dq !== 1 || a.d.length > 0; };
+function canCommon(node) {
+  if (node.t !== 'sum') return false;
+  const cs = node.a.map(canon);
+  return cs.some(hasDen) && !denEq(cs);
+}
+function canCombine(node) {
+  if (node.t !== 'sum') return false;
+  const cs = node.a.map(canon);
+  return cs.some(hasDen) && denEq(cs);
+}
+// Wurzel ziehen nur, wenn eine Seite ein „Quadrat“ ist (alle Exponenten gerade, Zahlen Quadratzahlen)
+function isSquare(node) {
+  const c = absorbC(canon(node));
+  const sq = k => { const r = Math.round(Math.sqrt(k)); return r * r === k; };
+  return c.np > 0 && c.s === 1 && sq(c.np) && sq(c.dq) && [...c.n, ...c.d].every(x => x.exp % 2 === 0) && c.n.length + c.d.length > 0;
+}
+const canSqrt = eq => isSquare(eq.l) || isSquare(eq.r);
+// Ausmultiplizieren: Klammer-Faktoren (Summe, Exponent 1) im Zähler eines Produkts/Bruchs
+const distKeys = node => node.t === 'sum' ? [] : absorbC(canon(node)).n.filter(f => f.base.t === 'sum' && f.exp === 1).map(f => f.key);
+// Ausklammern: Größen, die in JEDEM Summanden einer Summen-Seite im Zähler stehen
+function factorKeys(node) {
+  if (node.t !== 'sum') return [];
+  const cs = node.a.map(t => absorbC(canon(t)));
+  return cs[0].n.filter(f => f.base.t === 'v' && cs.every(c => c.n.some(g => g.key === f.key))).map(f => f.key);
+}
+const canSplitC = c =>!c.k && (c.dq !== 1 || c.d.length > 0) && (c.n.length > 0 || c.np !== 1);
+const scopesOf = node => node.t === 'sum' ? node.a.map((t, i) => [t, i]) : [[node, null]];
+function allCancels(node) {
+  const out = [];
+  for (const [t, term] of scopesOf(node)) {
+    const c = canon(t);
+    for (const a of c.k ? ['n', 'kn'] : ['n']) for (const b of c.k ? ['d', 'kd'] : ['d']) {
+      const [ha, la, na] = partOf(c, a), [hb, lb, nb] = partOf(c, b);
+      if (ha[na] > 1 && hb[nb] > 1 && gcd(ha[na], hb[nb]) > 1) out.push({ term, key: '#', a, b });
+      for (const f of ha[la]) if (hb[lb].some(g => g.key === f.key)) out.push({ term, key: f.key, a, b });
+    }
+  }
+  return out;
+}
+function enumerateMoves(eq) {
+  const out = [], names = eqVars(eq);
+  for (const side of ['l', 'r']) {
+    const L = layout(eq[side], side);
+    if (L.kind === 'sum') L.terms.forEach(t => out.push(t.move));
+    else {
+      if (L.sign) out.push(L.sign.move);
+      [...L.nu, ...L.de].forEach(a => a.move && out.push(a.move));
+      if (L.card) {
+        [...L.card.nu, ...L.card.de].forEach(a => { if (a.move) { out.push(a.move); out.push({ type: 'unmerge', side, key: a.move.key, where: a.move.where }); } });
+        [...L.nu, ...L.de].forEach(a => a.move && a.move.type === 'factor' && out.push({ type: 'merge', side, key: a.move.key, where: a.move.where }));
+      }
+    }
+    if (canCommon(eq[side])) out.push({ type: 'common', side });
+    if (canCombine(eq[side])) out.push({ type: 'combine', side });
+    nestedSums(eq[side]).forEach(n => { if (n.common) out.push({ type: 'common', side, key: n.key }); if (n.combine) out.push({ type: 'combine', side, key: n.key }); });
+    allCancels(eq[side]).forEach(c => out.push({ type: 'cancel', side, term: c.term, key: c.key, a: c.a, b: c.b }));
+    factorKeys(eq[side]).forEach(key => out.push({ type: 'factorout', side, key }));
+    for (const [t, term] of scopesOf(eq[side])) {
+      const c = canon(t);
+      if (c.k) out.push({ type: 'mergeall', side, term });
+      if (canSplitC(c)) out.push({ type: 'split', side, term });
+      distKeys(t).forEach(key => out.push({ type: 'distribute', side, term, key }));
+      out.push({ type: 'expand', side, term, f: { k: 2 + Math.floor(Math.random() * 3) } });
+      out.push({ type: 'expand', side, term, f: { v: names[Math.floor(Math.random() * names.length)] } });
+    }
+  }
+  out.push({ type: 'recip' }, { type: 'swap' }, { type: 'neg' });
+  if (canSqrt(eq)) out.push({ type: 'sqrtboth' });
+  return out;
+}
+
+// ---------- Züge ----------
+function getScope(eq, side, term) {
+  const S = eq[side];
+  if (term == null) return S;
+  if (S.t !== 'sum') throw new Error('Kein Summand an dieser Stelle.');
+  return S.a[term];
+}
+function setScope(eq, side, term, node) {
+  let S;
+  if (term == null) S = norm(node);
+  else { const a = eq[side].a.slice(); a[term] = node; S = norm(SUM(a)); }
+  return side === 'l' ? { l: S, r: eq.r } : { l: eq.l, r: S };
+}
+function commonSum(S) {
+  if (!canCommon(S)) throw new Error('Hier ist nichts gleichnamig zu machen.');
+  const cs = S.a.map(t => absorbC(canon(t)));
+  let q = 1; const dm = new Map();
+  for (const c of cs) {
+    q = lcm(q, c.dq);
+    for (const f of c.d) { const o = dm.get(f.key); if (!o || o.exp < f.exp) dm.set(f.key, { key: f.key, base: f.base, exp: f.exp }); }
+  }
+  const terms = cs.map(c => {
+    const k = q / c.dq; let n = cl(c.n), d = cl(c.d);
+    for (const D of dm.values()) {
+      const have = (c.d.find(x => x.key === D.key) || { exp: 0 }).exp, m = D.exp - have;
+      if (m > 0) { n = mergeF(n, [{ key: D.key, base: D.base, exp: m }]); d = mergeF(d, [{ key: D.key, base: D.base, exp: m }]); }
+    }
+    return build({ s: c.s, np: c.np * k, dq: q, n, d, k: null });
+  });
+  return norm(SUM(terms));
+}
+function combineSum(S) {
+  if (!canCombine(S)) throw new Error('Zum Zusammenfassen müssen alle Nenner gleich sein.');
+  const cs = S.a.map(t => absorbC(canon(t))), c0 = cs[0];
+  const nums = cs.map(c => build({ s: c.s, np: c.np, dq: 1, n: c.n, d: [], k: null }));
+  const den = build({ s: 1, np: c0.dq, dq: 1, n: c0.d, d: [], k: null });
+  return norm(FRAC(SUM(nums), den));
+}
+// Summe, die als Faktor (Klammer) in einer Seite steckt, umformen und wieder einsetzen
+function replaceNested(side, key, fn) {
+  const c = absorbC(canon(side));
+  const inN = c.n.find(f => f.key === key && f.base.t === 'sum'), inD = c.d.find(f => f.key === key && f.base.t === 'sum');
+  const f = inN || inD;
+  if (!f) throw new Error('Diese Klammer gibt es hier nicht.');
+  const nb = fn(f.base), p = f.exp > 1 ? POW(nb, f.exp) : nb;
+  const rest = build({ ...c, n: c.n.filter(x => x !== f), d: c.d.filter(x => x !== f) });
+  return norm(inN ? PROD([rest, p]) : FRAC(rest, p));
+}
+// Klammer-Summen in einer Seite, die man gleichnamig machen bzw. zusammenfassen kann
+function nestedSums(side) {
+  if (side.t === 'sum') return [];
+  const c = absorbC(canon(side));
+  return [...c.n, ...c.d].filter(f => f.base.t === 'sum').map(f => ({ key: f.key, common: canCommon(f.base), combine: canCombine(f.base) }));
+}
+function applyMove(eq, mv) {
+  try {
+    const other = mv.side === 'l' ? 'r' : 'l';
+    const mk = (S, O) => mv.side === 'l' ? { l: S, r: O } : { l: O, r: S };
+    const ok = (equation, text, note, moved, movedSide) => ({ ok: true, equation, protocolStep: text, note: note || '', error: null, moved: moved || null, movedSide: movedSide || (mv.side ? other : null) });
+    const same = (a, b) => 'Der Wert bleibt gleich: ' + plain(a) + ' = ' + plain(b) + '.';
+    switch (mv.type) {
+      case 'swap': return ok({ l: eq.r, r: eq.l }, '', 'Seiten getauscht.');
+      case 'sqrtboth': {
+        if (!canSqrt(eq)) throw new Error('Wurzel ziehen lohnt sich erst, wenn eine Seite ein Quadrat ist (z. B. v² = …).');
+        return ok({ l: norm(SQRT(eq.l)), r: norm(SQRT(eq.r)) }, '| √', 'Auf beiden Seiten die Wurzel gezogen (nur die positive Lösung ist physikalisch sinnvoll).');
+      }
+      case 'recip': return ok({ l: norm(FRAC(N(1), eq.l)), r: norm(FRAC(N(1), eq.r)) }, '| Kehrwert', 'Kehrwert auf beiden Seiten.');
+      case 'neg': {
+        const ng = S => S.t === 'sum' ? norm(SUM(S.a.map(t => t.t === 'neg' ? t.a : NEG(t)))) : norm(NEG(S));
+        return ok({ l: ng(eq.l), r: ng(eq.r) }, '| ·(−1)', 'Beide Seiten mit −1 multipliziert: alle Vorzeichen wechseln.');
+      }
+      case 'common': case 'combine': {
+        // auf oberster Ebene einer Seite – oder (mit key) für eine Summe im Zähler/Nenner, z. B. 1/(1/f − 1/b)
+        const fn = mv.type === 'common' ? commonSum : combineSum;
+        const newS = mv.key ? replaceNested(eq[mv.side], mv.key, fn) : fn(eq[mv.side]);
+        return mv.type === 'common'
+          ? ok(mk(newS, eq[other]), '(gleichnamig machen)', 'Jeden Bruch so erweitert, dass alle denselben Nenner haben. Jetzt kann man zusammenfassen.')
+          : ok(mk(newS, eq[other]), '(zusammenfassen)', 'Brüche mit gleichem Nenner zu einem Bruch zusammengefasst.');
+      }
+      case 'term': {
+        const S = eq[mv.side];
+        if (S.t !== 'sum') throw new Error('Erst den Bruch auflösen – dieser Summand steckt in einem Produkt oder Bruch.');
+        const t = S.a[mv.idx];
+        const newS = norm(SUM(S.a.filter((_, i) => i !== mv.idx)));
+        const mv2 = t.t === 'neg' ? t.a : NEG(t);
+        const newO = norm(SUM([eq[other], mv2]));
+        const txt = t.t === 'neg' ? '| +' + plain(t.a, false) : '| −' + plain(t, false);
+        return ok(mk(newS, newO), txt, t.t === 'neg' ? 'Auf beiden Seiten addiert: ' + plain(t.a, false) : 'Auf beiden Seiten subtrahiert: ' + plain(t, false), mv2);
+      }
+      case 'root': {
+        const c = canon(eq[mv.side]);
+        if (!(!c.k && c.n.length === 1 && !c.d.length && c.n[0].exp === 2 && c.np === 1 && c.dq === 1 && c.s === 1)) throw new Error('Wurzel ziehen geht nur, wenn die Größe mit ² allein steht.');
+        return ok(mk(c.n[0].base, norm(SQRT(eq[other]))), '| √', 'Wurzel gezogen (nur die positive Lösung ist physikalisch sinnvoll).');
+      }
+      case 'factor': {
+        const c = canon(eq[mv.side]);
+        if (mv.key === '#sign') {
+          return ok(mk(build({ ...c, s: -c.s }), norm(NEG(eq[other]))), '| ·(−1)', 'Beide Seiten mit −1 multipliziert.');
+        }
+        const { c2, val } = takeFactor(c, PART[mv.where], mv.key);
+        const t = plain(val, false);
+        if (isUpper(PART[mv.where])) return ok(mk(build(c2), norm(FRAC(eq[other], val))), '| :' + t, 'Beide Seiten durch ' + t + ' geteilt.', val);
+        return ok(mk(build(c2), norm(PROD([eq[other], val]))), '| ·' + t, 'Beide Seiten mit ' + t + ' multipliziert.', val);
+      }
+      case 'merge': case 'unmerge': {
+        const S = eq[mv.side], c = canon(S);
+        if (!c.k) throw new Error('Hier steht kein Bruch wie ½ vor dem Rest.');
+        const from = PART[mv.where];
+        const to = { n: 'kn', d: 'kd', kn: 'n', kd: 'd' }[from];
+        if ((mv.type === 'merge') !== (from === 'n' || from === 'd')) throw new Error('Falsche Richtung.');
+        const { c2, val, item } = takeFactor(c, from, mv.key);
+        const [h, ln, nn] = partOf(c2, to);
+        if (item) h[ln] = mv.type === 'merge' ? mergeF(h[ln], [item]) : mergeF([item], h[ln]); else h[nn] *= val.v;
+        const newS = build(c2);
+        return ok(mk(newS, eq[other]), mv.type === 'merge' ? '(in den Bruch)' : '(aus dem Bruch)', same(S, newS), val, mv.side);
+      }
+      case 'mergeall': {
+        const S = getScope(eq, mv.side, mv.term), c = canon(S);
+        if (!c.k) throw new Error('Hier steht kein Bruch wie ½ vor dem Rest.');
+        const newS = build(absorbC(c));
+        return ok(setScope(eq, mv.side, mv.term, newS), '(in einen Bruch)', same(S, newS), null, mv.side);
+      }
+      case 'split': {
+        const S = getScope(eq, mv.side, mv.term), c = canon(S);
+        if (!canSplitC(c)) throw new Error('Hier gibt es keinen Bruch zum Aufteilen.');
+        const newS = build({ ...c, dq: 1, d: [], k: { p: 1, q: c.dq, n: [], d: cl(c.d) } });
+        return ok(setScope(eq, mv.side, mv.term, newS), '(aufteilen)', same(S, newS), null, mv.side);
+      }
+      case 'distribute': {   // a·(b + c)/d → (a·b + a·c)/d
+        const S = getScope(eq, mv.side, mv.term), c = absorbC(canon(S));
+        const f = c.n.find(x => x.key === mv.key && x.base.t === 'sum' && x.exp === 1);
+        if (!f) throw new Error('Hier gibt es keine Klammer zum Ausmultiplizieren.');
+        const rest = { s: c.s, np: c.np, dq: 1, n: c.n.filter(x => x !== f), d: [], k: null };
+        const num = SUM(f.base.a.map(t => build(mulC(rest, canon(t)))));
+        const den = build({ s: 1, np: c.dq, dq: 1, n: c.d, d: [], k: null });
+        const newS = norm(c.dq === 1 && !c.d.length ? num : FRAC(num, den));
+        return ok(setScope(eq, mv.side, mv.term, newS), '(ausmultiplizieren)', same(S, newS), null, mv.side);
+      }
+      case 'factorout': {    // a·g + b·g → g·(a + b)
+        const S = eq[mv.side];
+        if (!factorKeys(S).includes(mv.key)) throw new Error('Ausklammern geht nur, wenn die Größe in jedem Summanden steckt.');
+        const cs = S.a.map(t => absorbC(canon(t)));
+        const m = Math.min(...cs.map(c => c.n.find(g => g.key === mv.key).exp));
+        const base = cs[0].n.find(g => g.key === mv.key).base;
+        const inner = cs.map(c => build({ ...c, n: c.n.map(g => g.key === mv.key ? { ...g, exp: g.exp - m } : g).filter(g => g.exp > 0) }));
+        const newS = norm(PROD([m > 1 ? POW(base, m) : base, SUM(inner)]));
+        return ok(mk(newS, eq[other]), '(ausklammern)', same(S, newS), null, mv.side);
+      }
+      case 'cancel': {
+        const c2 = cpC(canon(getScope(eq, mv.side, mv.term)));
+        const a = mv.a || 'n', b = mv.b || 'd';
+        if (!isUpper(a) || isUpper(b)) throw new Error('Kürzen: einer oben, einer unten.');
+        if ((a === 'kn' || b === 'kd') && !c2.k) throw new Error('Hier steht kein Bruch wie ½ vor dem Rest.');
+        const [ha, la, na] = partOf(c2, a), [hb, lb, nb] = partOf(c2, b);
+        if (mv.key === '#') {
+          const g = gcd(ha[na], hb[nb]);
+          if (g < 2) throw new Error('Diese Zahlen haben keinen gemeinsamen Teiler.');
+          ha[na] /= g; hb[nb] /= g;
+        } else {
+          const x = ha[la].find(f => f.key === mv.key), y = hb[lb].find(f => f.key === mv.key);
+          if (!x || !y) throw new Error('Kürzen geht nur, wenn oben und unten dasselbe steht.');
+          const m = Math.min(x.exp, y.exp); x.exp -= m; y.exp -= m;
+          ha[la] = ha[la].filter(f => f.exp > 0); hb[lb] = hb[lb].filter(f => f.exp > 0);
+        }
+        return ok(setScope(eq, mv.side, mv.term, build(c2)), '(kürzen)', 'Gekürzt.');
+      }
+      case 'expand': {
+        const c = canon(getScope(eq, mv.side, mv.term));
+        let fac;
+        if (mv.f.k != null) {
+          if (!Number.isInteger(mv.f.k) || mv.f.k < 2) throw new Error('Erweitern geht mit ganzen Zahlen ab 2.');
+          fac = { s: 1, np: mv.f.k, dq: 1, n: [], d: [], k: null };
+        } else fac = { s: 1, np: 1, dq: 1, n: [{ key: mv.f.v, base: V(mv.f.v), exp: 1 }], d: [], k: null };
+        const c2 = mulC(mulC(c, fac), invC(fac));
+        const name = mv.f.k != null ? String(mv.f.k) : plainVar(mv.f.v);
+        return ok(setScope(eq, mv.side, mv.term, build(c2)), '(erweitern mit ' + name + ')', 'Mit ' + name + ' erweitert: oben und unten steht jetzt ' + name + '.');
+      }
+    }
+    throw new Error('Unbekannter Zug');
+  } catch (e) { return { ok: false, equation: eq, protocolStep: '', note: '', error: e.message, moved: null, movedSide: null }; }
+}
+
+// ---------- Ziel / Löser (für Tipp, Richtschritte und Tests) ----------
+// Doppelbruch im Nenner (z. B. 1/(1/R₁ + 1/R₂)) gilt noch nicht als fertig
+const hasFrac = n => n.t === 'frac' || ['a', 'n', 'd', 'b'].some(k => { const x = n[k]; return Array.isArray(x) ? x.some(hasFrac) : (x && typeof x === 'object' && hasFrac(x)); });
+const fracInDen = node => absorbC(canon(node)).d.some(f => hasFrac(f.base));
+// Sachliche Begründung, warum etwas (noch) nicht als gelöst gilt – kein Tipp, nur der Befund
+function whyNotSolved(eq, target) {
+  if (isSolved(eq, target)) return null;
+  const nm = plainVar(target), inL = contains(eq.l, target), inR = contains(eq.r, target);
+  if (inL && inR) return nm + ' steht noch auf beiden Seiten. Fertig ist es erst, wenn ' + nm + ' allein auf einer Seite steht und auf der anderen nicht mehr vorkommt.';
+  const alone = eq.l.t === 'v' && eq.l.name === target ? eq.r : eq.r.t === 'v' && eq.r.name === target ? eq.l : null;
+  if (!alone) return null;
+  if (allCancels(alone).length) return nm + ' steht allein – aber das Ergebnis ist noch nicht gekürzt. Fertig ist es erst, wenn nichts mehr zu kürzen ist.';
+  if (fracInDen(alone)) return nm + ' steht allein – aber im Nenner steht noch ein Bruch (Doppelbruch). Fertig ist es erst, wenn im Nenner kein Bruch mehr steht.';
+  return null;
+}
+function isSolved(eq, target) {
+  const alone = (a, b) => a.t === 'v' && a.name === target && !contains(b, target) && !allCancels(b).length && !fracInDen(b);
+  return alone(eq.l, eq.r) || alone(eq.r, eq.l);
+}
+function nextMove(eq, target) {
+  if (isSolved(eq, target)) return null;
+  for (const side of ['l', 'r']) {
+    if (canCombine(eq[side])) continue;          // erst zusammenfassen, dann kürzen
+    const cc = allCancels(eq[side])[0];
+    if (cc) return { type: 'cancel', side, term: cc.term, key: cc.key, a: cc.a, b: cc.b };
+  }
+  const inL = contains(eq.l, target), inR = contains(eq.r, target);
+  if (inL === inR) return null;
+  const side = inL ? 'l' : 'r', other = inL ? 'r' : 'l', S = eq[side];
+  if (S.t === 'sum') {
+    const i = S.a.findIndex(t => !contains(t, target));
+    return i >= 0 ? { type: 'term', side, idx: i } : null;
+  }
+  const c = canon(S);
+  if (!c.k && c.n.length === 0 && c.d.length === 1 && c.d[0].key === target && c.d[0].exp === 1 && c.np === 1 && c.dq === 1 && c.s === 1) {
+    if (canCommon(eq[other])) return { type: 'common', side: other };
+    if (canCombine(eq[other])) return { type: 'combine', side: other };
+    return { type: 'recip' };
+  }
+  if (c.k && [...c.k.n, ...c.k.d].some(f => contains(f.base, target))) return { type: 'mergeall', side, term: null };
+  if (c.d.some(f => f.key === target)) return mvF(side, target, 'den');
+  for (const f of c.n) { if (f.key === target) continue; if (contains(f.base, target)) return null; return mvF(side, f.key, 'num'); }
+  for (const f of c.d) { if (contains(f.base, target)) return null; return mvF(side, f.key, 'den'); }
+  if (c.k) {
+    for (const f of c.k.n) return mvF(side, f.key, 'knum');
+    for (const f of c.k.d) return mvF(side, f.key, 'kden');
+    if (c.k.q !== 1) return mvF(side, '#', 'kden');
+    if (c.k.p !== 1) return mvF(side, '#', 'knum');
+  }
+  if (c.dq !== 1) return mvF(side, '#', 'den');
+  if (c.np !== 1) return mvF(side, '#', 'num');
+  if (c.s < 0) return mvF(side, '#sign', 'num');
+  const tf = c.n.find(f => f.key === target);
+  if (tf && tf.exp === 2) return { type: 'root', side };
+  return null;
+}
+function solve(eq, target, limit = 40) {
+  const moves = [];
+  let cur = eq;
+  while (!isSolved(cur, target) && moves.length < limit) {
+    const mv = nextMove(cur, target);
+    if (!mv) return { ok: false, moves, equation: cur };
+    const r = applyMove(cur, mv);
+    if (!r.ok) return { ok: false, moves, equation: cur, error: r.error };
+    moves.push(mv); cur = r.equation;
+  }
+  return { ok: isSolved(cur, target), moves, equation: cur };
+}
+
+// Züge, die nur umschreiben (kein Umformungsschritt), kosten nichts.
+const FREE_MOVES = ['swap', 'merge', 'unmerge', 'mergeall', 'split', 'distribute', 'factorout'];
+const moveCost = mv => FREE_MOVES.includes(mv.type) ? 0 : 1;
+const SEARCH_SKIP = ['expand', 'swap', 'merge', 'unmerge', 'mergeall', 'split'];
+// Kleinste Zahl zählender Züge bis „gelöst“ (0-1-Breitensuche über alle angebotenen Züge außer Erweitern).
+// Gibt die Zahl zurück, Infinity wenn innerhalb von limit unmöglich, null wenn die Suche zu groß wird.
+function minMoves(eq, target, limit, maxStates = 30000) {
+  const key = e => ser(e.l) + '=' + ser(e.r);
+  const dist = new Map([[key(eq), 0]]);
+  const dq = [[eq, 0]];
+  let seen = 0;
+  while (dq.length) {
+    const [cur, d] = dq.shift();
+    if (d > (dist.get(key(cur)) ?? Infinity)) continue;
+    if (isSolved(cur, target)) return d;
+    if (++seen > maxStates) return null;
+    for (const mv of enumerateMoves(cur)) {
+      if (SEARCH_SKIP.includes(mv.type)) continue;   // ändern nichts an der Lösbarkeit
+      const c = moveCost(mv), nd = d + c;
+      if (nd > limit) continue;
+      const r = applyMove(cur, mv);
+      if (!r.ok) continue;
+      const k = key(r.equation);
+      if ((dist.get(k) ?? Infinity) <= nd) continue;
+      dist.set(k, nd);
+      if (c === 0) dq.unshift([r.equation, nd]); else dq.push([r.equation, nd]);
+    }
+  }
+  return Infinity;
+}
+
+root.TU = { N, V, SUM, PROD, FRAC, POW, SQRT, NEG, canon, build, norm, parse, plain, plainEq, plainVar, layout, canCommon, canCombine,
+  FREE_MOVES, moveCost, minMoves, whyNotSolved, distKeys, factorKeys, nestedSums,
+  allCancels, enumerateMoves, applyMove, canSplit: n => canSplitC(canon(n)), canSqrt, hasCard: n => !!canon(n).k, isSolved, nextMove, solve, makeWitness, checkEq, eqVars, contains, ev, ser };
+if (typeof module !== 'undefined') module.exports = root.TU;
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* Welten und Missionen – von leicht nach schwer, sortiert nach Rechentechnik.
+   Jede Mission = eine Formel + eine gesuchte Größe (t). topic = kleines Physik-Etikett.
+   Erweitern: einfach Einträge ergänzen (Parser: * / ^ + - ( ), Indizes mit _ , z. B. E_kin, R_1, Δs).
+   Die Mindest-Zugzahl rechnet die App selbst aus (Breitensuche); test.js prüft alle Einträge. */
+(function (root) {
+const WORLDS = [
+  { id: 1, name: 'Mal und geteilt',
+    learn: { title: 'Faktor rüberziehen', text: 'Zieh einen Faktor über das =. Auf der anderen Seite wird er zum Teiler.', from: 'F = m*a', mv: { type: 'factor', side: 'r', key: 'm', where: 'num' } },
+    missions: [
+      { eq: 'F = m*a', t: 'a', topic: 'Dynamik' },
+      { eq: 'P*t = m*g*h', t: 'h', topic: 'Energie' },
+      { eq: 'E_pot = m*g*h', t: 'g', topic: 'Energie', puzzle: true },
+      { eq: 'W = F*s', t: 'F', topic: 'Energie',
+        units: { given: [['W', 'J'], ['s', 'm']], options: ['J/m', 'J·m', 'm/J', 'J'], calc: '[F] = [W] / [s] = J/m = N' } },
+    ],
+    boss: { eq: 'E_pot = m*g*h', t: 'h', topic: 'Energie' } },
+  { id: 2, name: 'Brüche',
+    learn: { title: 'Nenner rüberziehen', text: 'Zieh den Nenner über das =. Auf der anderen Seite wird er zum Faktor.', from: 'v = s/t', mv: { type: 'factor', side: 'r', key: 't', where: 'den' } },
+    missions: [
+      { eq: 'v = s/t', t: 't', topic: 'Kinematik' },
+      { eq: 'ρ = m/V', t: 'V', topic: 'Dynamik', puzzle: true },
+      { eq: 'P = W/t', t: 't', topic: 'Energie',
+        units: { given: [['W', 'J'], ['P', 'W']], options: ['J/W', 'W/J', 'J·W', 'W'], calc: '[t] = [W] / [P] = J/W = s' } },
+      { eq: 'a = v/t', t: 't', topic: 'Kinematik',
+        units: { given: [['v', 'm/s'], ['a', 'm/s²']], options: ['s', 's²', 'm', '1/s'], calc: '[t] = [v] / [a] = (m/s) / (m/s²) = s' } },
+    ],
+    boss: { eq: 'F_G = G*m_1*m_2/r^2', t: 'm_1', topic: 'Dynamik' } },
+  { id: 3, name: 'Quadrat und Wurzel',
+    learn: { title: 'Wurzel ziehen', text: 'Steht v² allein, zieh es über das = – oder tippe aufs = und wähle „Wurzel ziehen“. Das ½ ist ein Bruch wie jeder andere.', from: 'v^2 = 2*E/m', mv: { type: 'root', side: 'l' } },
+    missions: [
+      { eq: 'E_kin = 1/2*m*v^2', t: 'm', topic: 'Energie' },
+      { eq: 'E_sp = 1/2*D*s^2', t: 'D', topic: 'Energie' },
+      { eq: 'P = U^2/R', t: 'R', topic: 'Elektrik' },
+      { eq: 'P = U^2/R', t: 'U', topic: 'Elektrik' },
+      { eq: 'F_G = G*m_1*m_2/r^2', t: 'r', topic: 'Dynamik' },
+      { eq: 'E_sp = 1/2*D*s^2', t: 's', topic: 'Energie', puzzle: true },
+    ],
+    boss: { eq: 'E_kin = 1/2*m*v^2', t: 'v', topic: 'Energie' } },
+  { id: 4, name: 'Plus und Minus',
+    learn: { title: 'Summand rüberziehen', text: 'Zieh einen Summanden über das =. Sein Vorzeichen wechselt.', from: 'v = v_0 + a*t', mv: { type: 'term', side: 'r', idx: 0 } },
+    missions: [
+      { eq: 's = s_0 + v*t', t: 's_0', topic: 'Kinematik' },
+      { eq: 'v = v_0 + a*t', t: 'v_0', topic: 'Kinematik' },
+      { eq: 's = s_0 + v*t', t: 'v', topic: 'Kinematik' },
+      { eq: 'v = v_0 + a*t', t: 'a', topic: 'Kinematik' },
+      { eq: 'v = v_0 + a*t', t: 't', topic: 'Kinematik', puzzle: true },
+      { eq: 's = 1/2*a*t^2 + v_0*t', t: 'v_0', topic: 'Kinematik' },
+    ],
+    boss: { eq: 's = 1/2*a*t^2 + v_0*t', t: 'a', topic: 'Kinematik' } },
+  { id: 5, name: 'Kehrwerte',
+    learn: { title: 'Gleichnamig und Kehrwert', text: 'Tippe einen Bruch an: „Gleichnamig“, dann „Zusammenfassen“. Tippe aufs = und wähle „Kehrwert“.', from: '1/R = 1/R_1 + 1/R_2', mv: { type: 'common', side: 'r' } },
+    missions: [
+      { eq: '1/R = 1/R_1 + 1/R_2', t: 'R', topic: 'Elektrik' },
+      { eq: '1/f = 1/g + 1/b', t: 'f', topic: 'Optik' },
+      { eq: '1/f = 1/g + 1/b', t: 'g', topic: 'Optik', puzzle: true },
+      { eq: '1/R = 1/R_1 + 1/R_2', t: 'R_1', topic: 'Elektrik' },
+    ],
+    boss: { eq: '1/f = 1/g + 1/b', t: 'b', topic: 'Optik' } },
+];
+// flache Liste aller Stufen in Spielreihenfolge
+const STAGES = [];
+for (const w of WORLDS) {
+  w.missions.forEach((m, i) => STAGES.push({ ...m, world: w.id, n: i + 1, boss: false, key: 'w' + w.id + 'm' + (i + 1) }));
+  STAGES.push({ ...w.boss, world: w.id, n: w.missions.length + 1, boss: true, key: 'w' + w.id + 'boss' });
+}
+root.TU_WORLDS = WORLDS; root.TU_STAGES = STAGES;
+if (typeof module !== 'undefined') module.exports = { WORLDS, STAGES };
+})(typeof window !== 'undefined' ? window : globalThis);
+
+</script>
+<script>
+/* TERM-INATOR – Oberfläche (Pointer Events, kein HTML5-DnD) */
+(function () {
+'use strict';
+const TU = window.TU, STAGES = window.TU_STAGES, WORLDS = window.TU_WORLDS;
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const J = o => esc(JSON.stringify(o));
+const REDUCED = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const UNCOUNTED = ['swap', 'merge', 'unmerge', 'mergeall', 'split', 'distribute', 'factorout'];   // Umschreiben zählt nicht als Schritt
+const SILENT = ['merge', 'unmerge', 'mergeall', 'split', 'distribute', 'factorout'];               // … und erscheint nicht im Protokoll
+const QUIET = { merge: 'in den Bruch', unmerge: 'aus dem Bruch', mergeall: 'in einen Bruch', split: 'vor den Bruch', distribute: 'ausmultipliziert', factorout: 'ausgeklammert' };
+const QUIET_NOTE = { merge: 'In den Bruch geschrieben.', unmerge: 'Aus dem Bruch geschrieben.', mergeall: 'In einen Bruch geschrieben.', split: 'Vor den Bruch geschrieben.', distribute: 'Ausmultipliziert.', factorout: 'Ausgeklammert.' };
+
+// ---------- Speicher (alles in try/catch) ----------
+const KEY = 'terminator-v2';   // V07: neue Missionslisten in Welt 1/2 → neuer Spielstand
+let SAVE = { stars: {}, boss: {}, learned: {}, all: false };
+try { const s = JSON.parse(localStorage.getItem(KEY)); if (s) SAVE = Object.assign(SAVE, s); } catch (e) {}
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+
+// ---------- Formel-Renderer (statisch) ----------
+let TARGET = null;
+function rv(name) {
+  const [b, s] = name.split('_');
+  return '<span class="var"><i>' + esc(b) + '</i>' + (s ? '<sub>' + esc(s) + '</sub>' : '') + '</span>';
+}
+const par = h => '<span>(</span>' + h + '<span>)</span>';
+// Wurzelhaken über die volle Höhe des Radikanden (der Strich oben läuft über den ganzen Ausdruck)
+const RAD = '<svg class="rad" viewBox="0 0 10 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0.5 60 L3 55 L5.6 97 L9.6 1.5 L10 1.5" fill="none" stroke="currentColor" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>';
+function rn(n) {
+  switch (n.t) {
+    case 'n': return '<span class="num">' + String(n.v).replace('.', ',') + '</span>';
+    case 'v': return rv(n.name);
+    case 'neg': return '<span class="sgn">−</span>' + (n.a.t === 'sum' ? par(rn(n.a)) : rn(n.a));
+    case 'sum': return '<span class="row">' + n.a.map((x, i) => x.t === 'neg'
+      ? '<span class="sgn">−</span>' + (x.a.t === 'sum' ? par(rn(x.a)) : rn(x.a))
+      : (i ? '<span class="sgn">+</span>' : '') + rn(x)).join('') + '</span>';
+    case 'prod': return '<span class="row">' + n.a.map(x => x.t === 'sum' ? par(rn(x)) : rn(x)).join('<span class="dot">·</span>') + '</span>';
+    case 'frac': return '<span class="frac"><span class="n">' + rn(n.n) + '</span><span class="d">' + rn(n.d) + '</span></span>';
+    case 'pow': return (['v', 'n'].includes(n.b.t) ? rn(n.b) : par(rn(n.b))) + '<sup>' + n.e + '</sup>';
+    case 'sqrt': return '<span class="sqrt">' + RAD + '<span class="rc">' + rn(n.a) + '</span></span>';
+  }
+}
+// = auf Höhe des Bruchstrichs: Zähler und Nenner gleich hoch machen (innere Brüche zuerst)
+function balance(root) {
+  if (!root) return;
+  for (const f of [...root.querySelectorAll('.frac')].reverse()) {
+    const n = f.firstElementChild, d = f.lastElementChild;
+    n.style.paddingTop = ''; d.style.paddingBottom = '';
+    const hn = n.getBoundingClientRect().height, hd = d.getBoundingClientRect().height;
+    if (hd > hn + 1) n.style.paddingTop = (hd - hn) + 'px';
+    else if (hn > hd + 1) d.style.paddingBottom = (hn - hd) + 'px';
+  }
+}
+const eqHtml = eq => '<span class="row">' + rn(eq.l) + '<span class="eqs" style="cursor:default">=</span>' + rn(eq.r) + '</span>';
+function stepHtml(t) {
+  if (!t) return '';
+  const idx = h => h.replace(/([A-Za-zΔ]+)_([A-Za-z0-9]+)/g, '$1<sub>$2</sub>');   // F_G → F mit tiefgestelltem G
+  const hy = h => h.replace('zusammenfassen', 'zusammen&shy;fassen');   // langes Wort darf in der schmalen Protokollspalte umbrechen
+  return t.startsWith('|') ? '<span class="kbar">|</span>' + idx(esc(t.slice(1).trim())) : '<span class="soft">' + hy(idx(esc(t))) + '</span>';
+}
+
+// ---------- interaktive Seiten (Atome) ----------
+const isTargetAtom = n => n.t === 'v' && n.name === TARGET;
+function cell(a, count, opt) {
+  const inner = a.node.t === 'sum' && count > 1 ? par(rn(a.node)) : rn(a.node);
+  let cls = opt.inTerm ? 'cell' : 'atom';
+  if (!a.move && !a.ref) cls += ' static';
+  if (isTargetAtom(a.node)) cls += ' target';
+  if (opt.movedSer && !opt.mark.done && TU.ser(a.node) === opt.movedSer) { cls += ' new'; opt.mark.done = true; }
+  const attrs = opt.preview ? '' : (a.move ? ' data-move="' + J(a.move) + '"' : '') + (a.ref ? ' data-ref="' + J(a.ref) + '"' : '');
+  return '<span class="' + cls + '"' + attrs + '>' + inner + '</span>';
+}
+function fracHtml(nu, de, opt) {
+  const join = arr => arr.map(a => cell(a, arr.length, opt)).join('<span class="dot">·</span>');
+  return de.length
+    ? '<span class="frac"><span class="n">' + join(nu) + '</span><span class="d">' + join(de) + '</span></span>'
+    : '<span class="row">' + join(nu) + '</span>';
+}
+function prodHtml(L, opt) {
+  let sg = '';
+  if (L.neg) sg = L.sign && !opt.preview ? '<span class="atom" data-move="' + J(L.sign.move) + '"><span class="sgn">−</span></span>' : '<span class="sgn">−</span>';
+  const card = L.card ? '<span class="kcard">' + fracHtml(L.card.nu, L.card.de, opt) + '</span><span class="dot">·</span>' : '';
+  return '<span class="row">' + sg + card + fracHtml(L.nu, L.de, opt) + '</span>';
+}
+function sumHtml(L, opt) {
+  return '<span class="row wrap">' + L.terms.map((t, i) => {
+    const sg = t.neg ? '−' : (i ? '+' : '');
+    let cls = 'atom term';
+    if (isTargetAtom(t.node)) cls += ' target';
+    if (opt.movedSer && !opt.mark.done && TU.ser(TU.norm(t.neg ? TU.NEG(t.node) : t.node)) === opt.movedSer) { cls += ' new'; opt.mark.done = true; }
+    const inner = prodHtml(t.inner, Object.assign({}, opt, { inTerm: true, movedSer: null }));
+    return '<span class="' + cls + '"' + (opt.preview ? '' : ' data-move="' + J(t.move) + '"') + '>' +
+      (sg ? '<span class="sgn">' + sg + '</span>' : '') + inner + '</span>';
+  }).join('') + '</span>';
+}
+function sideHtml(node, side, opt) {
+  opt = Object.assign({ mark: { done: false } }, opt || {});
+  const L = TU.layout(node, side);
+  const h = L.kind === 'sum' ? sumHtml(L, opt) : prodHtml(L, opt);
+  return '<div class="side' + (opt.dest ? ' dest' : '') + (opt.newbar ? ' newbar' : '') + '" data-side="' + side + '">' + h + '</div>';
+}
+
+// ---------- Spielzustand ----------
+let G = null, SEL = null;
+function startStage(st) {
+  closeOv();
+  const eq = TU.parse(st.eq), sol = TU.solve(eq, st.t);
+  G = { stage: st, target: st.t, eq0: eq, eq, hist: [], steps: 0, par: sol.moves.filter(m => TU.moveCost(m)).length, done: false, boss: st.boss };
+  TARGET = st.t; SEL = null;
+  note(st.boss ? 'Besiege den TERM-INATOR: genau ' + G.par + ' Züge – kein einziger zu viel.' : '');
+  $('menu').style.display = 'none'; $('game').style.display = 'flex'; $('bBack').style.display = '';
+  const bb = $('bossbar');
+  bb.style.display = st.boss ? 'flex' : 'none';
+  bb.innerHTML = st.boss ? '<div class="rbwrap">' + robotSvg() + '</div><div class="bbtext"><b>TERM-INATOR</b><span>Welt ' + st.world + ' · Endgegner</span><div class="cells" id="cells"></div></div>' : '';
+  render(true);
+  if (st.boss) updateBoss(false);
+}
+// Protokoll wie an der Tafel: Der Schritt steht hinter der Gleichung, auf die er angewendet wird.
+// Umschreiben (½ in den Bruch usw.) ist keine Umformung und taucht nicht im Protokoll auf.
+function protoRows() {
+  const rows = [{ eq: G.eq0, step: '' }];
+  for (const h of G.hist) {
+    if (h.silent) continue;
+    rows[rows.length - 1].step = h.step;
+    rows.push({ eq: h.eq, step: '' });
+  }
+  return rows;
+}
+function render(fresh) {
+  if (!G) return;
+  closeWheel(); hideBig();
+  const pz = $('puzzle'); if (pz) pz.remove(); document.querySelector('.main').classList.remove('pzmode');
+  const play = $('play');
+  play.classList.remove('preview', 'quietpv');
+  play.innerHTML = sideHtml(G.eq.l, 'l') + '<button class="eqs" id="eqs" aria-label="Werkzeuge">=</button>' + sideHtml(G.eq.r, 'r');
+  if (fresh) { play.classList.add('enter'); setTimeout(() => play.classList.remove('enter'), 320); }
+  markSel();
+  $('info').innerHTML =
+    '<span class="pill' + (G.boss ? ' bosspill' : '') + '">' + stageLabel(G.stage) + '</span>' +
+    '<span class="pill">Terminiere alles außer ' + rv(G.target) + '</span>' +
+    (G.boss ? '<span class="pill bosspill">Züge übrig: ' + Math.max(0, G.par - G.steps) + '</span>'
+            : '<span class="pill">Züge: ' + G.steps + ' · Ziel ' + G.par + '</span>');
+  $('ctrl').innerHTML =
+    (G.boss ? '' : '<button class="btn" id="bUndo"' + (G.hist.length ? '' : ' disabled') + '>↶ Zurück</button>') +
+    '<button class="btn" id="bReset">⟲ Neustart</button>' +
+    '<span class="sp"></span>' +
+    '<span class="ptopic">' + esc(G.stage.topic || '') + '</span>';
+  if ($('bUndo')) $('bUndo').onclick = undo;
+  $('bReset').onclick = () => startStage(G.stage);
+  $('eqs').onclick = e => { e.stopPropagation(); SEL = null; markSel(); openWheel($('eqs'), null); };
+  $('proto').innerHTML = '<h3>Protokoll</h3>' +
+    protoRows().map(r => '<div class="pl">' + eqHtml(r.eq) + '<span class="st">' + stepHtml(r.step) + '</span></div>').join('');
+  balance(play); balance($('proto'));
+  const why = TU.whyNotSolved(G.eq, G.target);   // sachlich: warum (noch) nicht gelöst
+  $('status').textContent = why || '';
+  $('proto').scrollTop = 1e6;
+}
+const note = (t, err) => { const n = $('note'); n.textContent = t || ''; n.className = 'note' + (err ? ' err' : ''); };
+function markSel() {
+  document.querySelectorAll('#play .sel').forEach(e => e.classList.remove('sel'));
+  if (!SEL) return;
+  const js = JSON.stringify(SEL);
+  const el = [...document.querySelectorAll('#play [data-ref]')].find(e => e.dataset.ref === js);
+  if (el) el.classList.add('sel'); else SEL = null;
+}
+
+// Probe mit einfachen Zahlen: zeigt, dass Umschreiben den Wert nicht ändert
+function probe(before, after) {
+  const names = [...new Set([...TU.eqVars({ l: before, r: after })])].sort();
+  const pool = [4, 3, 2, 5, 6, 7, 8, 9];
+  const vals = {}; names.forEach((n, i) => { vals[n] = pool[i % pool.length]; });
+  const fmt = x => (Math.round(x * 1000) / 1000).toLocaleString('de-DE');
+  try {
+    return 'Probe mit ' + names.map(n => TU.plainVar(n) + ' = ' + vals[n]).join(', ') + ': vorher ' + fmt(TU.ev(before, vals)) + ', nachher ' + fmt(TU.ev(after, vals)) + ' ✓';
+  } catch (e) { return ''; }
+}
+
+function doMove(mv) {
+  if (!G || G.done) return false;
+  const r = TU.applyMove(G.eq, mv);
+  if (!r.ok) { note(r.error, true); hideBig(); return false; }
+  const counted = !UNCOUNTED.includes(mv.type), silent = SILENT.includes(mv.type);
+  const before = G.eq;
+  G.hist.push({ eq: r.equation, step: r.protocolStep, prev: G.eq, counted, silent });
+  G.eq = r.equation; if (counted) G.steps++;
+  SEL = null;
+  const bigWasShown = $('bigstep').classList.contains('show');
+  const bigRect = bigWasShown ? $('bigstep').getBoundingClientRect() : null;
+  render(!silent);
+  let msg = r.note;
+  if (silent) {
+    msg = QUIET_NOTE[mv.type] + ' ' + r.note + ' ' + probe(before[mv.side], r.equation[mv.side]);
+    if (!bigWasShown) { showQuiet(QUIET[mv.type]); const g1 = G; setTimeout(() => { if (G === g1) hideBig(); }, 1500); }   // leiser Hinweis auch bei Rad-Zügen
+  }
+  note(msg);
+  if (!silent) { const e = $('eqs'); if (e) e.classList.add('pop'); flyStep(r.protocolStep, bigRect); }
+  const g0 = G;
+  if (TU.isSolved(G.eq, G.target)) {
+    G.done = true;
+    if (G.boss) {   // letzter Treffer: Roboter zerfällt sofort
+      updateBoss(false);
+      const rb = document.querySelector('#bossbar .robot'); if (rb) rb.classList.add('boom');
+      flashScreen('white');
+    }
+    setTimeout(() => { if (G === g0) win(); }, REDUCED ? 700 : 1500);
+  } else if (G.boss && counted) {
+    // Endgegner: Ist die Mindestzahl noch zu schaffen?
+    const left = G.par - G.steps;
+    let lost = left <= 0 ? 'Deine ' + G.par + ' Züge sind aufgebraucht.' : null;
+    if (!lost && TU.minMoves(G.eq, G.target, left) === Infinity) lost = 'Mit diesem Zug ist es in ' + G.par + ' Zügen nicht mehr zu schaffen.';
+    updateBoss(true);
+    if (lost) { G.done = true; setTimeout(() => { if (G === g0) bossLose(lost); }, REDUCED ? 500 : 1100); }
+  }
+  return true;
+}
+function undo() {
+  if (!G || !G.hist.length || G.boss) return;
+  const h = G.hist.pop(); G.eq = h.prev; if (h.counted) G.steps--; G.done = false; SEL = null; note(''); render(true);
+}
+// ---------- Großer Umformungsschritt am Rand + Flug ins Protokoll ----------
+function showBig(text) {
+  const b = $('bigstep');
+  if (!text) { hideBig(); return; }
+  b.innerHTML = stepHtml(text);
+  b.classList.toggle('softbig', !text.startsWith('|'));
+  b.classList.remove('quiet');
+  placeBig();
+  b.classList.add('show');
+}
+function hideBig() { const b = $('bigstep'); if (b) b.classList.remove('show', 'quiet'); }
+function showQuiet(text) { const b = $('bigstep'); b.textContent = text; b.classList.remove('softbig'); b.classList.add('quiet'); placeBig(); b.classList.add('show'); }
+// Direkt rechts neben die (gestrichelte) Gleichung setzen – wie an der Tafel hinter die Gleichung.
+// Reicht der Platz nicht, unter die Zielbox.
+function placeBig() {
+  const b = $('bigstep'), st = b.parentElement.getBoundingClientRect();
+  const sides = document.querySelectorAll('#play .side'); if (!sides.length) return;
+  const R = sides[sides.length - 1].getBoundingClientRect();
+  const w = b.offsetWidth, h = b.offsetHeight;
+  let x = R.right - st.left + 10, y = R.top + R.height / 2 - st.top;
+  if (x + w > st.width - 8) {
+    const D = (document.querySelector('#play .side.dest') || sides[sides.length - 1]).getBoundingClientRect();
+    x = Math.max(8, Math.min(D.left + D.width / 2 - st.left - w / 2, st.width - w - 8));
+    y = D.bottom - st.top + h / 2 + 4;
+  }
+  b.style.left = x + 'px'; b.style.top = y + 'px';
+}
+function flyStep(text, fromRect) {
+  const rows = $('proto').querySelectorAll('.pl');
+  const row = rows[rows.length - 2], last = rows[rows.length - 1];
+  const slot = row && row.querySelector('.st');
+  if (!text || !slot) return;
+  const big = $('bigstep');
+  let from = fromRect;
+  if (!from) {
+    big.innerHTML = stepHtml(text); big.classList.toggle('softbig', !text.startsWith('|'));
+    big.classList.remove('quiet'); big.classList.add('instant'); placeBig(); big.classList.add('show'); from = big.getBoundingClientRect();
+  }
+  const fs = parseFloat(getComputedStyle(big).fontSize) || 48;
+  big.classList.remove('show', 'instant');
+  slot.classList.add('pending'); last.classList.add('pending');
+  const to = slot.getBoundingClientRect();
+  const sTo = (parseFloat(getComputedStyle(slot).fontSize) || 15) / fs;
+  const dx = to.left - from.left, dy = to.top - from.top;
+  const cx = dx * 0.35, cy = Math.min(0, dy) - 140;                   // Kontrollpunkt: Bogen nach oben
+  const N = 18, frames = [];
+  for (let i = 0; i <= N; i++) {
+    const t0 = i / N, t = t0 < 0.5 ? 2 * t0 * t0 : 1 - Math.pow(-2 * t0 + 2, 2) / 2;
+    const x = 2 * (1 - t) * t * cx + t * t * dx, y = 2 * (1 - t) * t * cy + t * t * dy;
+    const pop = t0 < 0.18 ? 1 + 0.35 * Math.sin(t0 / 0.18 * Math.PI) : 1;
+    const sc = (1 + (sTo - 1) * Math.max(0, (t0 - 0.12) / 0.88)) * pop;
+    const rot = Math.sin(t0 * Math.PI) * -8;
+    frames.push({ transform: 'translate(' + x + 'px,' + y + 'px) rotate(' + rot + 'deg) scale(' + sc + ')', offset: t0 });
+  }
+  const mk = cls => {
+    const f = document.createElement('div');
+    f.className = 'flystep ' + cls + (text.startsWith('|') ? '' : ' softbig');
+    f.innerHTML = stepHtml(text);
+    f.style.left = from.left + 'px'; f.style.top = from.top + 'px'; f.style.fontSize = fs + 'px';
+    document.body.appendChild(f);
+    return f;
+  };
+  const dur = REDUCED ? 250 : 1000;
+  const trail = REDUCED ? [] : [1, 2, 3, 4].map(i => { const f = mk('trail'); f.style.opacity = String(0.42 - i * 0.08); return [f, i]; });
+  trail.forEach(([f, i]) => f.animate(frames, { duration: dur, delay: i * 45, easing: 'linear', fill: 'forwards' }).onfinish = () => f.remove());
+  const fly = mk('');
+  const done = () => {
+    fly.remove();
+    slot.classList.remove('pending'); slot.classList.add('stamp');
+    row.classList.add('flash');
+    setTimeout(() => { last.classList.remove('pending'); last.classList.add('enter'); }, REDUCED ? 0 : 160);
+  };
+  if (fly.animate) fly.animate(frames, { duration: dur, easing: 'linear', fill: 'forwards' }).onfinish = done; else done();
+}
+
+// ---------- Rad-Menü ----------
+function closeWheel() { const w = $('wheel'); w.innerHTML = ''; w.style.display = 'none'; }
+function placeAround(anchor, items, down) {
+  const w = $('wheel'), r = anchor.getBoundingClientRect();
+  const k = items.length, BTN = 64, R = Math.max(92, (k * (BTN + 6)) / Math.PI);
+  let cx = r.left + r.width / 2, cy = down ? r.bottom - 8 : r.top + 8;
+  cx = Math.min(Math.max(cx, R + BTN / 2 + 8), innerWidth - R - BTN / 2 - 8);
+  if (!down && cy - R - BTN < 0) { down = true; cy = r.bottom - 8; }
+  if (down && cy + R + BTN > innerHeight) { down = false; cy = r.top + 8; }
+  w.style.display = 'block';
+  w.innerHTML = items.map((it, i) => {
+    const a = down ? Math.PI - Math.PI * (i + 0.5) / k : Math.PI + Math.PI * (i + 0.5) / k;
+    const x = cx + R * Math.cos(a) - BTN / 2, y = cy + R * Math.sin(a) - BTN / 2;
+    return '<button class="wbtn" data-act="' + it[0] + '" style="left:' + x + 'px;top:' + y + 'px;animation-delay:' + (i * 25) + 'ms"><b>' + it[1] + '</b><small>' + it[2] + '</small></button>';
+  }).join('');
+}
+const scopeNode = ref => ref.term == null ? G.eq[ref.side] : G.eq[ref.side].a[ref.term];
+function openWheel(anchor, ref) {
+  const items = [];
+  if (ref && ref.part !== 's') {
+    items.push(['expand', '·<i>k</i>/<i>k</i>', 'Erweitern']);
+    if (['n', 'd', 'kn', 'kd'].includes(ref.part)) items.push(['cancel', '⧸', 'Kürzen']);
+    const sc = scopeNode(ref);
+    if (TU.hasCard(sc)) items.push(['mergeall', '<i>x</i>/2', 'In einen Bruch']);
+    if (TU.canSplit(sc)) items.push(['split', '½·<i>x</i>', 'Auf&shy;teilen']);
+    if (ref.part === 'n' && TU.distKeys(sc).includes(ref.key)) items.push(['distribute', '<i>a</i>(<i>b</i>+<i>c</i>)', 'Ausmulti&shy;plizieren']);
+    if (ref.term == null && (ref.part === 'n' || ref.part === 'd')) {   // Brüche in einer Klammer, z. B. im Nenner
+      const ns = TU.nestedSums(G.eq[ref.side]).find(n => n.key === ref.key);
+      if (ns && ns.common) items.push(['ncommon', '▭', 'Gleich&shy;namig']);
+      if (ns && ns.combine) items.push(['ncombine', '∑', 'Zusam&shy;menfassen']);
+    }
+    if (ref.part === 'n' && TU.factorKeys(G.eq[ref.side]).includes(ref.key)) items.push(['factorout', rv(ref.key) + '(…)', esc(TU.plainVar(ref.key)) + ' aus&shy;klammern']);
+  }
+  for (const s of ref ? [ref.side] : ['l', 'r']) {
+    if (TU.canCommon(G.eq[s])) items.push(['common:' + s, '▭', 'Gleich&shy;namig']);
+    if (TU.canCombine(G.eq[s])) items.push(['combine:' + s, '∑', 'Zusam&shy;menfassen']);
+  }
+  if (TU.canSqrt(G.eq)) items.push(['sqrtboth', '√', 'Wurzel ziehen']);
+  items.push(['recip', '1/x', 'Kehrwert'], ['neg', '·(−1)', 'mal −1'], ['swap', '⇄', 'Tauschen']);
+  placeAround(anchor, items, ref && (ref.part === 'd' || ref.part === 'kd'));
+  $('wheel').onclick = e => {
+    const b = e.target.closest('.wbtn'); if (!b) return;
+    e.stopPropagation();
+    const act = b.dataset.act;
+    if (act === 'expand') return openPicker(anchor, ref);
+    if (act === 'cancel') {
+      closeWheel();
+      note('Tippe jetzt das passende Gegenstück ' + (ref.part === 'n' || ref.part === 'kn' ? 'unten im Nenner' : 'oben im Zähler') + ' an.'); return;
+    }
+    closeWheel();
+    if (act === 'mergeall' || act === 'split') { doMove({ type: act, side: ref.side, term: ref.term }); return; }
+    if (act === 'ncommon' || act === 'ncombine') { doMove({ type: act === 'ncommon' ? 'common' : 'combine', side: ref.side, key: ref.key }); return; }
+    if (act === 'distribute') { doMove({ type: 'distribute', side: ref.side, term: ref.term, key: ref.key }); return; }
+    if (act === 'factorout') { doMove({ type: 'factorout', side: ref.side, key: ref.key }); return; }
+    const [type, side] = act.split(':');
+    doMove(side ? { type, side } : { type });
+  };
+}
+function openPicker(anchor, ref) {
+  const vars = TU.eqVars(G.eq);
+  const items = [2, 3, 4, 5, 10].map(k => ['k:' + k, String(k)]).concat(vars.map(v => ['v:' + v, rv(v)]));
+  const w = $('wheel'), r = anchor.getBoundingClientRect();
+  w.style.display = 'block';
+  const top = ref.part === 'd' || ref.part === 'kd' ? r.bottom + 12 : Math.max(8, r.top - 150);
+  const left = Math.min(Math.max(8, r.left + r.width / 2 - 170), innerWidth - 348);
+  w.innerHTML = '<div class="picker" style="left:' + left + 'px;top:' + top + 'px"><div class="ph">Erweitern mit …</div>' +
+    items.map(it => '<button class="pchip" data-f="' + esc(it[0]) + '">' + it[1] + '</button>').join('') + '</div>';
+  w.onclick = e => {
+    const b = e.target.closest('.pchip'); if (!b) return;
+    e.stopPropagation();
+    const [t, v] = b.dataset.f.split(/:(.*)/);
+    closeWheel();
+    doMove({ type: 'expand', side: ref.side, term: ref.term, f: t === 'k' ? { k: Number(v) } : { v } });
+  };
+}
+document.addEventListener('pointerdown', e => {
+  if (e.target.closest('#wheel')) return;
+  closeWheel();
+  if (!e.target.closest('#play [data-ref], #play .atom, #eqs') && SEL) { SEL = null; markSel(); }
+}, true);
+
+// ---------- Antippen: Kürzen (zwei Kärtchen) oder Rad öffnen ----------
+const UPPER = ['n', 'kn'], LOWER = ['d', 'kd'];
+function tap(el) {
+  let ref = el.dataset.ref ? JSON.parse(el.dataset.ref) : null;
+  if (!ref && el.dataset.move) {
+    const mv = JSON.parse(el.dataset.move);
+    ref = mv.type === 'term' ? { side: mv.side, term: mv.idx, part: null, key: null } : { side: mv.side, term: null, part: 's', key: null };
+  }
+  if (!ref) return;
+  if (SEL && SEL.side === ref.side && SEL.term === ref.term) {
+    const up = UPPER.includes(SEL.part) ? SEL : UPPER.includes(ref.part) ? ref : null;
+    const lo = LOWER.includes(SEL.part) ? SEL : LOWER.includes(ref.part) ? ref : null;
+    if (up && lo && up !== lo) {
+      if (SEL.key === ref.key) { doMove({ type: 'cancel', side: ref.side, term: ref.term, key: ref.key, a: up.part, b: lo.part }); return; }
+      note('Kürzen geht nur, wenn oben und unten dasselbe steht – oder zwei Zahlen mit gemeinsamem Teiler.', true);
+    }
+  }
+  SEL = ref; markSel();
+  openWheel(el, ref);
+}
+
+// ---------- Ziehen mit Vorschau ----------
+let drag = null;
+$('play').addEventListener('pointerdown', e => {
+  if (!G || G.done || drag) return;
+  const atom = e.target.closest('.atom[data-move]'), refEl = e.target.closest('[data-ref]');
+  if (!atom && !refEl) return;
+  e.preventDefault();
+  const eqr = $('eqs').getBoundingClientRect();
+  const mv = atom ? JSON.parse(atom.dataset.move) : null;
+  const sideEl = mv && mv.side ? document.querySelector('#play .side[data-side=' + mv.side + ']') : null;
+  const card = sideEl && sideEl.querySelector(':scope > .row > .kcard');
+  const frac = sideEl && sideEl.querySelector(':scope > .row > .frac');
+  drag = { atom, refEl, id: e.pointerId, x0: e.clientX, y0: e.clientY, moved: false, mv,
+    g: null, r: (atom || refEl).getBoundingClientRect(), eqX: eqr.left + eqr.width / 2, prev: null,
+    sideRect: sideEl && sideEl.getBoundingClientRect(), cardRect: card && card.getBoundingClientRect(), fracRect: frac && frac.getBoundingClientRect() };
+});
+const inRect = (r, e, m) => r && e.clientX >= r.left - m && e.clientX <= r.right + m && e.clientY >= r.top - m && e.clientY <= r.bottom + m;
+function pastEq(d, e) {
+  const pr = $('play').getBoundingClientRect();
+  if (!inRect(pr, e, 30)) return false;
+  return d.mv.side === 'l' ? e.clientX > d.eqX : e.clientX < d.eqX;
+}
+// Was passiert, wenn man jetzt loslässt?  → Zug oder null
+function intentOf(d, e) {
+  if (pastEq(d, e)) return d.mv;
+  const mv = d.mv;
+  if (mv.type !== 'factor' || mv.key === '#sign') return null;
+  // Nenner nach vorn vor den Bruch ziehen → ½ · …  (z. B. a·t²/2 → ½·a·t²)
+  if (!d.cardRect && mv.where === 'den' && d.fracRect && inRect(d.sideRect, e, 40) &&
+      e.clientX < d.fracRect.left + d.fracRect.width * 0.25 && TU.canSplit(G.eq[mv.side])) return { type: 'split', side: mv.side, term: null };
+  if (!d.cardRect) return null;
+  if ((mv.where === 'num' || mv.where === 'den') && inRect(d.cardRect, e, 14)) return { type: 'merge', side: mv.side, key: mv.key, where: mv.where };
+  if ((mv.where === 'knum' || mv.where === 'kden') && inRect(d.sideRect, e, 24) && !inRect(d.cardRect, e, 4)) return { type: 'unmerge', side: mv.side, key: mv.key, where: mv.where };
+  return null;
+}
+function showPreview(d, mv) {
+  const r = TU.applyMove(G.eq, mv);
+  if (!r.ok) return;
+  const dest = r.movedSide;
+  const oldL = TU.layout(G.eq[dest], dest), newL = TU.layout(r.equation[dest], dest);
+  const newbar = mv.type === 'factor' && oldL.kind === 'prod' && !oldL.de.length && newL.kind === 'prod' && newL.de.length > 0;
+  const movedSer = r.moved ? TU.ser(TU.norm(r.moved)) : null;
+  const silent = SILENT.includes(mv.type);
+  const o = s => silent ? { preview: true } : ({ preview: true, dest: s === dest, newbar: s === dest && newbar, movedSer: s === dest ? movedSer : null });
+  const play = $('play');
+  play.classList.add('preview');
+  play.innerHTML = sideHtml(r.equation.l, 'l', o('l')) + '<span class="eqs" id="eqs">=</span>' + sideHtml(r.equation.r, 'r', o('r'));
+  balance(play);
+  d.g.classList.add('faint');
+  if (silent) { play.classList.add('quietpv'); showQuiet(QUIET[mv.type]); } else { play.classList.remove('quietpv'); showBig(r.protocolStep); }
+}
+function unPreview(d) {
+  render(false);
+  const js = JSON.stringify(d.mv);
+  const el = [...document.querySelectorAll('#play .atom[data-move]')].find(a => a.dataset.move === js);
+  if (el) el.classList.add('lifted');
+  d.g.classList.remove('faint');
+}
+function place(d, e) { d.g.style.transform = 'translate(' + (e.clientX - d.ox) + 'px,' + (e.clientY - d.oy) + 'px)'; }
+document.addEventListener('pointermove', e => {
+  const d = drag;
+  if (!d || e.pointerId !== d.id) return;
+  e.preventDefault();
+  if (!d.moved) {
+    if (!d.mv || Math.hypot(e.clientX - d.x0, e.clientY - d.y0) < 8) return;
+    d.moved = true; closeWheel(); SEL = null; markSel();
+    const g = d.atom.cloneNode(true); g.className = 'ghost';
+    g.style.width = d.r.width + 'px'; g.style.height = d.r.height + 'px';
+    document.body.appendChild(g); d.g = g;
+    d.ox = d.x0 - d.r.left; d.oy = d.y0 - d.r.top;
+    d.atom.classList.add('lifted');
+  }
+  place(d, e);
+  const it = intentOf(d, e), key = it ? JSON.stringify(it) : null;
+  if (key !== d.prev) { d.prev = key; if (it) showPreview(d, it); else unPreview(d); }
+}, { passive: false });
+function endDrag(e, cancel) {
+  const d = drag;
+  if (!d || e.pointerId !== d.id) return;
+  drag = null;
+  if (!d.moved) { if (!cancel) tap(d.refEl || d.atom); return; }
+  const it = cancel ? null : intentOf(d, e);
+  if (it && doMove(it)) { d.g.remove(); return; }
+  hideBig();
+  if (d.prev) render(false); else d.atom.classList.remove('lifted');
+  if (!cancel && G) note('Zieh das Kärtchen auf die andere Seite des Gleichheitszeichens' + (d.cardRect ? ' – oder in den Bruch vorne.' : '.'), true);
+  d.g.classList.remove('faint'); d.g.classList.add('back');
+  d.g.style.transform = 'translate(' + d.r.left + 'px,' + d.r.top + 'px)';
+  setTimeout(() => d.g.remove(), 280);
+}
+document.addEventListener('pointerup', e => endDrag(e, false));
+document.addEventListener('pointercancel', e => endDrag(e, true));
+document.addEventListener('contextmenu', e => { if (e.target.closest('#play')) e.preventDefault(); });
+
+const closeOv = () => { $('ov').style.display = 'none'; };
+
+// ---------- Fortschritt (Durchspielen: jede Stufe erst, wenn alle davor geschafft sind) ----------
+const isDone = st => st.boss ? !!SAVE.boss[st.key] : (SAVE.stars[st.key] || 0) > 0;
+const stageIdx = st => STAGES.indexOf(st);
+const isOpen = st => SAVE.all || STAGES.slice(0, stageIdx(st)).every(isDone);
+const nextStage = () => STAGES.find(st => !isDone(st)) || null;
+const nextAfter = st => STAGES[stageIdx(st) + 1] || null;
+const starTotal = () => STAGES.reduce((n, st) => n + (st.boss ? (SAVE.boss[st.key] ? 3 : 0) : (SAVE.stars[st.key] || 0)), 0);
+const worldOf = st => WORLDS.find(w => w.id === st.world);
+const stageLabel = st => 'Welt ' + st.world + ' · ' + (st.boss ? 'Endgegner' : 'Mission ' + st.n);
+function goStage(st) {
+  if (!st || !isOpen(st)) return;
+  const w = worldOf(st);
+  if (!st.boss && st.n === 1 && !SAVE.learned[w.id]) showLearn(w, () => { SAVE.learned[w.id] = true; persist(); startStage(st); });
+  else startStage(st);
+}
+
+// ---------- Abschluss ----------
+function protoText() {
+  return protoRows().map(r => TU.plainEq(r.eq) + (r.step ? '    ' + r.step : '')).join('\n');
+}
+const wayHtml = () => '<div class="sol">' + protoRows().map(r => '<div class="pl">' + eqHtml(r.eq) + '<span class="st">' + stepHtml(r.step) + '</span></div>').join('') + '</div>';
+function copyBtn() {
+  $('mCopy').onclick = () => {
+    const txt = protoText();
+    const done = () => { $('mCopy').textContent = 'Kopiert ✓'; };
+    const fallback = () => { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); };
+    try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+  };
+}
+// Nach dem Lösen: ggf. Protokoll-Check (Schritte zurücksortieren) und Einheiten-Check (MC); jeder Fehler kostet einen Stern, mindestens 1 bleibt.
+function win() {
+  if (G.boss) return bossWin();
+  const g0 = G;
+  g0.base = G.steps <= G.par ? 3 : G.steps <= G.par + 2 ? 2 : 1;
+  g0.errP = 0; g0.errU = 0; g0.didP = false; g0.didU = false;
+  const finish = () => { if (G === g0) showWin(); };
+  const units = () => { if (G !== g0) return; if (g0.stage.units) { g0.didU = true; unitCheck(finish); } else finish(); };
+  if (g0.stage.puzzle && protoRows().filter(r => r.step).length >= 2) { g0.didP = true; puzzle(units); } else units();
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const errLine = (name, n) => '<p class="wline">' + name + ': ' + (n ? n + ' Fehler (−' + n + ' ★)' : 'fehlerfrei ✓') + '</p>';
+
+// ---------- Protokoll-Check: Die Schritte wandern in die Mitte und müssen wieder hinter die richtige Zeile ----------
+function puzzle(done) {
+  const g0 = G, rows = protoRows();
+  document.querySelector('.main').classList.add('pzmode');   // Hochformat: Protokoll wird für den Check größer
+  const proto = $('proto'); proto.scrollTop = 0;
+  const sts = [...proto.querySelectorAll('.pl .st')];
+  const items = [];
+  sts.forEach((s, i) => { if (rows[i] && rows[i].step) items.push({ text: rows[i].step, from: s.getBoundingClientRect() }); });
+  sts.forEach((s, i) => { if (rows[i] && rows[i].step) { s.innerHTML = ''; s.className = 'st slot'; s.dataset.slot = i; } });
+  const order = items.map((_, i) => i);
+  if (order.length > 1) { let tries = 0; do shuffle(order); while (order.every((v, i) => v === i) && ++tries < 20); }
+  const box = document.createElement('div'); box.id = 'puzzle';
+  box.innerHTML = '<div class="pzhead">Protokoll-Check</div>' +
+    '<div class="pztext">Wohin gehört welcher Schritt? Zieh jeden Schritt hinter die Zeile im Protokoll, auf die er angewendet wurde. Jeder Fehler kostet einen Stern.</div>' +
+    '<div class="pzchips">' + order.map(k => '<button class="pzchip" data-k="' + k + '">' + stepHtml(items[k].text) + '</button>').join('') + '</div>';
+  document.querySelector('.stage').appendChild(box);
+  note('');
+  const chips = [...box.querySelectorAll('.pzchip')];
+  if (!REDUCED) chips.forEach(c => {   // Flug vom Protokoll in die Mitte
+    const it = items[+c.dataset.k], to = c.getBoundingClientRect();
+    c.animate([{ transform: 'translate(' + (it.from.left - to.left) + 'px,' + (it.from.top - to.top) + 'px) scale(.6)', opacity: .4 }, { transform: 'none', opacity: 1 }],
+      { duration: 900, easing: 'cubic-bezier(.2,.8,.2,1)', delay: 150 + 120 * +c.dataset.k, fill: 'backwards' });
+  });
+  let pick = null;
+  const select = c => { chips.forEach(x => x.classList.remove('sel')); pick = c; if (c) c.classList.add('sel'); };
+  const place = (c, slot) => {
+    if (G !== g0 || !slot || slot.classList.contains('placed')) return;
+    const want = rows[+slot.dataset.slot].step, it = items[+c.dataset.k];
+    if (it.text === want) {
+      slot.innerHTML = stepHtml(want); slot.classList.add('placed', 'stamp'); c.remove(); select(null);
+      if (!box.querySelector('.pzchip')) {
+        note(g0.errP ? 'Protokoll wieder vollständig.' : 'Protokoll fehlerfrei zurücksortiert ✓');
+        setTimeout(() => { box.remove(); document.querySelector('.main').classList.remove('pzmode'); if (G === g0) done(); }, REDUCED ? 200 : 700);
+      }
+    } else {
+      g0.errP++; select(null);
+      c.classList.remove('shake'); void c.offsetWidth; c.classList.add('shake');
+      slot.classList.remove('wrong'); void slot.offsetWidth; slot.classList.add('wrong');
+      note('Falsch – dieser Schritt gehört nicht hinter diese Zeile. Das kostet einen Stern.', true);
+    }
+  };
+  proto.querySelectorAll('.slot').forEach(s => s.addEventListener('click', () => { if (pick) place(pick, s); }));
+  chips.forEach(c => {
+    c.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const x0 = e.clientX, y0 = e.clientY; let drag = false;
+      try { c.setPointerCapture(e.pointerId); } catch (er) {}
+      const mv = ev => {
+        const dx = ev.clientX - x0, dy = ev.clientY - y0;
+        if (!drag && Math.hypot(dx, dy) > 6) { drag = true; c.classList.add('drag'); select(null); }
+        if (drag) c.style.transform = 'translate(' + dx + 'px,' + dy + 'px)';
+      };
+      const up = ev => {
+        c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+        c.classList.remove('drag'); c.style.transform = '';
+        if (!drag) { select(pick === c ? null : c); return; }
+        const slot = document.elementsFromPoint(ev.clientX, ev.clientY).map(el => el.closest && el.closest('.slot')).find(Boolean);
+        if (slot) place(c, slot);
+      };
+      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    });
+  });
+}
+
+// ---------- Einheiten-Check: Einheit der umgestellten Größe per Multiple Choice ----------
+function unitCheck(done) {
+  const g0 = G, U = g0.stage.units;
+  $('modal').innerHTML = '<div class="ukicker">Einheiten-Check</div><h2>Welche Einheit hat ' + rv(g0.target) + '?</h2>' +
+    '<div class="sol">' + eqHtml(g0.eq) + '</div>' +
+    '<p class="ugiven">Gegeben: ' + U.given.map(([v, u]) => '[' + rv(v) + '] = ' + esc(u)).join(' &nbsp;·&nbsp; ') + '</p>' +
+    '<div class="uopts">' + shuffle(U.options.slice()).map(o => '<button class="btn uopt" data-u="' + esc(o) + '">' + esc(o) + '</button>').join('') + '</div>' +
+    '<p class="umsg" id="umsg">Jede falsche Antwort kostet einen Stern.</p><div class="mrow" id="urow"></div>';
+  $('ov').style.display = 'flex';
+  balance($('modal'));
+  document.querySelectorAll('.uopt').forEach(b => b.onclick = () => {
+    if (b.dataset.u === U.options[0]) {
+      b.classList.add('right');
+      document.querySelectorAll('.uopt').forEach(x => { x.disabled = true; });
+      $('umsg').className = 'umsg ok'; $('umsg').textContent = U.calc + ' ✓';
+      $('urow').innerHTML = '<button class="btn primary" id="uNext">Weiter →</button>';
+      $('uNext').onclick = () => { closeOv(); done(); };
+    } else {
+      g0.errU++; b.classList.add('wrong'); b.disabled = true;
+      $('umsg').className = 'umsg err'; $('umsg').textContent = 'Leider nicht – ein Stern weniger. Versuch es noch einmal.';
+    }
+  });
+}
+
+function showWin() {
+  const st = Math.max(1, G.base - G.errP - G.errU);
+  const key = G.stage.key;
+  SAVE.stars[key] = Math.max(st, SAVE.stars[key] || 0); persist();
+  const nx = nextAfter(G.stage);
+  $('modal').innerHTML = '<h2>Geschafft!</h2>' +
+    '<div class="big-stars">' + [1, 2, 3].map(i => '<span class="' + (i <= st ? '' : 'off') + '">★</span>').join('') + '</div>' +
+    '<p style="color:var(--mute);text-align:center">' + G.steps + ' Züge · Ziel ' + G.par + (G.base < 3 ? ' – mit ' + G.par + ' Zügen gibt es drei Sterne.' : '') + '</p>' +
+    (G.didP ? errLine('Protokoll-Check', G.errP) : '') + (G.didU ? errLine('Einheiten-Check', G.errU) : '') +
+    wayHtml() +
+    '<div class="mrow"><button class="btn" id="mCopy">Protokoll kopieren</button><button class="btn" id="mMap">Karte</button>' +
+    (nx ? '<button class="btn primary" id="mNext">' + (nx.boss ? 'Zum Endgegner →' : 'Weiter →') + '</button>' : '') + '</div>';
+  $('ov').style.display = 'flex';
+  balance($('modal'));
+  $('mMap').onclick = () => { closeOv(); showMap(); };
+  if (nx) $('mNext').onclick = () => { closeOv(); goStage(nx); };
+  copyBtn();
+}
+
+// ---------- Endgegner ----------
+function robotSvg(extra) {
+  return '<svg class="robot' + (extra ? ' ' + extra : '') + '" viewBox="0 0 120 124" aria-hidden="true">' +
+    '<g class="rb-ant"><line x1="60" y1="6" x2="60" y2="22" stroke="#9aa0b8" stroke-width="4"/><circle class="rb-tip" cx="60" cy="6" r="5"/></g>' +
+    '<g class="rb-bolt rb-l"><rect x="6" y="48" width="14" height="22" rx="5"/></g><g class="rb-bolt rb-r"><rect x="100" y="48" width="14" height="22" rx="5"/></g>' +
+    '<g class="rb-head"><rect x="18" y="22" width="84" height="72" rx="16" class="rb-skin"/>' +
+    '<rect x="26" y="36" width="68" height="24" rx="12" class="rb-visor"/>' +
+    '<circle class="rb-eye" cx="60" cy="48" r="8"/>' +
+    '<g class="rb-grill"><line x1="42" y1="72" x2="42" y2="84"/><line x1="51" y1="72" x2="51" y2="84"/><line x1="60" y1="72" x2="60" y2="84"/><line x1="69" y1="72" x2="69" y2="84"/><line x1="78" y1="72" x2="78" y2="84"/></g>' +
+    '<path class="crack c1" d="M24 30 L34 40 L30 47 L37 55"/><path class="crack c2" d="M96 66 L86 72 L90 80 L82 88"/><path class="crack c3" d="M62 24 L56 33 L63 38"/></g>' +
+    '<g class="rb-jaw"><rect x="36" y="96" width="48" height="14" rx="5"/></g></svg>';
+}
+// Schaden zeigen: Energiezellen (Züge) und Risse; hit = gerade ein Zug gemacht
+function updateBoss(hit) {
+  if (!G || !G.boss) return;
+  const used = Math.min(G.steps, G.par);
+  $('cells').innerHTML = Array.from({ length: G.par }, (_, i) => '<i class="' + (i < used ? 'used' : '') + '"></i>').join('');
+  const rb = document.querySelector('#bossbar .robot');
+  if (!rb) return;
+  const frac = used / G.par;
+  ['c1', 'c2', 'c3'].forEach((c, i) => rb.classList.toggle('show-' + c, frac > i / 3 + 0.001));
+  if (hit && !REDUCED) { rb.classList.remove('hit'); void rb.getBoundingClientRect(); rb.classList.add('hit'); }
+}
+function flashScreen(cls) {
+  if (REDUCED) return;
+  const f = document.createElement('div'); f.className = 'flash-screen ' + cls; document.body.appendChild(f);
+  setTimeout(() => f.remove(), 900);
+}
+function bossWin() {
+  const st = G.stage, w = worldOf(st);
+  SAVE.boss[st.key] = true; persist();
+  const nx = nextAfter(st), nw = nx ? worldOf(nx) : null;
+  setTimeout(() => {
+    $('modal').innerHTML = '<div class="bossend">' + robotSvg('boom done') + '</div>' +
+      '<h2 class="bosstitle">Hasta la vista, Term!</h2>' +
+      '<p style="text-align:center;color:var(--mute)">Du hast den TERM-INATOR mit genau ' + G.par + ' Zügen besiegt. ' +
+      (nw ? 'Welt ' + nw.id + ' „' + esc(nw.name) + '“ ist jetzt offen.' : 'Alle Welten geschafft – du bist der echte TERM-INATOR!') + '</p>' +
+      wayHtml() +
+      '<div class="mrow"><button class="btn" id="mCopy">Protokoll kopieren</button><button class="btn" id="mMap">Karte</button>' +
+      (nx ? '<button class="btn primary" id="mNext">Weiter →</button>' : '') + '</div>';
+    $('ov').style.display = 'flex';
+    balance($('modal'));
+    $('mMap').onclick = () => { closeOv(); showMap(); };
+    if (nx) $('mNext').onclick = () => { closeOv(); goStage(nx); };
+    copyBtn();
+  }, REDUCED ? 100 : 300);
+}
+function bossLose(reason) {
+  const rb = document.querySelector('#bossbar .robot'); if (rb) rb.classList.add('laugh');
+  flashScreen('red');
+  const st = G.stage;
+  setTimeout(() => {
+    $('modal').innerHTML = '<div class="bossend">' + robotSvg('laugh') + '</div>' +
+      '<h2 class="bosstitle lose">Der TERM-INATOR gewinnt.</h2>' +
+      '<p style="text-align:center;color:var(--mute)">' + esc(reason) + ' Er ist nur mit genau ' + G.par + ' Zügen zu besiegen. Du kommst wieder!</p>' +
+      '<div class="mrow"><button class="btn" id="mMap">Karte</button><button class="btn primary" id="mAgain">Nochmal</button></div>';
+    $('ov').style.display = 'flex';
+    $('mMap').onclick = () => { closeOv(); showMap(); };
+    $('mAgain').onclick = () => { closeOv(); startStage(st); };
+  }, REDUCED ? 100 : 700);
+}
+
+// ---------- Karte (Startbildschirm) ----------
+function showMap() {
+  G = null; TARGET = null; SEL = null; closeWheel(); hideBig();
+  $('game').style.display = 'none'; $('menu').style.display = 'block'; $('bBack').style.display = 'none';
+  const nx = nextStage(), total = STAGES.length * 3;
+  let card;
+  if (nx) {
+    TARGET = nx.t;
+    card = '<div class="mcard' + (nx.boss ? ' isboss' : '') + '">' +
+      (nx.boss ? '<div class="mrobot">' + robotSvg() + '</div>' : '') +
+      '<div class="mbody"><div class="mlabel">' + stageLabel(nx) + ' · ' + esc(worldOf(nx).name) + '</div>' +
+      '<div class="mformula">' + eqHtml(TU.parse(nx.eq)) + '</div>' +
+      '<div class="mgoal">' + (nx.boss ? 'Endgegner! Nur mit der Mindestzahl an Zügen zu schlagen. ' : '') + 'Terminiere alles außer ' + rv(nx.t) + '</div></div>' +
+      '<button class="btn primary mgo" data-go="' + nx.key + '">▶ ' + (STAGES.indexOf(nx) === 0 && !SAVE.learned[1] ? 'Los geht’s' : 'Weiter') + '</button></div>';
+    TARGET = null;
+  } else {
+    card = '<div class="mcard"><div class="mbody"><div class="mlabel">Alles geschafft</div><div class="mgoal">Du hast alle fünf TERM-INATOREN besiegt. Hol dir noch fehlende Sterne!</div></div></div>';
+  }
+  const rows = WORLDS.map(w => {
+    const sts = STAGES.filter(st => st.world === w.id);
+    const open = isOpen(sts[0]);
+    const doneAll = sts.every(isDone);
+    const dots = sts.map(st => {
+      const d = isDone(st), o = isOpen(st), cur = nx && st.key === nx.key;
+      const cls = 'mdot' + (st.boss ? ' bossdot' : '') + (d ? ' done' : '') + (cur ? ' cur' : '') + (!o ? ' locked' : '');
+      const inner = st.boss ? '🤖' : (d ? '★'.repeat(SAVE.stars[st.key] || 0) : st.n);
+      return '<button class="' + cls + '"' + (o ? ' data-go="' + st.key + '"' : ' disabled') + ' aria-label="' + stageLabel(st) + '">' + inner + '</button>';
+    }).join('');
+    return '<div class="wrow' + (open ? '' : ' wlocked') + '"><div class="wname"><b>' + w.id + '</b> ' + esc(w.name) +
+      (doneAll ? ' <span class="wok">✓</span>' : !open ? ' <span class="wlock">🔒</span>' : '') + '</div><div class="dots">' + (open ? dots : '') + '</div></div>';
+  }).join('');
+  $('menu').innerHTML = '<div class="maptop"><span class="pill">★ ' + starTotal() + ' / ' + total + '</span>' + (SAVE.all ? '<span class="pill">Lehrkraft: alles offen</span>' : '') + '</div>' +
+    card + '<div class="worlds">' + rows + '</div>';
+  balance($('menu'));
+}
+$('menu').addEventListener('click', e => {
+  const c = e.target.closest('[data-go]'); if (!c) return;
+  goStage(STAGES.find(st => st.key === c.dataset.go));
+});
+$('bBack').onclick = showMap;
+
+// ---------- Lernkarten (neue Technik, beim ersten Betreten einer Welt) ----------
+function learnDemo(L) {
+  const eq = TU.parse(L.from), r = TU.applyMove(eq, L.mv);
+  const before = sideHtml(eq.l, 'l') + '<span class="eqs">=</span>' + sideHtml(eq.r, 'r');
+  return '<div class="ldemo"><div class="lA">' + before + '</div><div class="lB">' + sideHtml(r.equation.l, 'l') + '<span class="eqs">=</span>' + sideHtml(r.equation.r, 'r') +
+    '</div><div class="lstep">' + stepHtml(r.protocolStep) + '</div></div>';
+}
+function markPick(L) {
+  const js = JSON.stringify(L.mv);
+  const el = [...document.querySelectorAll('#modal .lA .atom[data-move]')].find(a => a.dataset.move === js);
+  if (el) el.classList.add('pick');
+}
+function showLearn(w, then) {
+  TARGET = null;
+  $('modal').innerHTML = '<div class="ltag">Welt ' + w.id + ' · ' + esc(w.name) + '</div><h2>Neu: ' + esc(w.learn.title) + '</h2>' +
+    learnDemo(w.learn) + '<p class="ltext">' + esc(w.learn.text) + '</p>' +
+    (w.id === 1 ? '<p class="ltext small">Ziel jeder Mission: Terminiere alles außer der lila Größe. Sie muss allein auf einer Seite stehen. Weniger Züge = mehr Sterne. Rechts schreibt die App das Tafel-Protokoll mit.</p>' : '') +
+    '<div class="mrow"><button class="btn primary" id="mGo">Los geht’s</button></div>';
+  $('ov').style.display = 'flex';
+  balance($('modal')); markPick(w.learn);
+  $('mGo').onclick = () => { closeOv(); then(); };
+}
+// „?“: alle Lernkarten der offenen Welten
+function showHelp() {
+  const open = WORLDS.filter(w => isOpen(STAGES.find(st => st.world === w.id)));
+  TARGET = null;
+  $('modal').innerHTML = '<h2>So geht’s</h2><p class="ltext small">Terminiere alles außer der lila Größe. Ziehen über das = formt um; Antippen einer Größe oder des = öffnet das Rad (Kürzen, Erweitern, Wurzel, Kehrwert …).</p>' +
+    open.map(w => '<div class="lhelp"><div class="ltag">Welt ' + w.id + ' · ' + esc(w.name) + '</div><b>' + esc(w.learn.title) + '</b>' + learnDemo(w.learn) + '<p class="ltext small">' + esc(w.learn.text) + '</p></div>').join('') +
+    '<div class="mrow"><button class="btn primary" id="mGo">Weiter</button></div>';
+  $('ov').style.display = 'flex';
+  balance($('modal'));
+  open.forEach(w => markPick(w.learn));
+  $('mGo').onclick = () => { closeOv(); if (G) TARGET = G.target; };
+}
+$('bHelp').onclick = showHelp;
+
+// ---------- Lehrkraft: 5× auf den Titel tippen → Code ----------
+const TEACHER_CODE = 'T800';
+let titleTaps = [];
+document.querySelector('header h1').addEventListener('click', () => {
+  const now = Date.now();
+  titleTaps = titleTaps.filter(t => now - t < 3000).concat(now);
+  if (titleTaps.length >= 5) { titleTaps = []; teacher(); }
+});
+function teacher() {
+  $('modal').innerHTML = '<h2>Lehrkraft</h2><p class="ltext small">Code eingeben:</p>' +
+    '<input id="tcode" class="tinput" autocomplete="off" autocapitalize="characters" inputmode="text">' +
+    '<p class="terr" id="terr"></p><div class="mrow"><button class="btn" id="tClose">Abbrechen</button><button class="btn primary" id="tOk">OK</button></div>';
+  $('ov').style.display = 'flex';
+  $('tClose').onclick = closeOv;
+  $('tOk').onclick = () => {
+    if ($('tcode').value.trim().toUpperCase() !== TEACHER_CODE) { $('terr').textContent = 'Falscher Code.'; return; }
+    $('modal').innerHTML = '<h2>Lehrkraft</h2>' +
+      '<div class="mrow" style="justify-content:flex-start;flex-direction:column;align-items:stretch">' +
+      '<button class="btn" id="tAll">' + (SAVE.all ? 'Sperre wieder einschalten' : 'Alle Welten freischalten') + '</button>' +
+      '<button class="btn" id="tReset">Fortschritt auf diesem Gerät löschen</button>' +
+      '<button class="btn primary" id="tClose">Fertig</button></div>';
+    $('tAll').onclick = () => { SAVE.all = !SAVE.all; persist(); closeOv(); showMap(); };
+    $('tReset').onclick = () => {
+      $('tReset').textContent = 'Wirklich löschen? Nochmal tippen.';
+      $('tReset').onclick = () => { SAVE = { stars: {}, boss: {}, learned: {}, all: false }; persist(); closeOv(); showMap(); };
+    };
+    $('tClose').onclick = closeOv;
+  };
+}
+
+showMap();
+window.TU_DEBUG = { startStage, goStage, doMove, protoRows, stepHtml, get G() { return G; }, get SAVE() { return SAVE; }, STAGES };
+})();
+
+</script>
+</body>
+</html>

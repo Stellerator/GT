@@ -1,0 +1,12 @@
+{
+  "titel": "KUPPLUNG",
+  "thema": "impuls",
+  "typ": "spiel",
+  "beschreibung": "Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.",
+  "start": "index.html",
+  "icon": "icon.svg",
+  "farbe": "#ff2fd0",
+  "neuBis": "2026-12-15",
+  "reihenfolge": 10,
+  "quelle": "../../../Kupplung_V01.html"
+}

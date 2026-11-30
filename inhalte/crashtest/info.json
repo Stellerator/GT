@@ -1,0 +1,12 @@
+{
+  "titel": "CRASHTEST",
+  "thema": "impuls",
+  "typ": "spiel",
+  "beschreibung": "Deine Karriere als Crash-Ingenieur: Zünde den Airbag im richtigen Moment, bau ein sicheres Auto mit knappem Budget, löse Unfallakten am F-t-Diagramm – und überstehe den Frontalcrash gegen den SUV.",
+  "start": "index.html",
+  "icon": "icon.svg",
+  "farbe": "#ff3b5c",
+  "neuBis": "2026-12-31",
+  "reihenfolge": 30,
+  "quelle": "../../../Crashtest_V02.html"
+}

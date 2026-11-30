@@ -1,0 +1,1027 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07051a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="GT">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-192.png">
+<title>GT</title>
+<style>
+:root{
+  --bg0:#07051a; --ink:#eef1ff; --mut:#8c93bd; --cy:#19e6ff; --mg:#ff2fd0; --am:#ffb52e; --gr:#37ff8b; --rd:#ff3b5c;
+  --pn:rgba(16,11,46,.88); --line:rgba(140,150,255,.26);
+  --font:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;background:var(--bg0);color:var(--ink);font-family:var(--font);overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none}
+body{-webkit-user-select:none;user-select:none}
+button{font-family:inherit;color:inherit}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1c1052 0%,var(--bg0) 62%)}
+#home{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
+#home>*{max-width:900px;margin-left:auto;margin-right:auto}
+
+.hero{text-align:center;padding:18px 0 8px}
+.logo{font-size:clamp(54px,12vw,92px);font-weight:900;font-style:italic;letter-spacing:.06em;line-height:1;text-shadow:0 0 30px rgba(25,230,255,.35)}
+.logo span{color:var(--mg);text-shadow:0 0 30px rgba(255,47,208,.55)}
+.tag{margin-top:8px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+
+.thema{margin-top:22px}
+.thema h2{margin:0 0 10px;font-size:15px;font-weight:900;font-style:italic;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
+.thema h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+
+.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(50,40,130,.55),rgba(20,14,60,.78));cursor:pointer;text-align:center;min-height:156px;transition:transform .08s,box-shadow .2s}
+.tile:active{transform:scale(.97)}
+.tile:hover{box-shadow:0 0 22px color-mix(in srgb,var(--c) 40%,transparent)}
+.tile .ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#0a0724);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
+.tile .ic img{width:48px;height:48px;display:block}
+.tile .tt{font-weight:900;font-size:16px;letter-spacing:.03em;line-height:1.15}
+.tile .bd{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.tile .neu{position:absolute;top:9px;right:9px;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:9px;background:var(--gr);color:#07051a;box-shadow:0 0 12px rgba(55,255,139,.6)}
+.tile .lk{position:absolute;top:9px;left:9px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(7,5,26,.85);border:1px solid var(--line)}
+.tile .lk svg{width:13px;height:13px}
+.tile.lock .ic,.tile.lock .tt{opacity:.45}
+.tile.lock{border-style:dashed}
+
+#foot{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
+#foot b{color:var(--ink);font-variant-numeric:tabular-nums}
+#updMsg{font-weight:700;color:var(--cy)}
+
+.btn{border:1px solid rgba(140,150,255,.4);background:linear-gradient(180deg,rgba(62,50,150,.92),rgba(26,18,74,.96));border-radius:14px;padding:12px 18px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:14px;cursor:pointer;min-height:44px}
+.btn:active{transform:scale(.97)}
+.btn:disabled{opacity:.45;pointer-events:none}
+.btn.primary{border-color:rgba(255,255,255,.55);background:linear-gradient(120deg,#19e6ff,#6a5cff 55%,#ff2fd0);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);box-shadow:0 0 18px rgba(25,230,255,.35)}
+.btn.small{padding:8px 14px;min-height:36px;font-size:12px}
+
+#sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,20,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.card{background:var(--pn);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+#sheetCard{width:100%;max-width:480px;max-height:100%;overflow:auto;padding:18px;animation:pop .2s ease-out}
+@keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
+.sh-top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
+.sh-top .ic{width:72px;height:72px;flex:none;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#0a0724);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent)}
+.sh-top .ic img{width:48px;height:48px}
+.sh-top h3{margin:0;font-size:24px;font-style:italic;font-weight:900;letter-spacing:.04em}
+.sh-top .bd{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:3px}
+.sh-txt{font-size:16px;line-height:1.45;white-space:pre-line;margin:8px 0 14px}
+.sh-lock{color:var(--am);font-weight:700;font-size:15px;line-height:1.4;margin:8px 0 14px}
+.sh-btns{display:flex;gap:10px}
+.sh-btns .btn{flex:1}
+
+#viewer{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg0);padding-bottom:env(safe-area-inset-bottom)}
+.vbar{flex:none;display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:rgba(10,7,36,.96);border-bottom:1px solid var(--line)}
+#vTitle{font-weight:800;font-style:italic;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vFrame{flex:1;width:100%;border:0;background:var(--bg0)}
+
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:14px;background:rgba(16,11,46,.96);border:1px solid var(--cy);color:var(--ink);font-weight:800;font-size:14px;box-shadow:0 0 22px rgba(25,230,255,.35);max-width:92vw;text-align:center}
+
+/* ===== Reiterleiste und Bereiche ===== */
+:root{--tabh:64px;--hfont:-apple-system,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif}
+#home{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.pane{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
+.pane>*{max-width:1000px;margin-left:auto;margin-right:auto}
+#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(10,7,36,.94);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#tabbar button{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;border-radius:14px;background:none;color:var(--mut);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
+#tabbar button svg{width:26px;height:26px}
+#tabbar button[aria-pressed="true"]{color:var(--cy);background:rgba(25,230,255,.08);text-shadow:0 0 12px rgba(25,230,255,.5)}
+#tabbar button[aria-pressed="true"] svg{filter:drop-shadow(0 0 6px rgba(25,230,255,.6))}
+
+/* Kopf der Bereiche Heft/Karten */
+.lkopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0 12px}
+.ltitel{flex:1;min-width:180px}
+.leye{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.ltitel h1{margin:2px 0 0;font-size:clamp(26px,4vw,34px);font-weight:900;font-style:italic;letter-spacing:.03em;line-height:1.1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(16,11,46,.7)}
+.seg button{border:0;background:none;padding:10px 16px;min-height:44px;font-weight:800;font-size:14px;color:var(--mut);cursor:pointer}
+.seg button[aria-pressed="true"]{background:linear-gradient(120deg,rgba(25,230,255,.25),rgba(255,47,208,.2));color:var(--ink)}
+.hleiste{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 18px}
+.chip{border:1px solid var(--line);background:rgba(16,11,46,.75);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.chip .nr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(140,150,255,.18);font-size:14px}
+.chip[aria-pressed="true"]{border-color:var(--cy);box-shadow:0 0 14px rgba(25,230,255,.35);background:rgba(25,230,255,.12)}
+.chip[aria-pressed="true"] .nr{background:var(--cy);color:#07051a}
+.hlade{text-align:center;color:var(--mut);padding:40px 0}
+.hdruckhinweis{max-width:860px;margin:0 auto 16px;padding:12px 16px;border-radius:12px;background:var(--pn);border:1px solid var(--line);font-size:15px;line-height:1.45}
+.hsafari{position:fixed;inset:0;z-index:60;background:rgba(5,3,20,.72);display:grid;place-items:center;padding:20px}
+.hsafari-box{width:min(480px,100%);padding:20px}
+.hsafari-box h3{margin:0 0 14px;font-size:22px;font-style:italic}
+.btn.big{min-height:54px;font-size:16px;padding:14px 26px}
+
+/* ===== Heft: Blatt wie Papier ===== */
+.heft{display:flex;flex-direction:column;align-items:center;gap:30px;padding:4px 0 30px}
+.hblatt{width:min(860px,100%);color:#1d2430;background-color:#fff;background-image:linear-gradient(#eef2f7 1px,transparent 1px),linear-gradient(90deg,#eef2f7 1px,transparent 1px);background-size:20px 20px;border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.4);padding:34px 46px 46px;font:17px/1.55 var(--hfont);-webkit-user-select:text;user-select:text}
+.hkopf{display:flex;gap:14px;align-items:center;border-bottom:3px solid #1d2430;padding-bottom:10px;margin-bottom:4px}
+.hknr{flex:none;width:46px;height:46px;border-radius:50%;background:#1f6fd1;color:#fff;display:grid;place-items:center;font:800 24px/1 var(--hfont)}
+.heye{display:block;font:800 12px/1.2 var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:#5d6675}
+.hkopf h2{font:800 30px/1.1 var(--hfont);margin:3px 0 0;color:#1d2430}
+.habs h3{hyphens:auto;-webkit-hyphens:auto;overflow-wrap:break-word;font:800 21px/1.25 var(--hfont);margin:28px 0 10px;color:#1d2430;border-bottom:1.5px solid #c9d3e0;padding-bottom:5px;break-after:avoid}
+.hnr{color:#1f6fd1;margin-right:10px;font-variant-numeric:tabular-nums}
+.hb{margin:12px 0;break-inside:avoid}
+p.hb.text{margin:10px 0}
+.hb.merke,.hb.achtung{border-radius:10px;padding:10px 14px 11px 16px}
+.hb.merke{background:#eaf2fd;border:1.5px solid #1f6fd1}
+.hb.achtung{background:#fff4e6;border:1.5px dashed #c46a00}
+.hbtag{display:inline-block;font:800 11px/1 var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:#fff;background:#1f6fd1;border-radius:4px;padding:4px 7px;margin:0 0 6px}
+.achtung .hbtag{background:#c46a00}
+.hb.hformel{margin:18px auto;width:fit-content;max-width:100%;text-align:center}
+.hf{display:inline-block;font:600 24px/1.4 var(--hfont);padding:10px 22px;border:2px solid #1d2430;outline:1.5px solid #1d2430;outline-offset:3px;border-radius:2px;background:#fff}
+.hb.hneben{margin:12px 0 12px 4px;text-align:left}
+.hb.hneben .hf{font:600 18px/1.4 var(--hfont);padding:0;border:0;outline:0;background:none}
+.hbereich{font-size:15px;line-height:1.45;color:#4b5565;margin-top:10px;text-align:left;max-width:560px}
+.hb.hneben .hbereich{margin-top:4px}
+.hbereich b{color:#1d2430}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .12em;line-height:1.15}
+.fr>span:first-child{border-bottom:1.5px solid currentColor;padding:0 .18em .05em}
+.fr>span:last-child{padding:.05em .18em 0}
+table.hgr{border-collapse:collapse;margin:12px 0;font-size:16px;width:100%}
+table.hgr td{padding:6px 10px;border-bottom:1px solid #d6dde7;vertical-align:middle}
+table.hgr td:first-child{font-weight:800;white-space:nowrap;color:#1f6fd1}
+table.hgr td:last-child{white-space:nowrap;text-align:right;color:#4b5565}
+table.htab{border-collapse:collapse;margin:14px 0;font-size:16px;width:100%;background:#fff}
+table.htab th,table.htab td{padding:7px 10px;border:1px solid #c9d3e0;text-align:left;vertical-align:top}
+table.htab thead th{background:#eaf2fd;color:#1d2430;font-weight:800}
+table.htab tbody th{font-weight:700;color:#4b5565;white-space:nowrap}
+figure.hb.skizze{margin:16px 0;text-align:center}
+figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:6px auto 0;max-width:600px}
+.hs{width:100%;max-width:640px;height:auto;display:block;margin:0 auto;overflow:visible}
+.hs text{font-family:var(--hfont);font-size:14px;fill:#1d2430}
+.hs .ax{stroke:#3d4757;stroke-width:1.6;fill:none}
+.hs .g{stroke:#9aa5b5;stroke-width:1.5;fill:none;stroke-dasharray:7 5}
+.hs .k{stroke:#3d4757;stroke-width:1.8;fill:none}
+.hs .m{stroke:#c46a00;stroke-width:2.6;fill:none}
+.hs .md{stroke:#c46a00;stroke-width:1.4;fill:none;stroke-dasharray:4 4}
+.hs .md2{stroke:#c46a00;stroke-width:4.5;fill:none}
+.hs .pb{stroke:#1f6fd1;stroke-width:2.6;fill:none}
+.hs .pbd2{stroke:#1f6fd1;stroke-width:4.5;fill:none}
+.hs .pgn{stroke:#2e8b57;stroke-width:3;fill:none}
+.hs .fe{stroke:#5d6675;stroke-width:1.6;fill:none}
+.hs .gr{font-weight:700;font-size:15px}
+.hs .st{fill:#5d6675;font-size:13px}
+.hs .bt{fill:#1f6fd1;font-weight:700}
+.hs .mt{fill:#c46a00;font-weight:700}
+.hs .gnt{fill:#2e8b57;font-weight:700}
+.hs .wt{fill:#fff;font-weight:800;font-size:15px}
+/* Vertiefung: etwas zurückgenommen */
+.habs.tief{font-size:15.5px;color:#4f5867}
+.habs.tief h3{font-size:18px;font-weight:700;color:#4f5867;border-bottom-color:#dde3ea}
+.habs.tief .hnr{color:#8a94a3}
+.habs.tief .hb.merke,.habs.tief .hb.achtung{background:#f6f7f9;border-color:#cfd5de}
+.habs.tief .hbtag{background:#8a94a3}
+.habs.tief .hf{color:#3d4757}
+/* Ich-kann-Liste */
+.iktab{width:100%;border-collapse:collapse;margin-top:10px;font-size:16px}
+.iktab thead th{font:700 12px/1.2 var(--hfont);color:#5d6675;text-align:center;padding:4px 6px;width:74px}
+.iktab thead th:first-child{width:auto}
+.iktab td{padding:7px 8px;border-bottom:1px solid #dde3ea;vertical-align:middle;line-height:1.4}
+.iktab td:not(:first-child){text-align:center;width:74px}
+.iktab td i{display:inline-block;width:18px;height:18px;border:1.6px solid #3d4757;border-radius:4px}
+.iktab .ikkap th{text-align:left;font:800 17px/1.3 var(--hfont);color:#1d2430;padding:16px 8px 6px;border-bottom:2px solid #1d2430}
+.iktab .iktief td{color:#7d8796;font-size:14.5px}
+.iktab .iktief td i{border-color:#aeb6c2}
+.ikfuss{font-size:13px;color:#7d8796;margin:12px 0 0}
+@media (max-width:640px){
+  .hblatt{padding:22px 16px 30px;font-size:16px;border-radius:4px}
+  .hkopf h2{font-size:24px}
+  .hf{font-size:19px;padding:8px 12px}
+  table.htab{font-size:13px;table-layout:fixed;hyphens:auto;-webkit-hyphens:auto}
+  table.htab th,table.htab td{padding:5px 6px;overflow-wrap:anywhere}
+  table.htab tbody th{white-space:normal}
+}
+
+/* ===== Karteikarten ===== */
+.kwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
+.kwahl,.kstart{padding:18px 20px}
+.kwahl h3,.kstart h3{margin:0 0 12px;font-size:20px;font-style:italic;font-weight:900}
+.kthema{margin:14px 0 4px;color:var(--cy);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.kgrp{border-top:1px solid var(--line);padding:8px 0}
+.kkopf{display:flex;align-items:center;gap:10px}
+.kklab{flex:1;display:flex;gap:12px;align-items:center;font-size:16px;padding:6px 0;cursor:pointer}
+.kauf{border:1px solid var(--line);background:rgba(16,11,46,.6);border-radius:10px;min-height:38px;min-width:70px;padding:0 10px;font-weight:800;font-size:13px;color:var(--mut);cursor:pointer;font-variant-numeric:tabular-nums}
+.kliste{padding:2px 0 6px}
+.kzeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px 8px 26px;font-size:15px;cursor:pointer;border-radius:10px}
+.kzeile:hover{background:rgba(140,150,255,.08)}
+.kwahl input[type=checkbox]{width:22px;height:22px;accent-color:#19e6ff;flex:none}
+.kfaell{font-size:12px;font-weight:800;color:var(--mut);white-space:nowrap}
+.kfaell.neu{color:var(--gr)}
+.kmodi{display:flex;flex-direction:column;gap:10px}
+.kmodus{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(7,5,26,.5);cursor:pointer}
+.kmodus b{font-size:16px}
+.kmodus span{font-size:13.5px;color:var(--mut);line-height:1.35}
+.kmodus[aria-pressed="true"]{border-color:var(--cy);background:rgba(25,230,255,.1);box-shadow:0 0 14px rgba(25,230,255,.25)}
+.kzahl{margin:16px 0 12px;color:var(--mut)}
+.kzahl b{color:var(--ink)}
+.kstart .btn.big{width:100%}
+.kabfrage{display:flex;flex-direction:column;align-items:center;gap:18px;padding:4px 0 20px}
+.kfort{width:min(760px,100%);position:relative;height:28px;font-size:13px;font-weight:800;line-height:22px;color:var(--mut);text-align:right}
+.kfort i{position:absolute;left:0;bottom:0;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--mg));transition:width .3s}
+.kkarte{width:min(760px,100%);min-height:300px;background:#fff;color:#1d2430;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 0 1px rgba(25,230,255,.25);padding:24px 32px 28px;display:flex;flex-direction:column;gap:14px;font-family:var(--hfont);background-image:linear-gradient(#eef2f7 1px,transparent 1px);background-size:100% 28px;-webkit-user-select:text;user-select:text}
+.kherk{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7d8796}
+.kkarte .kv{font-size:24px;font-weight:700;line-height:1.35}
+.kkarte .kr{border-top:2px dashed #c9d3e0;padding-top:14px;font-size:19px;line-height:1.5}
+.kkarte .kr p{margin:0 0 10px}
+.kskizze .hs{max-width:520px}
+.kende{margin:auto;text-align:center}
+.kende b{font-size:30px}
+.kende p{font-size:18px;color:#4b5565}
+.kknoepfe{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.kbew{min-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.15;font-style:normal;text-transform:none;border:0;color:#fff}
+.kbew small{font-size:12px;font-weight:600;opacity:.9}
+.kbew.nochmal{background:#c2352a} .kbew.schwer{background:#c46a00} .kbew.gut{background:#2e8b57} .kbew.einfach{background:#1f6fd1}
+@media (max-width:820px),(max-aspect-ratio:1/1){ .kwrap{grid-template-columns:1fr} }
+
+/* ===== Druck (A4, hell) ===== */
+@media print{
+  @page{size:A4;margin:14mm 15mm 16mm}
+  html,body{height:auto!important;background:#fff!important;overflow:visible!important}
+  #app{position:static!important;background:#fff!important;overflow:visible!important}
+  #home,#tabbar,#viewer,#sheet,#toast,.hsafari,.lkopf,.hleiste,.hdruckhinweis,.pane:not(.aktiv){display:none!important}
+  .pane{position:static!important;overflow:visible!important;padding:0!important}
+  .heft{display:block;padding:0}
+  .hblatt{width:auto;box-shadow:none;border-radius:0;padding:0;background:none;break-after:page;font-size:12pt}
+  .hblatt:last-child{break-after:auto}
+  .hb.merke,.hb.achtung,.hknr,.hbtag,.hf,table.htab thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .habs h3{margin-top:18pt}
+  .hf{outline:0;border:4.5px double #1d2430}
+  .hb.hneben .hf{border:0}
+  figure.hb.skizze{break-inside:avoid}
+  .hs{max-width:150mm}
+  .iktab{font-size:10.5pt} .iktab td{padding:3pt 6pt} .iktab td i{width:11pt;height:11pt}
+}
+
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="home">
+    <header class="hero">
+      <div class="logo">G<span>T</span></div>
+      <div class="tag">Übungen, Spiele &amp; Zusammenfassungen</div>
+    </header>
+    <main id="list"></main>
+    <footer id="foot">
+      <div>Version <b id="ver"></b></div>
+      <button class="btn small" id="btnUpd">Nach Updates suchen</button>
+      <div id="updMsg"></div>
+    </footer>
+  </div>
+
+  <div id="pHeft" class="pane" hidden></div>
+  <div id="pKarten" class="pane" hidden></div>
+
+  <nav id="tabbar" aria-label="Bereiche">
+    <button data-tab="apps" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Apps</button>
+    <button data-tab="heft" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3.5h12a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2z"/><path d="M5 18.5a2 2 0 0 1 2-2h12M9 8h6M9 11.5h4"/></svg>Heft</button>
+    <button data-tab="karten" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6.5" y="3" width="14" height="10" rx="2" transform="rotate(8 13.5 8)"/><rect x="3.5" y="9" width="14" height="11" rx="2"/></svg>Karten</button>
+  </nav>
+
+  <div id="sheet" hidden><div class="card" id="sheetCard"></div></div>
+
+  <div id="viewer" hidden>
+    <div class="vbar"><button class="btn small" id="vBack">‹ Übersicht</button><span id="vTitle"></span></div>
+    <iframe id="vFrame" title="Inhalt"></iframe>
+  </div>
+
+  <div id="toast" hidden></div>
+</div>
+<script id="data" type="application/json">{"version":"20261130-cc09abb","stand":"30.11.2026 20:25","themen":[{"id":"kinematik","titel":"Kinematik"},{"id":"impuls","titel":"Impuls & Stöße"},{"id":"werkzeuge","titel":"Werkzeuge"}],"inhalte":[{"id":"redline","titel":"REDLINE","thema":"kinematik","typ":"spiel","beschreibung":"Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.","start":"index.html","icon":"inhalte/redline/icon.svg","farbe":"#ff3b5c","neuBis":"","gesperrt":true,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"kupplung","titel":"KUPPLUNG","thema":"impuls","typ":"spiel","beschreibung":"Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.","start":"index.html","icon":"inhalte/kupplung/icon.svg","farbe":"#ff2fd0","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"rueckstoss","titel":"RÜCKSTOSS-RENNEN","thema":"impuls","typ":"spiel","beschreibung":"Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.","start":"index.html","icon":"inhalte/rueckstoss/icon.svg","farbe":"#ffb52e","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":20},{"id":"crashtest","titel":"CRASHTEST","thema":"impuls","typ":"spiel","beschreibung":"Deine Karriere als Crash-Ingenieur: Zünde den Airbag im richtigen Moment, bau ein sicheres Auto mit knappem Budget, löse Unfallakten am F-t-Diagramm – und überstehe den Frontalcrash gegen den SUV.","start":"index.html","icon":"inhalte/crashtest/icon.svg","farbe":"#ff3b5c","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":30},{"id":"term-inator","titel":"TERM-INATOR","thema":"werkzeuge","typ":"spiel","beschreibung":"Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.","start":"index.html","icon":"inhalte/term-inator/icon.svg","farbe":"#a35cff","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10}]}</script>
+<script>
+/* GT · Heft „Impuls & Stöße“
+   =====================================================================
+   Inhalt für Heft und Karteikarten. Grundlage: Blatt 1 (Trägheit und Impuls),
+   Blatt 2 (Impulserhaltung), Blatt 3 (Unelastischer Stoß). Nur Theorie, keine Aufgaben.
+
+   Bausteine (jeweils eine Liste in eckigen Klammern):
+     ["merke",       "Text"]                                blauer Kasten
+     ["text",        "Text"]                                normaler Absatz
+     ["formel",      "Formel", "Wann gilt sie?"]            wichtige Formel: dick gerahmt
+     ["nebenformel", "Formel", "Wann gilt sie?"]            weniger wichtige Formel: ohne Rahmen
+     ["groessen",    [["Zeichen","Größe","Einheit"], …]]    Tabelle der Größen
+     ["tabelle",     [["Kopf 1","Kopf 2",…], [Zeile], …]]   Tabelle mit Kopfzeile
+     ["skizze",      "name", "Bildunterschrift"]            Skizze (unten in skizzen)
+     ["achtung",     "Text"]                                oranger Kasten für typische Fehler
+
+   Karteikarten je Kapitel: karten: [{id:"…", v:"Vorderseite", r:"Rückseite", s:"skizze"}]
+   Die id nie ändern (daran hängt der Lernstand). s ist freiwillig.
+   Brüche: {Zähler|Nenner}. Tiefgestellt: <sub>…</sub>. Fett: <b>…</b>.
+   Abschnitt mit tief:true = Vertiefung, tritt optisch zurück.
+   Schreibweise wie auf den Blättern: v = Geschwindigkeit vorher, u = Geschwindigkeit nachher,
+   Bezugsrichtung s.
+   ===================================================================== */
+(window.GT_HEFTE = window.GT_HEFTE || []).push({
+  thema: "impuls",
+  titel: "Impuls & Stöße",
+  kapitel: [
+  /* ================================ Kapitel 1 ================================ */
+  { kap: "k1", nr: 1, titel: "Trägheit und Impuls",
+    ichkann: [
+      "mit der Trägheit erklären, warum sich ein Teil eines Körpers weiterbewegt.",
+      "den Impuls mit p = m · v berechnen und die Einheit angeben.",
+      "km/h in m/s umrechnen.",
+      "eine Bezugsrichtung festlegen und Impulse mit Vorzeichen angeben.",
+      "den Gesamtimpuls mehrerer Körper berechnen.",
+      "die Impulsänderung Δp = p<sub>2</sub> − p<sub>1</sub> berechnen, auch wenn sich die Richtung umkehrt."
+    ],
+    abschnitte: [
+      { titel: "Trägheit", inhalt: [
+        ["merke", "<b>Trägheit:</b> Jeder Körper behält seine Geschwindigkeit bei – Betrag und Richtung –, solange keine Kraft auf ihn wirkt. Ein ruhender Körper bleibt in Ruhe."],
+        ["merke", "Je größer die <b>Masse</b>, desto träger ist ein Körper: Es ist schwerer, ihn zu beschleunigen, abzubremsen oder umzulenken."],
+        ["skizze", "traegheit", "Der Anschlag bremst nur den Wagen. Auf den Klotz wirkt diese Kraft nicht – er behält seine Geschwindigkeit und rutscht nach vorn."],
+        ["text", "Mit der Trägheit erklärst du, warum sich ein Teil weiterbewegt: Die Kraft wirkt nur auf einen Teil, zum Beispiel auf die Füße oder den Stiel. Der andere Teil behält seine Geschwindigkeit bei. Typische Beispiele: Gurt und Kopfstütze im Auto, die Tischdecke, die man unter dem Geschirr wegzieht, der Ketchup, der beim Abstoppen der Flasche herauskommt."],
+        ["achtung", "Trägheit ist <b>keine Kraft</b>. Nichts „schleudert“ den Klotz nach vorn. Er fährt einfach weiter, während der Wagen unter ihm abgebremst wird."]
+      ]},
+      { titel: "Der Impuls", inhalt: [
+        ["merke", "Der <b>Impuls</b> beschreibt die „Wucht“ eines bewegten Körpers. Er hängt von der Masse <b>und</b> von der Geschwindigkeit ab."],
+        ["formel", "p = m · v", "für jeden bewegten Körper. Ein ruhender Körper (v = 0) hat den Impuls 0."],
+        ["groessen", [["p", "Impuls", "kg · {m|s}"], ["m", "Masse", "kg"], ["v", "Geschwindigkeit", "{m|s}"]]],
+        ["skizze", "impuls", "Ein schwerer, langsamer Körper kann denselben Impuls haben wie ein leichter, schneller."],
+        ["merke", "Der Impuls ist eine <b>gerichtete Größe</b>: Er zeigt immer in dieselbe Richtung wie die Geschwindigkeit. Man zeichnet ihn als Pfeil."],
+        ["nebenformel", "1 {m|s} = 3,6 {km|h}", "zum Umrechnen: km/h geteilt durch 3,6 ergibt m/s. Beispiel: 72 km/h = 20 m/s."],
+        ["achtung", "Vor dem Rechnen die Geschwindigkeit in <b>m/s</b> umrechnen. Mit km/h kommt die Einheit kg · m/s nicht heraus."]
+      ]},
+      { titel: "Richtung, Vorzeichen und Gesamtimpuls", inhalt: [
+        ["merke", "Zuerst legst du eine <b>Bezugsrichtung s</b> fest und zeichnest sie als Pfeil ein. Bewegung <b>in</b> Bezugsrichtung: v und p sind <b>positiv</b>. Bewegung <b>gegen</b> die Bezugsrichtung: v und p sind <b>negativ</b>."],
+        ["skizze", "vorzeichen", "Wagen A fährt in Richtung s, Wagen B dagegen."],
+        ["formel", "p<sub>ges</sub> = p<sub>1</sub> + p<sub>2</sub> + …", "für mehrere Körper. Alle Impulse werden <b>mit Vorzeichen</b> addiert."],
+        ["merke", "Welche Bezugsrichtung du wählst, ist egal. Drehst du sie um, drehen sich alle Vorzeichen um. Die Beträge und das Ergebnis bleiben gleich."],
+        ["achtung", "Ein Gesamtimpuls von 0 heißt nicht, dass sich nichts bewegt. Zwei Körper mit gleich großen, entgegengesetzten Impulsen haben zusammen den Impuls 0."]
+      ]},
+      { titel: "Impulsänderung", inhalt: [
+        ["formel", "Δp = p<sub>2</sub> − p<sub>1</sub>", "immer: Δ heißt <b>nachher minus vorher</b>. p<sub>1</sub> ist der Impuls vorher, p<sub>2</sub> der Impuls nachher."],
+        ["skizze", "wand", "Ein Ball prallt gleich schnell von der Wand zurück. Weil sich die Richtung umkehrt, ist die Impulsänderung doppelt so groß wie der Impuls vorher."],
+        ["achtung", "Gleich schnell heißt nicht gleicher Impuls. Kehrt sich die Richtung um, wechselt das Vorzeichen, und Δp ist <b>nicht</b> 0."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k1-traeg", v: "Was bedeutet <b>Trägheit</b>?", r: "Ein Körper behält seine Geschwindigkeit bei – Betrag und Richtung –, solange keine Kraft auf ihn wirkt. Ein ruhender Körper bleibt in Ruhe." },
+      { id: "imp-k1-masse", v: "Wovon hängt ab, wie träge ein Körper ist?", r: "Von seiner <b>Masse</b>. Je größer die Masse, desto schwerer lässt sich die Geschwindigkeit ändern." },
+      { id: "imp-k1-koffer", v: "Ein Auto bremst stark. Ein Koffer auf der Rückbank rutscht nach vorn. Warum?", r: "Die Bremskraft wirkt auf das Auto, nicht auf den Koffer. Der Koffer behält wegen seiner Trägheit seine Geschwindigkeit und bewegt sich weiter, während das Auto langsamer wird.", s: "traegheit" },
+      { id: "imp-k1-keinekraft", v: "Ist die Trägheit eine Kraft?", r: "Nein. Trägheit ist eine Eigenschaft jedes Körpers. Nichts schleudert den Koffer nach vorn – er fährt einfach weiter." },
+      { id: "imp-k1-formel", v: "Wie berechnest du den <b>Impuls</b>?", r: "p = m · v<br>Impuls = Masse mal Geschwindigkeit" },
+      { id: "imp-k1-einheit", v: "Welche Einheit hat der Impuls?", r: "kg · m/s" },
+      { id: "imp-k1-richtung", v: "In welche Richtung zeigt der Impuls?", r: "In dieselbe Richtung wie die Geschwindigkeit. Der Impuls ist eine gerichtete Größe." },
+      { id: "imp-k1-gleich", v: "Kann ein Tennisball denselben Impuls haben wie ein Auto?", r: "Ja, wenn er viel schneller ist. Der Impuls hängt von der Masse <b>und</b> der Geschwindigkeit ab.", s: "impuls" },
+      { id: "imp-k1-kmh", v: "Wie rechnest du km/h in m/s um?", r: "Durch 3,6 teilen.<br>Beispiel: 72 km/h : 3,6 = 20 m/s" },
+      { id: "imp-k1-bezug", v: "Wozu legst du eine <b>Bezugsrichtung</b> fest?", r: "Damit das Vorzeichen die Richtung angibt: in Bezugsrichtung positiv, dagegen negativ.", s: "vorzeichen" },
+      { id: "imp-k1-umkehr", v: "Was ändert sich, wenn du die Bezugsrichtung umdrehst?", r: "Alle Vorzeichen drehen sich um. Die Beträge und die Aussage des Ergebnisses bleiben gleich." },
+      { id: "imp-k1-ges", v: "Wie berechnest du den <b>Gesamtimpuls</b> mehrerer Körper?", r: "Alle Impulse mit Vorzeichen addieren:<br>p<sub>ges</sub> = p<sub>1</sub> + p<sub>2</sub> + …" },
+      { id: "imp-k1-null", v: "Zwei Körper bewegen sich, ihr Gesamtimpuls ist trotzdem 0. Wie geht das?", r: "Ihre Impulse sind gleich groß und entgegengesetzt gerichtet. In der Summe heben sie sich auf." },
+      { id: "imp-k1-delta", v: "Was bedeutet <b>Δp</b>?", r: "Die Impulsänderung: nachher minus vorher.<br>Δp = p<sub>2</sub> − p<sub>1</sub>" },
+      { id: "imp-k1-wand", v: "Ein Ball prallt gleich schnell von einer Wand zurück. Ist Δp = 0?", r: "Nein. Die Richtung kehrt sich um, deshalb wechselt das Vorzeichen. Δp ist doppelt so groß wie der Impuls vorher.", s: "wand" }
+    ]
+  },
+  /* ================================ Kapitel 2 ================================ */
+  { kap: "k2", nr: 2, titel: "Impulserhaltung",
+    ichkann: [
+      "erklären, wann ein System abgeschlossen ist.",
+      "den Impulserhaltungssatz nennen und anwenden.",
+      "den Rückstoß mit dem Impuls erklären und berechnen.",
+      "beachten, dass sich die Masse nach einem Ausstoß ändert.",
+      "erklären, warum eine Rakete keine Luft braucht.",
+      { t: "begründen, warum Δp<sub>1</sub> = −Δp<sub>2</sub> gilt.", tief: true }
+    ],
+    abschnitte: [
+      { titel: "Abgeschlossenes System", inhalt: [
+        ["merke", "Ein <b>System</b> sind die Körper, die du gemeinsam betrachtest. Es ist <b>abgeschlossen</b>, wenn von außen keine Kraft darauf wirkt oder sich die äußeren Kräfte gegenseitig aufheben."],
+        ["skizze", "system", "Kräfte zwischen den Körpern des Systems sind erlaubt. Sie dürfen auch sehr groß sein."],
+        ["text", "Gut als abgeschlossen gelten: Körper im Weltall weit weg von Himmelskörpern, Wagen, die reibungsfrei rollen, Menschen auf glattem Eis und kurze Stöße, bei denen die Reibung kaum Zeit hat zu wirken."]
+      ]},
+      { titel: "Der Impulserhaltungssatz", inhalt: [
+        ["formel", "p<sub>vorher</sub> = p<sub>nachher</sub>", "in einem abgeschlossenen System. Gemeint ist jeweils der <b>Gesamtimpuls</b> aller Körper."],
+        ["merke", "Impuls kann von einem Körper auf einen anderen übergehen. Er kann aber weder entstehen noch verschwinden."],
+        ["achtung", "Erhalten bleibt der <b>Gesamtimpuls</b>, nicht der Impuls jedes einzelnen Körpers. Die Körper geben sich gegenseitig Impuls ab."]
+      ]},
+      { titel: "Warum bleibt der Impuls erhalten?", tief: true, inhalt: [
+        ["merke", "Zwei Körper drücken gleich stark und gleich lange aufeinander, aber in entgegengesetzte Richtungen (Wechselwirkung). Deshalb gewinnt der eine genau so viel Impuls, wie der andere verliert."],
+        ["nebenformel", "Δp<sub>1</sub> = −Δp<sub>2</sub>", "für zwei Körper, die nur miteinander wechselwirken."]
+      ]},
+      { titel: "Rückstoß", inhalt: [
+        ["merke", "<b>Rückstoß:</b> Zwei Körper ruhen zuerst gemeinsam und stoßen sich dann voneinander ab. Der Gesamtimpuls ist vorher 0, also auch nachher. Die beiden Impulse sind danach <b>gleich groß</b> und <b>entgegengesetzt</b>."],
+        ["skizze", "rueckstoss", "Gleich lange Impulspfeile – aber der leichte Wagen ist viel schneller."],
+        ["formel", "0 = m<sub>1</sub> · u<sub>1</sub> + m<sub>2</sub> · u<sub>2</sub>", "wenn beide Körper vorher ruhen. u<sub>1</sub> und u<sub>2</sub> sind die Geschwindigkeiten nachher, mit Vorzeichen."],
+        ["merke", "Der Körper mit der <b>kleineren Masse</b> bekommt die <b>größere Geschwindigkeit</b>. Beim Gewehr fliegt die leichte Kugel sehr schnell weg, das schwere Gewehr bewegt sich nur langsam zurück."],
+        ["achtung", "Wird ein Teil ausgestoßen oder weggeworfen, fehlt seine Masse danach: Masse nachher = Masse vorher − ausgestoßene Masse."]
+      ]},
+      { titel: "Die Rakete", inhalt: [
+        ["merke", "Eine Rakete stößt Gas mit großer Geschwindigkeit nach hinten aus. Das Gas bekommt Impuls nach hinten, die Rakete genau so viel Impuls nach vorn."],
+        ["skizze", "rakete", "Rakete und Gas bilden zusammen ein abgeschlossenes System mit dem Gesamtimpuls 0."],
+        ["achtung", "Die Rakete stößt sich <b>nicht</b> an der Luft ab. Sie funktioniert auch im luftleeren Weltall. Der Rückstoß entsteht allein durch das ausgestoßene Gas."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k2-system", v: "Wann ist ein System <b>abgeschlossen</b>?", r: "Wenn von außen keine Kraft auf die Körper wirkt oder sich die äußeren Kräfte aufheben. Kräfte zwischen den Körpern sind erlaubt.", s: "system" },
+      { id: "imp-k2-beispiele", v: "Nenne Situationen, die man als abgeschlossenes System behandeln kann.", r: "Weltall weit weg von Himmelskörpern, reibungsfrei rollende Wagen, glattes Eis, kurze Stöße." },
+      { id: "imp-k2-satz", v: "Wie lautet der <b>Impulserhaltungssatz</b>?", r: "In einem abgeschlossenen System bleibt der Gesamtimpuls erhalten:<br>p<sub>vorher</sub> = p<sub>nachher</sub>" },
+      { id: "imp-k2-einzeln", v: "Bleibt der Impuls jedes einzelnen Körpers erhalten?", r: "Nein, nur der Gesamtimpuls. Die Körper geben sich gegenseitig Impuls ab." },
+      { id: "imp-k2-warum", v: "Warum gewinnt der eine Körper genau so viel Impuls, wie der andere verliert?", r: "Beide drücken gleich stark und gleich lange aufeinander, aber in entgegengesetzte Richtungen:<br>Δp<sub>1</sub> = −Δp<sub>2</sub>" },
+      { id: "imp-k2-rueck", v: "Was ist <b>Rückstoß</b>?", r: "Zwei Körper ruhen gemeinsam und stoßen sich ab. Der Gesamtimpuls bleibt 0, also haben sie danach gleich große, entgegengesetzte Impulse.", s: "rueckstoss" },
+      { id: "imp-k2-formel", v: "Welche Gleichung gilt beim Rückstoß, wenn beide Körper vorher ruhen?", r: "0 = m<sub>1</sub> · u<sub>1</sub> + m<sub>2</sub> · u<sub>2</sub>" },
+      { id: "imp-k2-leicht", v: "Wer wird beim Abstoßen schneller: der leichte oder der schwere Körper?", r: "Der leichte. Beide Impulse sind gleich groß, also braucht die kleinere Masse die größere Geschwindigkeit." },
+      { id: "imp-k2-skater", v: "Jemand steht auf einem Skateboard und wirft einen Ball nach vorn. Was passiert?", r: "Er rollt nach hinten. Der Ball bekommt Impuls nach vorn, der Werfer gleich viel Impuls nach hinten." },
+      { id: "imp-k2-masse", v: "Worauf musst du bei der Masse achten, wenn etwas ausgestoßen wird?", r: "Der ausgestoßene Teil fehlt danach:<br>Masse nachher = Masse vorher − ausgestoßene Masse" },
+      { id: "imp-k2-rakete", v: "Wie kommt eine Rakete voran?", r: "Sie stößt Gas schnell nach hinten aus. Das Gas bekommt Impuls nach hinten, die Rakete gleich viel nach vorn.", s: "rakete" },
+      { id: "imp-k2-luft", v: "Stößt sich eine Rakete an der Luft ab?", r: "Nein. Sie funktioniert auch im luftleeren Weltall. Der Rückstoß entsteht allein durch das ausgestoßene Gas." }
+    ]
+  },
+  /* ================================ Kapitel 3 ================================ */
+  { kap: "k3", nr: 3, titel: "Stöße",
+    ichkann: [
+      "erklären, warum bei Stößen der Impuls erhalten bleibt.",
+      "vollständig unelastische Stöße erkennen.",
+      "die gemeinsame Geschwindigkeit u nach dem Stoß berechnen, auch wenn sich die Körper entgegenkommen.",
+      "am Vorzeichen von u die Richtung nach dem Stoß ablesen.",
+      "elastische und unelastische Stöße unterscheiden."
+    ],
+    abschnitte: [
+      { titel: "Was ist ein Stoß?", inhalt: [
+        ["merke", "Bei einem <b>Stoß</b> drücken zwei Körper für kurze Zeit sehr stark aufeinander. Äußere Kräfte wie die Reibung spielen in dieser kurzen Zeit kaum eine Rolle. Deshalb gilt: Der <b>Gesamtimpuls bleibt erhalten</b>."],
+        ["tabelle", [["", "vollständig unelastisch", "elastisch"], ["nach dem Stoß", "Körper bleiben verbunden", "Körper trennen sich wieder"], ["Verformung", "bleibt", "geht ganz zurück"], ["Impuls", "bleibt erhalten", "bleibt erhalten"], ["Bewegungsenergie", "ein Teil wird umgewandelt", "bleibt erhalten"]]],
+        ["text", "Die meisten Stöße im Alltag liegen irgendwo dazwischen."]
+      ]},
+      { titel: "Der vollständig unelastische Stoß", inhalt: [
+        ["merke", "<b>Vollständig unelastischer Stoß:</b> Die Körper bleiben nach dem Stoß verbunden und bewegen sich mit derselben Geschwindigkeit <b>u</b> weiter. Beispiele: Auffahrunfall mit Knautschzone, Tackle, Aufspringen, Andocken."],
+        ["skizze", "unelastisch", "Vor dem Stoß zwei Geschwindigkeiten v<sub>1</sub> und v<sub>2</sub>, nach dem Stoß eine gemeinsame Geschwindigkeit u."],
+        ["formel", "m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub> = (m<sub>1</sub> + m<sub>2</sub>) · u", "beim vollständig unelastischen Stoß. Links steht der Gesamtimpuls vorher, rechts der Gesamtimpuls nachher."],
+        ["formel", "u = {m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub>|m<sub>1</sub> + m<sub>2</sub>}", "dieselbe Gleichung, nach u aufgelöst."],
+        ["groessen", [["v<sub>1</sub>, v<sub>2</sub>", "Geschwindigkeiten vor dem Stoß", "{m|s}"], ["u", "gemeinsame Geschwindigkeit nach dem Stoß", "{m|s}"], ["m<sub>1</sub>, m<sub>2</sub>", "Massen der Körper", "kg"]]],
+        ["merke", "<b>Vorzeichen:</b> v und u in Richtung s positiv, dagegen negativ. Ein ruhender Körper hat v = 0."],
+        ["merke", "<b>Kontrolle:</b> Stößt ein Körper auf einen ruhenden, ist u kleiner als v<sub>1</sub>. Derselbe Impuls verteilt sich jetzt auf mehr Masse."],
+        ["merke", "Kommen sich die Körper entgegen, zeigt das <b>Vorzeichen von u</b>, wer sich durchsetzt: Das Paket bewegt sich in die Richtung des Körpers, der vorher den größeren Impuls (Betrag) hatte. Ist u = 0, bleiben beide stehen."],
+        ["achtung", "Kommt Körper 2 entgegen, setzt du v<sub>2</sub> <b>negativ</b> ein. Wer das Minus vergisst, bekommt eine viel zu große Geschwindigkeit u."],
+        ["text", "Beim unelastischen Stoß wird ein Teil der Bewegungsenergie in Verformung und Wärme umgewandelt. Die Knautschzone eines Autos nutzt genau das. Der Impuls bleibt trotzdem vollständig erhalten."]
+      ]},
+      { titel: "Der elastische Stoß", inhalt: [
+        ["merke", "<b>Elastischer Stoß:</b> Die Körper prallen voneinander ab und trennen sich wieder. Ihre Verformung geht vollständig zurück. <b>Impuls und Bewegungsenergie</b> bleiben erhalten. Beispiele: Billardkugeln, Stahlkugeln am Kugelstoßpendel, annähernd ein Flummi."],
+        ["skizze", "elastisch", "Gleich schwere Kugeln: Die stoßende Kugel bleibt liegen, die ruhende rollt mit derselben Geschwindigkeit weiter."],
+        ["merke", "Sonderfall <b>gleiche Massen</b>, ein Körper ruht: Die Körper tauschen ihre Geschwindigkeiten."],
+        ["merke", "Prallt ein leichter Körper auf einen sehr schweren, ruhenden Körper (Ball gegen Wand), kehrt er fast mit derselben Geschwindigkeit um. Der schwere Körper bewegt sich kaum."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k3-stoss", v: "Warum bleibt bei einem Stoß der Impuls erhalten?", r: "Die Körper drücken nur kurz und stark aufeinander. Äußere Kräfte wie die Reibung spielen in dieser kurzen Zeit kaum eine Rolle." },
+      { id: "imp-k3-unel", v: "Was ist ein <b>vollständig unelastischer Stoß</b>?", r: "Die Körper bleiben nach dem Stoß verbunden und bewegen sich mit derselben Geschwindigkeit u weiter.", s: "unelastisch" },
+      { id: "imp-k3-bsp", v: "Nenne Beispiele für vollständig unelastische Stöße.", r: "Auffahrunfall, bei dem sich die Autos verhaken, Tackle, Aufspringen auf ein Board, Andocken im All." },
+      { id: "imp-k3-bilanz", v: "Wie lautet die Impulsbilanz beim vollständig unelastischen Stoß?", r: "m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub> = (m<sub>1</sub> + m<sub>2</sub>) · u" },
+      { id: "imp-k3-u", v: "Wie berechnest du die gemeinsame Geschwindigkeit <b>u</b>?", r: "u = {m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub>|m<sub>1</sub> + m<sub>2</sub>}" },
+      { id: "imp-k3-kleiner", v: "Ein Körper stößt auf einen ruhenden und bleibt hängen. Warum ist u kleiner als v<sub>1</sub>?", r: "Derselbe Impuls verteilt sich auf mehr Masse." },
+      { id: "imp-k3-minus", v: "Zwei Körper kommen sich entgegen. Wie setzt du v<sub>2</sub> ein?", r: "Mit negativem Vorzeichen, wenn die Bezugsrichtung s in Richtung von v<sub>1</sub> zeigt." },
+      { id: "imp-k3-durch", v: "Zwei Körper prallen frontal zusammen und bleiben verbunden. Woran erkennst du, wer sich durchsetzt?", r: "Am Vorzeichen von u. Das Paket bewegt sich in die Richtung des Körpers, der vorher den größeren Impuls (Betrag) hatte." },
+      { id: "imp-k3-energie", v: "Was passiert beim unelastischen Stoß mit der Bewegungsenergie?", r: "Ein Teil wird in Verformung und Wärme umgewandelt, zum Beispiel in der Knautschzone. Der Impuls bleibt trotzdem erhalten." },
+      { id: "imp-k3-el", v: "Was ist ein <b>elastischer Stoß</b>?", r: "Die Körper prallen ab und trennen sich wieder. Die Verformung geht ganz zurück. Impuls und Bewegungsenergie bleiben erhalten." },
+      { id: "imp-k3-elbsp", v: "Nenne Beispiele für (fast) elastische Stöße.", r: "Billardkugeln, Stahlkugeln am Kugelstoßpendel, ein Flummi." },
+      { id: "imp-k3-tausch", v: "Zwei gleich schwere Kugeln, eine ruht. Was passiert beim elastischen Stoß?", r: "Sie tauschen die Geschwindigkeiten: Die stoßende Kugel bleibt liegen, die ruhende rollt mit derselben Geschwindigkeit weiter.", s: "elastisch" },
+      { id: "imp-k3-unterschied", v: "Was unterscheidet einen elastischen von einem vollständig unelastischen Stoß?", r: "Elastisch: Die Körper trennen sich, die Bewegungsenergie bleibt erhalten.<br>Vollständig unelastisch: Die Körper bleiben verbunden, ein Teil der Bewegungsenergie wird umgewandelt.<br>Bei beiden bleibt der Impuls erhalten." }
+    ]
+  },
+  /* ================================ Kapitel 4 ================================ */
+  { kap: "k4", nr: 4, titel: "Kraftstoß",
+    ichkann: [
+      "den Kraftstoß definieren und F̄ · Δt = Δp anwenden.",
+      "die mittlere Kraft aus Δp und Δt berechnen.",
+      "aus einem F-t-Diagramm Δt, F̄ und Δp bestimmen.",
+      "erklären, wie Knautschzone, Gurt und Airbag die Kraft verringern.",
+      "den Kraftstoß als Impuls deuten, den zwei Körper austauschen."
+    ],
+    abschnitte: [
+      { titel: "Kraft und Impulsänderung", inhalt: [
+        ["merke", "Damit sich der Impuls eines Körpers ändert, muss eine <b>Kraft</b> eine gewisse <b>Zeit</b> lang auf ihn wirken. Das Produkt aus mittlerer Kraft und Zeitdauer heißt <b>Kraftstoß</b>."],
+        ["formel", "F̄ · Δt = Δp", "für jeden Körper, auf den während der Zeit Δt eine Kraft wirkt. Der Kraftstoß ist genau so groß wie die Impulsänderung."],
+        ["groessen", [["F̄", "mittlere Kraft während Δt", "N"], ["Δt", "Zeitdauer der Krafteinwirkung", "s"], ["Δp", "Impulsänderung", "kg · {m|s}"]]],
+        ["nebenformel", "F̄ = {Δp|Δt}", "zum Berechnen der mittleren Kraft. Bei konstanter Kraft ist F̄ einfach die Kraft F."],
+        ["nebenformel", "1 N · s = 1 kg · {m|s}", "Kraftstoß und Impuls haben dieselbe Einheit."],
+        ["text", "Das passt zu F = m · a: Mit a = {Δv|Δt} wird F · Δt = m · Δv = Δp."],
+        ["merke", "Treffen zwei Körper aufeinander, wirken die Kräfte gleich lange, gleich stark und entgegengesetzt. Beide erhalten deshalb einen gleich großen, entgegengesetzten Kraftstoß: Der Kraftstoß ist der <b>Impuls, den die Körper austauschen</b>."],
+        ["achtung", "Δt in <b>Sekunden</b> einsetzen: 100 ms = 0,1 s."]
+      ]},
+      { titel: "Das F-t-Diagramm", inhalt: [
+        ["merke", "Die <b>Fläche unter der Kurve</b> im F-t-Diagramm ist der Kraftstoß und damit die Impulsänderung Δp."],
+        ["skizze", "kraftstoss", "Das Rechteck F̄ · Δt hat dieselbe Fläche wie die Fläche unter dem Buckel."],
+        ["merke", "Die <b>mittlere Kraft F̄</b> ist die Höhe eines Rechtecks über der Zeit Δt, das dieselbe Fläche hat wie die Fläche unter der Kurve."],
+        ["text", "So wertest du ein F-t-Diagramm aus: Die Breite des Kraftverlaufs ist Δt. Aus der mittleren Kraft und Δt erhältst du Δp = F̄ · Δt. Mit der Masse folgt daraus die Geschwindigkeitsänderung."],
+        ["achtung", "Die Spitze der Kurve ist <b>nicht</b> die mittlere Kraft. Bei einem buckelförmigen Verlauf wie beim Crashtest ist die Spitze etwa doppelt so groß wie F̄."]
+      ]},
+      { titel: "Knautschzone, Gurt und Airbag", inhalt: [
+        ["merke", "Bei einem Unfall ist die Impulsänderung festgelegt: Δp = m · Δv. Knautschzone, Gurt und Airbag <b>verlängern die Zeit Δt</b>, in der der Körper abgebremst wird. Dadurch wird die mittlere Kraft F̄ = {Δp|Δt} <b>kleiner</b>."],
+        ["skizze", "knautsch", "Gleiche Fläche, also gleiches Δp. Dreimal so lange Zeit, also nur ein Drittel der Kraft."],
+        ["text", "Bei echten Crashtests gegen eine starre Wand mit 56 km/h dauert das Abbremsen des Autos etwa 120 ms. Ohne Gurt prallt der Körper dagegen in wenigen Hundertstelsekunden auf Lenkrad oder Armaturenbrett."],
+        ["text", "Das gleiche Prinzip im Alltag: Turnmatte, beim Landen in die Knie gehen, einen Ball mit nachgebenden Händen fangen, Fahrradhelm."],
+        ["achtung", "Ein Auto soll sich beim Unfall verformen. Ein ganz steifes Auto würde in sehr kurzer Zeit stehen bleiben – die Kraft auf die Insassen wäre viel größer."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k4-def", v: "Was ist der <b>Kraftstoß</b>?", r: "Das Produkt aus mittlerer Kraft und Zeitdauer: F̄ · Δt. Er ist genau so groß wie die Impulsänderung Δp." },
+      { id: "imp-k4-formel", v: "Wie hängen Kraft und Impulsänderung zusammen?", r: "F̄ · Δt = Δp<br>also F̄ = {Δp|Δt}" },
+      { id: "imp-k4-einheit", v: "Welche Einheit hat der Kraftstoß?", r: "N · s. Das ist dasselbe wie kg · m/s, die Einheit des Impulses." },
+      { id: "imp-k4-newton", v: "Wie folgt F · Δt = Δp aus F = m · a?", r: "Mit a = {Δv|Δt} wird F = m · {Δv|Δt}, also F · Δt = m · Δv = Δp." },
+      { id: "imp-k4-flaeche", v: "Was bedeutet die Fläche unter der Kurve im F-t-Diagramm?", r: "Sie ist der Kraftstoß, also die Impulsänderung Δp.", s: "kraftstoss" },
+      { id: "imp-k4-mittel", v: "Was ist die <b>mittlere Kraft</b> F̄?", r: "Die Höhe eines Rechtecks über Δt, das dieselbe Fläche hat wie die Fläche unter der Kurve. Eine konstante Kraft F̄ würde denselben Kraftstoß bewirken." },
+      { id: "imp-k4-spitze", v: "Ist die Spitze der F-t-Kurve die mittlere Kraft?", r: "Nein. Bei einem buckelförmigen Verlauf wie beim Crashtest ist die Spitze etwa doppelt so groß wie F̄." },
+      { id: "imp-k4-ablesen", v: "Was liest du aus einem F-t-Diagramm ab, um Δp zu bestimmen?", r: "Die Dauer Δt (Breite des Kraftverlaufs) und die mittlere Kraft F̄. Dann gilt Δp = F̄ · Δt." },
+      { id: "imp-k4-knautsch", v: "Warum schützt die <b>Knautschzone</b>?", r: "Δp ist beim Unfall festgelegt. Die Knautschzone verlängert Δt – dadurch wird die mittlere Kraft F̄ = Δp / Δt kleiner.", s: "knautsch" },
+      { id: "imp-k4-gurt", v: "Wie schützen Gurt und Airbag?", r: "Wie die Knautschzone: Sie bremsen den Körper über eine längere Zeit ab. Längeres Δt bei gleichem Δp bedeutet eine kleinere Kraft." },
+      { id: "imp-k4-doppelt", v: "Das Abbremsen dauert doppelt so lange. Was passiert mit der mittleren Kraft?", r: "Sie halbiert sich, denn Δp bleibt gleich: F̄ = Δp / Δt." },
+      { id: "imp-k4-alltag", v: "Nenne Alltagsbeispiele, bei denen Δt verlängert wird, um die Kraft zu verringern.", r: "Turnmatte, beim Landen in die Knie gehen, Ball mit nachgebenden Händen fangen, Fahrradhelm." },
+      { id: "imp-k4-austausch", v: "Zwei Körper stoßen zusammen. Welchen Kraftstoß erhalten sie?", r: "Gleich große, entgegengesetzte Kraftstöße: Die Kräfte sind gleich stark, entgegengesetzt und wirken gleich lange. Der eine gewinnt so viel Impuls, wie der andere verliert." },
+      { id: "imp-k4-ms", v: "Worauf musst du beim Einsetzen von Δt achten?", r: "Δt in Sekunden einsetzen: 100 ms = 0,1 s." }
+    ]
+  }
+  ],
+
+  /* ============================== Skizzen ==============================
+     G = Zeichenhilfen aus dem Portal: svg, pf (Pfeil), t (Text), l (Linie), k (Kreis), wagen, feder.
+     Farben der Pfeile: "k" grau-schwarz, "b" blau, "o" orange, "g" grün. */
+  skizzen: {
+    traegheit(G) { const id = "s-traeg"; let g = "";
+      g += G.t(165, 22, "Wagen fährt", "gr") + G.l(20, 170, 300, 170, "k");
+      g += G.wagen(60, 170, 150, 44, "", "#9cc1ef") + `<rect x="95" y="78" width="60" height="36" rx="3" fill="#c46a00"/>` + G.t(125, 101, "Klotz", "wt");
+      g += G.pf(id, 80, 56, 180, 56, "b", "pb") + G.t(130, 46, "v", "bt") + G.t(160, 196, "Wagen und Klotz gleich schnell", "st");
+      g += G.t(480, 22, "Wagen wird gestoppt", "gr") + G.l(340, 170, 620, 170, "k") + `<rect x="590" y="96" width="14" height="74" fill="#9aa5b5"/>`;
+      g += G.wagen(440, 170, 150, 44, "", "#9cc1ef") + `<rect x="475" y="78" width="60" height="36" rx="3" class="md"/>` + `<rect x="520" y="78" width="60" height="36" rx="3" fill="#c46a00"/>` + G.t(550, 101, "Klotz", "wt");
+      g += G.pf(id, 500, 56, 586, 56, "o", "m") + G.t(543, 46, "Klotz fährt weiter", "mt") + G.t(480, 196, "Anschlag bremst nur den Wagen", "st");
+      return G.svg(id, 640, 206, g, "Trägheit: Klotz auf einem Wagen"); },
+    impuls(G) { const id = "s-imp"; let g = "";
+      g += G.t(190, 18, "Geschwindigkeit", "st") + G.t(420, 18, "Impuls p = m · v", "st");
+      g += `<rect x="30" y="34" width="110" height="56" rx="6" fill="#1f6fd1"/>` + G.t(85, 67, "große Masse", "wt");
+      g += G.pf(id, 150, 62, 200, 62, "k", "k") + G.t(175, 52, "v klein", "st");
+      g += G.k(85, 140, 13, "#c46a00") + G.t(85, 172, "kleine Masse", "st");
+      g += G.pf(id, 108, 140, 290, 140, "k", "k") + G.t(199, 130, "v groß", "st");
+      g += G.pf(id, 320, 62, 520, 62, "b", "pbd2") + G.t(530, 67, "p", "bt", "start");
+      g += G.pf(id, 320, 140, 520, 140, "o", "md2") + G.t(530, 145, "p", "mt", "start");
+      g += G.t(420, 192, "gleich lange Pfeile: gleicher Impuls", "st");
+      return G.svg(id, 640, 202, g, "Gleicher Impuls bei verschiedener Masse"); },
+    vorzeichen(G) { const id = "s-vz"; let g = "";
+      g += G.pf(id, 40, 30, 150, 30, "k", "ax") + G.t(160, 35, "Bezugsrichtung s", "gr", "start");
+      g += G.l(30, 160, 610, 160, "k");
+      g += G.wagen(115, 160, 120, 40, "A", "#1f6fd1") + G.pf(id, 245, 128, 310, 128, "b", "pb");
+      g += G.wagen(420, 160, 120, 40, "B", "#c46a00") + G.pf(id, 410, 128, 345, 128, "o", "m");
+      g += G.t(175, 188, "in Richtung s: v > 0, p > 0", "bt") + G.t(480, 188, "gegen s: v < 0, p < 0", "mt");
+      return G.svg(id, 640, 200, g, "Vorzeichen und Bezugsrichtung"); },
+    wand(G) { const id = "s-wand"; let g = "";
+      g += G.pf(id, 30, 24, 120, 24, "k", "ax") + G.t(128, 29, "s", "gr", "start");
+      g += `<rect x="560" y="42" width="16" height="176" fill="#9aa5b5"/>` + G.t(568, 236, "Wand", "st");
+      g += G.t(30, 75, "vorher", "gr", "start") + G.k(530, 70, 14, "#1f6fd1") + G.pf(id, 360, 70, 510, 70, "b", "pb") + G.t(435, 58, "p₁", "bt");
+      g += G.t(30, 135, "nachher", "gr", "start") + G.k(530, 130, 14, "#1f6fd1") + G.pf(id, 510, 130, 360, 130, "o", "m") + G.t(435, 118, "p₂ = −p₁", "mt");
+      g += G.t(30, 195, "Änderung", "gr", "start") + G.pf(id, 510, 190, 210, 190, "g", "pgn") + G.t(360, 178, "Δp = p₂ − p₁: doppelt so lang", "gnt");
+      return G.svg(id, 640, 244, g, "Impulsänderung beim Abprallen"); },
+    system(G) { const id = "s-sys"; let g = "";
+      g += `<rect x="60" y="24" width="520" height="160" rx="18" class="g"/>` + G.t(80, 48, "System", "gr", "start");
+      g += G.l(90, 160, 550, 160, "k");
+      g += G.wagen(150, 160, 125, 42, "1", "#1f6fd1") + G.wagen(325, 160, 125, 42, "2", "#c46a00") + G.feder(275, 131, 325, 131, 5, 7);
+      g += G.pf(id, 250, 84, 180, 84, "b", "pb") + G.t(215, 74, "Kraft auf 1", "bt");
+      g += G.pf(id, 350, 84, 420, 84, "o", "m") + G.t(385, 74, "Kraft auf 2", "mt");
+      g += G.t(320, 206, "Innere Kräfte: gleich groß, entgegengesetzt. Von außen wirkt keine Kraft.", "st");
+      return G.svg(id, 640, 216, g, "Abgeschlossenes System"); },
+    rueckstoss(G) { const id = "s-rueck"; let g = "";
+      g += G.t(30, 30, "vorher", "gr", "start") + G.t(610, 30, "beide ruhen: Gesamtimpuls 0", "st", "end");
+      g += G.l(120, 100, 520, 100, "k") + G.wagen(170, 100, 150, 46, "m₁", "#1f6fd1") + G.feder(320, 70, 344, 70, 3, 6) + G.wagen(344, 100, 90, 34, "m₂", "#c46a00");
+      g += G.t(30, 140, "nachher", "gr", "start");
+      g += G.l(20, 210, 620, 210, "k") + G.wagen(100, 210, 150, 46, "m₁", "#1f6fd1") + G.wagen(430, 210, 90, 34, "m₂", "#c46a00");
+      g += G.pf(id, 94, 180, 60, 180, "k", "k") + G.t(77, 170, "u₁", "st") + G.pf(id, 526, 190, 612, 190, "k", "k") + G.t(569, 180, "u₂", "st");
+      g += G.pf(id, 250, 236, 150, 236, "b", "pb") + G.t(258, 241, "p₁", "bt", "start") + G.pf(id, 430, 236, 530, 236, "o", "m") + G.t(422, 241, "p₂", "mt", "end");
+      return G.svg(id, 640, 250, g, "Rückstoß zweier Wagen"); },
+    rakete(G) { const id = "s-rak"; let g = "";
+      g += G.t(320, 30, "vorher in Ruhe: Gesamtimpuls 0", "st");
+      g += `<ellipse cx="250" cy="102" rx="44" ry="26" fill="#f6d2a8"/><ellipse cx="200" cy="102" rx="30" ry="18" fill="#fae5cc"/>`;
+      g += `<path d="M300 84 L270 62 L290 84 Z M300 120 L270 142 L290 120 Z" fill="#1f6fd1"/>`;
+      g += `<rect x="290" y="80" width="170" height="44" rx="10" fill="#dfeafa" stroke="#3d4757" stroke-width="1.8"/><path d="M460 80 L516 102 L460 124 Z" fill="#1f6fd1"/>` + G.t(375, 107, "Rakete", "gr");
+      g += G.t(235, 107, "Gas", "mt");
+      g += G.pf(id, 230, 165, 110, 165, "o", "m") + G.t(170, 155, "p Gas", "mt");
+      g += G.pf(id, 410, 165, 530, 165, "b", "pb") + G.t(470, 155, "p Rakete", "bt");
+      g += G.t(320, 200, "nachher: gleich große, entgegengesetzte Impulse", "st");
+      return G.svg(id, 640, 212, g, "Rückstoß einer Rakete"); },
+    unelastisch(G) { const id = "s-unel"; let g = "";
+      g += G.t(160, 22, "vor dem Stoß", "gr") + G.l(20, 150, 300, 150, "k");
+      g += G.wagen(40, 150, 90, 40, "m₁", "#1f6fd1") + G.wagen(190, 150, 90, 40, "m₂", "#c46a00");
+      g += G.pf(id, 55, 70, 125, 70, "b", "pb") + G.t(90, 60, "v₁", "bt") + G.pf(id, 265, 70, 205, 70, "o", "m") + G.t(235, 60, "v₂", "mt");
+      g += G.t(480, 22, "nach dem Stoß", "gr") + G.l(340, 150, 620, 150, "k");
+      g += G.wagen(390, 150, 90, 40, "m₁", "#1f6fd1") + G.wagen(480, 150, 90, 40, "m₂", "#c46a00");
+      g += G.pf(id, 440, 70, 520, 70, "g", "pgn") + G.t(480, 60, "u", "gnt");
+      g += G.pf(id, 250, 186, 390, 186, "k", "ax") + G.t(398, 191, "s", "gr", "start");
+      return G.svg(id, 640, 200, g, "Vollständig unelastischer Stoß"); },
+    elastisch(G) { const id = "s-el"; let g = "";
+      g += G.t(30, 66, "vorher", "gr", "start") + G.l(130, 84, 620, 84, "k");
+      g += G.k(220, 64, 20, "#1f6fd1") + G.t(220, 69, "1", "wt") + G.pf(id, 248, 64, 318, 64, "b", "pb") + G.t(283, 52, "v", "bt");
+      g += G.k(400, 64, 20, "#c46a00") + G.t(400, 69, "2", "wt") + G.t(400, 34, "ruht", "st");
+      g += G.t(30, 156, "nachher", "gr", "start") + G.l(130, 174, 620, 174, "k");
+      g += G.k(360, 154, 20, "#1f6fd1") + G.t(360, 159, "1", "wt") + G.t(360, 124, "ruht", "st");
+      g += G.k(480, 154, 20, "#c46a00") + G.t(480, 159, "2", "wt") + G.pf(id, 508, 154, 578, 154, "o", "m") + G.t(543, 142, "v", "mt");
+      g += G.t(375, 204, "gleiche Massen: Die Geschwindigkeiten werden getauscht", "st");
+      return G.svg(id, 640, 214, g, "Elastischer Stoß gleich schwerer Kugeln"); },
+    // Buckel F(t) = Fmax · sin²(π t/Δt) als Pfad (x0..x1, Höhe h über der Achse y0)
+    _buckel(x0, x1, y0, h) { let d = "M" + x0 + " " + y0; for (let i = 1; i <= 80; i++) { const u = i / 80; d += "L" + (x0 + (x1 - x0) * u).toFixed(1) + " " + (y0 - h * Math.pow(Math.sin(Math.PI * u), 2)).toFixed(1); } return d; },
+    kraftstoss(G) { const id = "s-kst", y0 = 220, x0 = 80, x1 = 440, h = 160, B = this._buckel(x0, x1, y0, h); let g = "";
+      g += G.pf(id, 60, y0, 600, y0, "k", "ax") + G.pf(id, 60, y0 + 10, 60, 24, "k", "ax") + G.t(606, y0 + 5, "t", "gr", "start") + G.t(70, 30, "F", "gr", "start");
+      g += '<path d="' + B + 'L' + x1 + ' ' + y0 + 'Z" fill="#dfeafa"/><path class="pb" d="' + B + '"/>';
+      g += '<rect x="' + x0 + '" y="' + (y0 - h / 2) + '" width="' + (x1 - x0) + '" height="' + (h / 2) + '" class="md"/>' + G.l(x0, y0 - h / 2, x1, y0 - h / 2, "m") + G.t(x1 + 10, y0 - h / 2 + 5, "F̄", "mt", "start");
+      g += G.t(260, y0 - 30, "Fläche = Kraftstoß = Δp", "bt");
+      g += G.pf(id, x0, y0 + 22, x1, y0 + 22, "k", "k", true) + G.t(260, y0 + 42, "Δt", "gr");
+      g += G.l(300, y0 - h, x1 + 50, y0 - h, "g") + G.t(x1 + 56, y0 - h + 5, "Spitze ≈ 2 · F̄", "st", "start");
+      return G.svg(id, 640, 270, g, "Kraftstoß im F-t-Diagramm"); },
+    knautsch(G) { const id = "s-kn", y0 = 220, x0 = 80; let g = "";
+      g += G.pf(id, 60, y0, 600, y0, "k", "ax") + G.pf(id, 60, y0 + 10, 60, 20, "k", "ax") + G.t(606, y0 + 5, "t", "gr", "start") + G.t(70, 26, "F", "gr", "start");
+      const kurz = this._buckel(x0, x0 + 120, y0, 180), lang = this._buckel(x0, x0 + 360, y0, 60);
+      g += '<path d="' + lang + 'L' + (x0 + 360) + ' ' + y0 + 'Z" fill="#dfeafa"/><path class="pb" d="' + lang + '"/><path class="m" d="' + kurz + '"/>';
+      g += G.t(x0 + 75, 46, "ohne Knautschzone: kurz und heftig", "mt", "start") + G.t(x0 + 290, y0 - 72, "mit Knautschzone: lang und flach", "bt", "start");
+      g += G.pf(id, x0, y0 + 20, x0 + 120, y0 + 20, "o", "m", true) + G.t(x0 + 60, y0 + 40, "Δt", "mt");
+      g += G.pf(id, x0, y0 + 52, x0 + 360, y0 + 52, "b", "pb", true) + G.t(x0 + 180, y0 + 72, "3 · Δt", "bt");
+      return G.svg(id, 640, 300, g, "Knautschzone verlängert die Zeit"); }
+  }
+});
+
+</script>
+<script>
+/* GT-Portal · Lernen: Heft (Lesen, Drucken, Ich-kann-Liste) und Karteikarten (fällige Karten, Reihe, Zufall)
+   Inhalte kommen aus hefte/*.js (window.GT_HEFTE). Lernstand der Karten: localStorage "gt-karten". */
+(function () {
+  'use strict';
+  const HEFTE = (window.GT_HEFTE || []).filter((h) => h && h.kapitel && h.kapitel.length);
+  const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+  const btn = (cls, html, fn) => { const b = mk('button', cls, html); b.type = 'button'; if (fn) b.addEventListener('click', fn); return b; };
+  // Brüche: {Zähler|Nenner} → gestapelter Bruch (auch verschachtelt)
+  const hfx = (s) => { let t = String(s == null ? '' : s), a; while ((a = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')) !== t) t = a; return t; };
+  const plain = (s) => String(s).replace(/<[^>]+>/g, '');
+
+  /* ---------- Zeichenhilfen für die Skizzen (G) ---------- */
+  const N = (v) => Math.round(v * 10) / 10;
+  const FARB = { k: '#3d4757', b: '#1f6fd1', o: '#c46a00', g: '#2e8b57' };
+  const G = {
+    svg(id, w, h, inner, titel) {
+      const m = (n) => '<marker id="' + id + '-' + n + '" viewBox="0 0 10 10" refX="8.6" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + FARB[n] + '"/></marker>';
+      return '<svg class="hs" viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + titel + '"><defs>' + Object.keys(FARB).map(m).join('') + '</defs>' + inner + '</svg>';
+    },
+    pf: (id, x1, y1, x2, y2, f, cls, beide) => '<line class="' + cls + '" x1="' + N(x1) + '" y1="' + N(y1) + '" x2="' + N(x2) + '" y2="' + N(y2) + '" marker-end="url(#' + id + '-' + f + ')"' + (beide ? ' marker-start="url(#' + id + '-' + f + ')"' : '') + '/>',
+    t: (x, y, t, cls, an) => '<text x="' + N(x) + '" y="' + N(y) + '" text-anchor="' + (an || 'middle') + '" class="' + (cls || '') + '">' + t + '</text>',
+    l: (x1, y1, x2, y2, cls) => '<line class="' + cls + '" x1="' + N(x1) + '" y1="' + N(y1) + '" x2="' + N(x2) + '" y2="' + N(y2) + '"/>',
+    k: (x, y, r, fill, extra) => '<circle cx="' + N(x) + '" cy="' + N(y) + '" r="' + r + '" fill="' + fill + '" ' + (extra || '') + '/>',
+    // Wagen auf der Schiene: x links, yb Schiene, Breite b, Höhe h des Aufbaus
+    wagen(x, yb, b, h, txt, fill) {
+      const y = yb - 12 - h;
+      return '<rect x="' + x + '" y="' + y + '" width="' + b + '" height="' + h + '" rx="6" fill="' + fill + '"/>' +
+        G.k(x + b * 0.22, yb - 6, 6, '#3d4757') + G.k(x + b * 0.78, yb - 6, 6, '#3d4757') + (txt ? G.t(x + b / 2, y + h / 2 + 6, txt, 'wt') : '');
+    },
+    feder(x1, y1, x2, y2, n, a) {
+      n = n || 5; a = a || 5; const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy) || 1, nx = -dy / L, ny = dx / L; let d = 'M' + N(x1) + ' ' + N(y1);
+      for (let i = 1; i < 2 * n; i++) { const u = i / (2 * n), s = i % 2 ? a : -a; d += 'L' + N(x1 + dx * u + nx * s) + ' ' + N(y1 + dy * u + ny * s); }
+      return '<path class="fe" d="' + d + 'L' + N(x2) + ' ' + N(y2) + '"/>';
+    },
+  };
+  const skizze = (H, name) => { try { return H.skizzen && H.skizzen[name] ? H.skizzen[name](G) : '<p class="hlade">Skizze „' + name + '“ fehlt.</p>'; } catch (e) { return '<p class="hlade">Skizze „' + name + '“ fehlerhaft.</p>'; } };
+
+  /* ---------- Heft: Blätter ---------- */
+  function baustein(H, z) {
+    const [typ, a, b] = z;
+    if (typ === 'merke' || typ === 'achtung') return mk('div', 'hb ' + typ, '<span class="hbtag">' + (typ === 'merke' ? 'Merke' : 'Achtung') + '</span><div>' + hfx(a) + '</div>');
+    if (typ === 'text') return mk('p', 'hb text', hfx(a));
+    if (typ === 'formel' || typ === 'nebenformel') return mk('div', 'hb ' + (typ === 'formel' ? 'hformel' : 'hneben'), '<div class="hf">' + hfx(a) + '</div>' + (b ? '<div class="hbereich"><b>Gilt</b> ' + hfx(b) + '</div>' : ''));
+    if (typ === 'groessen') return mk('table', 'hb hgr', '<tbody>' + (a || []).map((r) => '<tr>' + r.map((c) => '<td>' + hfx(c) + '</td>').join('') + '</tr>').join('') + '</tbody>');
+    if (typ === 'tabelle') { const [kopf, ...rest] = a || [[]]; return mk('table', 'hb htab', '<thead><tr>' + kopf.map((c) => '<th>' + hfx(c) + '</th>').join('') + '</tr></thead><tbody>' + rest.map((r) => '<tr>' + r.map((c, i) => (i ? '<td>' : '<th>') + hfx(c) + (i ? '</td>' : '</th>')).join('') + '</tr>').join('') + '</tbody>'); }
+    if (typ === 'skizze') return mk('figure', 'hb skizze', skizze(H, a) + (b ? '<figcaption>' + hfx(b) + '</figcaption>' : ''));
+    return mk('div', 'hb', hfx(a));
+  }
+  function blatt(H, k) {
+    const b = mk('article', 'hblatt');
+    b.innerHTML = '<header class="hkopf"><span class="hknr">' + k.nr + '</span><div><span class="heye">GT · Heft · ' + H.titel + ' · Kapitel ' + k.nr + '</span><h2>' + k.titel + '</h2></div></header>';
+    k.abschnitte.forEach((a, i) => {
+      const s = mk('section', 'habs' + (a.tief ? ' tief' : ''));
+      s.appendChild(mk('h3', '', '<span class="hnr">' + k.nr + '.' + (i + 1) + '</span>' + hfx(a.titel)));
+      (a.inhalt || []).forEach((z) => s.appendChild(baustein(H, z)));
+      b.appendChild(s);
+    });
+    return b;
+  }
+  function ichKannBlatt(H) {
+    const b = mk('article', 'hblatt ikblatt');
+    b.innerHTML = '<header class="hkopf"><span class="hknr">✓</span><div><span class="heye">GT · Heft · ' + H.titel + '</span><h2>Ich-kann-Liste</h2></div></header>';
+    let rows = '';
+    H.kapitel.forEach((k) => {
+      rows += '<tr class="ikkap"><th colspan="4"><span class="hnr">' + k.nr + '</span>' + k.titel + '</th></tr>';
+      (k.ichkann || []).forEach((s) => { const tief = typeof s === 'object', t = tief ? s.t : s; rows += '<tr' + (tief ? ' class="iktief"' : '') + '><td>Ich kann ' + hfx(t) + '</td><td><i></i></td><td><i></i></td><td><i></i></td></tr>'; });
+    });
+    b.appendChild(mk('table', 'iktab', '<thead><tr><th></th><th>sicher</th><th>fast</th><th>noch nicht</th></tr></thead><tbody>' + rows + '</tbody>'));
+    b.appendChild(mk('p', 'ikfuss', 'Kreuze ehrlich an. Wo du „fast“ oder „noch nicht“ angekreuzt hast, liest du im Heft nach und übst mit den Karteikarten.'));
+    return b;
+  }
+
+  /* ---------- Drucken (iPad: aus der Home-Bildschirm-App heraus geht es nur über Safari) ---------- */
+  const eigenFenster = () => window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+  const druckLink = (q) => new URL(location.pathname + '?druck=' + encodeURIComponent(q), location.href).href;
+  function safariDialog(q) {
+    const alt = document.querySelector('.hsafari'); if (alt) alt.remove();
+    const ov = mk('div', 'hsafari'), box = mk('div', 'hsafari-box card', '<h3>Drucken geht nur in Safari</h3>');
+    ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+    const reihe = mk('div', 'sh-btns');
+    reihe.append(btn('btn primary', 'In Safari öffnen', () => { location.href = 'x-safari-' + druckLink(q); }), btn('btn', 'Schließen', () => ov.remove()));
+    box.appendChild(reihe); ov.appendChild(box); ov.addEventListener('click', (e) => { if (e.target === ov) ov.remove(); });
+    document.body.appendChild(ov);
+  }
+  function drucken(q) { if (eigenFenster()) return safariDialog(q); try { window.print(); } catch (e) { /* egal */ } }
+
+  /* ---------- Heft-Ansicht ---------- */
+  const ST = { thema: null, kap: 'k1', modus: 'heft' };
+  try { Object.assign(ST, JSON.parse(localStorage.getItem('gt-heft') || '{}')); } catch (e) { /* egal */ }
+  const saveST = () => { try { localStorage.setItem('gt-heft', JSON.stringify(ST)); } catch (e) { /* egal */ } };
+  const aktHeft = () => HEFTE.find((h) => h.thema === ST.thema) || HEFTE[0];
+
+  function renderHeft(root) {
+    root.innerHTML = '';
+    if (!HEFTE.length) { root.appendChild(mk('p', 'hlade', 'Noch kein Heft vorhanden.')); return; }
+    const H = aktHeft(); ST.thema = H.thema;
+    if (ST.kap !== 'alle' && !H.kapitel.some((k) => k.kap === ST.kap)) ST.kap = H.kapitel[0].kap;
+    const kopf = mk('header', 'lkopf');
+    kopf.appendChild(mk('div', 'ltitel', '<span class="leye">Heft</span><h1>' + H.titel + '</h1>'));
+    const seg = mk('div', 'seg');
+    [['heft', 'Heft'], ['ichkann', 'Ich kann']].forEach(([id, t]) => { const b = btn('', t, () => { ST.modus = id; saveST(); renderHeft(root); }); b.setAttribute('aria-pressed', String(ST.modus === id)); seg.appendChild(b); });
+    kopf.appendChild(seg);
+    const q = H.thema + ':' + (ST.modus === 'ichkann' ? 'ichkann' : ST.kap);
+    kopf.appendChild(btn('btn small', 'Drucken / PDF', () => drucken(q)));
+    root.appendChild(kopf);
+    if (HEFTE.length > 1) {
+      const tl = mk('nav', 'hleiste');
+      HEFTE.forEach((h) => { const b = btn('chip', h.titel, () => { ST.thema = h.thema; ST.kap = h.kapitel[0].kap; saveST(); renderHeft(root); }); b.setAttribute('aria-pressed', String(h === H)); tl.appendChild(b); });
+      root.appendChild(tl);
+    }
+    const wrap = mk('div', 'heft');
+    if (ST.modus === 'ichkann') wrap.appendChild(ichKannBlatt(H));
+    else {
+      const leiste = mk('nav', 'hleiste');
+      const chip = (id, html, title) => { const b = btn('chip', html, () => { ST.kap = id; saveST(); renderHeft(root); }); b.setAttribute('aria-pressed', String(ST.kap === id)); b.title = title; leiste.appendChild(b); };
+      H.kapitel.forEach((k) => chip(k.kap, '<span class="nr">' + k.nr + '</span>' + k.titel, k.titel));
+      if (H.kapitel.length > 1) chip('alle', 'Alle Kapitel', 'Alle Kapitel');
+      root.appendChild(leiste);
+      (ST.kap === 'alle' ? H.kapitel : H.kapitel.filter((k) => k.kap === ST.kap)).forEach((k) => wrap.appendChild(blatt(H, k)));
+    }
+    root.appendChild(wrap);
+    saveST();
+  }
+
+  // Reine Druckansicht (?druck=thema:k1 | thema:alle | thema:ichkann)
+  function renderDruck(root, q) {
+    const [th, was] = String(q).split(':'), H = HEFTE.find((h) => h.thema === th) || HEFTE[0];
+    root.innerHTML = '';
+    const kopf = mk('header', 'lkopf');
+    kopf.append(btn('btn small', '‹ Zum Portal', () => { location.href = location.pathname; }), mk('div', 'ltitel', '<span class="leye">Druckansicht</span><h1>' + (H ? H.titel : '') + '</h1>'), btn('btn small primary', 'Drucken / Als PDF sichern', () => drucken(q)));
+    root.appendChild(kopf);
+    root.appendChild(mk('p', 'hdruckhinweis', 'Erscheint kein Druckfenster, tippe in Safari auf <b>Teilen</b> und dann auf <b>Drucken</b>. Für eine PDF-Datei wählst du im Druckfenster <b>Teilen</b> und dann <b>In Dateien sichern</b>.'));
+    const wrap = mk('div', 'heft'); root.appendChild(wrap);
+    if (!H) return;
+    if (was === 'ichkann') wrap.appendChild(ichKannBlatt(H));
+    else (was === 'alle' || !H.kapitel.some((k) => k.kap === was) ? H.kapitel : H.kapitel.filter((k) => k.kap === was)).forEach((k) => wrap.appendChild(blatt(H, k)));
+    setTimeout(() => drucken(q), 700);
+  }
+
+  /* ---------- Karteikarten ---------- */
+  const KEY = 'gt-karten', TAG = 864e5;
+  function kStand() { let s = null; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* egal */ } if (!s || typeof s !== 'object') s = {}; s.sel = s.sel || {}; s.srs = s.srs || {}; s.modus = s.modus || 'wieder'; return s; }
+  const kSave = (s) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* egal */ } };
+  const alleKarten = () => HEFTE.flatMap((H) => H.kapitel.flatMap((k) => (k.karten || []).map((c) => Object.assign({ H, k }, c))));
+  // Wiederholen in wachsenden Abständen (vereinfachtes SM-2, Abstände in Tagen); note 0 Nochmal, 1 Schwer, 2 Gut, 3 Einfach
+  function wiederNeu(st, note, jetzt) {
+    const o = Object.assign({ ivl: 0, ease: 2.5, reps: 0, due: 0 }, st || {});
+    if (note === 0) { o.reps = 0; o.ivl = 0; o.ease = Math.max(1.3, o.ease - 0.2); o.due = jetzt + 60e3; return o; }
+    if (note === 1) { o.ivl = Math.max(1, Math.round((o.ivl || 1) * 1.2)); o.ease = Math.max(1.3, o.ease - 0.15); }
+    else { const gut = o.reps === 0 ? 1 : o.reps === 1 ? 3 : Math.round(o.ivl * o.ease); o.ivl = note === 3 ? Math.max(gut + 1, Math.round(gut * 1.3)) : gut; if (note === 3) o.ease += 0.15; }
+    o.reps++; o.due = jetzt + o.ivl * TAG; return o;
+  }
+  const wiederText = (st, note) => { const o = wiederNeu(st, note, 0); return note === 0 ? '< 1 min' : o.ivl === 1 ? '1 Tag' : o.ivl + ' Tage'; };
+  const faellig = (S, c, jetzt) => !S.srs[c.id] || S.srs[c.id].due <= jetzt;
+
+  function renderKarten(root) {
+    root.innerHTML = '';
+    const alle = alleKarten(), S = kStand();
+    alle.forEach((c) => { if (S.sel[c.id] === undefined) S.sel[c.id] = true; }); kSave(S);
+    const kopf = mk('header', 'lkopf'); kopf.appendChild(mk('div', 'ltitel', '<span class="leye">Lernen</span><h1>Karteikarten</h1>')); root.appendChild(kopf);
+    if (!alle.length) { root.appendChild(mk('p', 'hlade', 'Noch keine Karten vorhanden.')); return; }
+    const wrap = mk('div', 'kwrap'), links = mk('section', 'kwahl card'), rechts = mk('section', 'kstart card');
+    wrap.append(links, rechts); root.appendChild(wrap);
+    links.appendChild(mk('h3', '', 'Karten auswählen'));
+    const startB = btn('btn primary big', 'Abfrage starten');
+    const zahl = mk('p', 'kzahl');
+    const zaehl = () => {
+      const sel = alle.filter((c) => S.sel[c.id]), jetzt = Date.now(), fae = sel.filter((c) => faellig(S, c, jetzt)).length;
+      zahl.innerHTML = '<b>' + sel.length + '</b> von ' + alle.length + ' Karten gewählt' + (S.modus === 'wieder' ? ' · <b>' + fae + '</b> fällig' : '');
+      startB.disabled = !sel.length || (S.modus === 'wieder' && !fae);
+    };
+    HEFTE.forEach((H) => {
+      if (HEFTE.length > 1) links.appendChild(mk('h4', 'kthema', H.titel));
+      H.kapitel.filter((k) => (k.karten || []).length).forEach((k) => {
+        const grp = mk('div', 'kgrp'), kk = mk('div', 'kkopf'), lab = mk('label', 'kklab'), alleK = mk('input'); alleK.type = 'checkbox';
+        lab.append(alleK, mk('span', '', '<b>Kapitel ' + k.nr + '</b> · ' + k.titel));
+        const auf = btn('kauf', '', null); auf.setAttribute('aria-expanded', 'false'); auf.setAttribute('aria-label', 'Karten einzeln wählen');
+        kk.append(lab, auf); grp.appendChild(kk);
+        const liste = mk('div', 'kliste'); liste.hidden = true; const boxen = [];
+        k.karten.forEach((c) => {
+          const z = mk('label', 'kzeile'), cb = mk('input'); cb.type = 'checkbox'; cb.checked = !!S.sel[c.id]; boxen.push([cb, c.id]);
+          const st = S.srs[c.id], info = st && st.reps ? '<span class="kfaell">' + (st.due <= Date.now() ? 'fällig' : 'in ' + Math.max(1, Math.round((st.due - Date.now()) / TAG)) + ' T.') + '</span>' : '<span class="kfaell neu">neu</span>';
+          z.append(cb, mk('span', 'kfrage', hfx(c.v)), mk('span', '', info));
+          cb.addEventListener('change', () => { S.sel[c.id] = cb.checked; kSave(S); sync(); zaehl(); });
+          liste.appendChild(z);
+        });
+        const sync = () => { const n = boxen.filter(([cb]) => cb.checked).length; alleK.checked = n === boxen.length; alleK.indeterminate = n > 0 && n < boxen.length; auf.textContent = n + '/' + boxen.length + (liste.hidden ? ' ▾' : ' ▴'); };
+        auf.addEventListener('click', () => { liste.hidden = !liste.hidden; auf.setAttribute('aria-expanded', String(!liste.hidden)); sync(); });
+        alleK.addEventListener('change', () => { boxen.forEach(([cb, id]) => { cb.checked = alleK.checked; S.sel[id] = alleK.checked; }); kSave(S); sync(); zaehl(); });
+        sync(); grp.appendChild(liste); links.appendChild(grp);
+      });
+    });
+    rechts.appendChild(mk('h3', '', 'Abfrage'));
+    const modi = mk('div', 'kmodi');
+    [['wieder', 'Fällige Karten', 'Karten kommen wieder, wenn du sie zu vergessen beginnst. Du bewertest selbst: Nochmal, Schwer, Gut, Einfach.'],
+      ['reihe', 'Alle der Reihe nach', 'Jede gewählte Karte einmal, in der Reihenfolge des Hefts.'],
+      ['zufall', 'Alle gemischt', 'Jede gewählte Karte einmal, in zufälliger Reihenfolge.']].forEach(([id, t, info]) => {
+      const b = btn('kmodus', '<b>' + t + '</b><span>' + info + '</span>', () => { S.modus = id; kSave(S); [...modi.children].forEach((x) => x.setAttribute('aria-pressed', String(x === b))); zaehl(); });
+      b.setAttribute('aria-pressed', String(S.modus === id)); modi.appendChild(b);
+    });
+    rechts.append(modi, zahl, startB);
+    startB.addEventListener('click', () => {
+      const jetzt = Date.now(); let q = alle.filter((c) => S.sel[c.id]);
+      if (S.modus === 'wieder') q = q.filter((c) => faellig(S, c, jetzt));
+      if (S.modus === 'zufall') for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+      abfrage(root, q, S.modus);
+    });
+    zaehl();
+  }
+
+  function abfrage(root, queue, modus) {
+    const S = kStand(), gesamt = queue.length; let fertig = 0, zeigt = false;
+    root.innerHTML = '';
+    const kopf = mk('header', 'lkopf');
+    kopf.append(btn('btn small', '‹ Auswahl', () => renderKarten(root)), mk('div', 'ltitel', '<span class="leye">Karteikarten</span><h1>' + { wieder: 'Fällige Karten', reihe: 'Der Reihe nach', zufall: 'Gemischt' }[modus] + '</h1>'));
+    root.appendChild(kopf);
+    const box = mk('div', 'kabfrage'); root.appendChild(box);
+    const fort = mk('div', 'kfort'), karte = mk('div', 'kkarte'), knoepfe = mk('div', 'kknoepfe');
+    box.append(fort, karte, knoepfe);
+    function zeichne() {
+      if (!queue.length) {
+        fort.innerHTML = '<i style="width:100%"></i>' + gesamt + ' / ' + gesamt;
+        karte.innerHTML = '<div class="kende"><b>Geschafft!</b><p>' + (modus === 'wieder' ? 'Für heute sind keine Karten mehr fällig.' : 'Du hast alle ' + gesamt + ' Karten durchgearbeitet.') + '</p></div>';
+        knoepfe.innerHTML = ''; knoepfe.appendChild(btn('btn primary', 'Zur Auswahl', () => renderKarten(root)));
+        return;
+      }
+      const c = queue[0];
+      fort.innerHTML = '<i style="width:' + Math.round(100 * fertig / Math.max(1, gesamt)) + '%"></i>' + (modus === 'wieder' ? 'noch ' + queue.length : (fertig + 1) + ' / ' + gesamt);
+      karte.innerHTML = '<span class="kherk">' + c.H.titel + ' · Kapitel ' + c.k.nr + '</span><div class="kv">' + hfx(c.v) + '</div>' +
+        (zeigt ? '<div class="kr"><p>' + hfx(c.r) + '</p>' + (c.s ? '<div class="kskizze">' + skizze(c.H, c.s) + '</div>' : '') + '</div>' : '');
+      knoepfe.innerHTML = '';
+      if (!zeigt) { knoepfe.appendChild(btn('btn primary big', 'Antwort zeigen', () => { zeigt = true; zeichne(); })); return; }
+      if (modus === 'wieder') {
+        const st = S.srs[c.id];
+        [['nochmal', 'Nochmal', 0], ['schwer', 'Schwer', 1], ['gut', 'Gut', 2], ['einfach', 'Einfach', 3]].forEach(([cls, t, n]) => {
+          knoepfe.appendChild(btn('btn kbew ' + cls, t + '<small>' + wiederText(st, n) + '</small>', () => {
+            S.srs[c.id] = wiederNeu(S.srs[c.id], n, Date.now()); kSave(S);
+            queue.shift(); if (n === 0) queue.push(c); else fertig++;
+            zeigt = false; zeichne();
+          }));
+        });
+      } else knoepfe.appendChild(btn('btn primary big', queue.length > 1 ? 'Nächste Karte' : 'Fertig', () => { queue.shift(); fertig++; zeigt = false; zeichne(); }));
+    }
+    zeichne();
+  }
+
+  window.GTL = { HEFTE, renderHeft, renderKarten, renderDruck, _wieder: wiederNeu, _G: G };
+})();
+
+/* GT-Portal: Übersicht, Info-Karte, Inhalts-Ansicht, Update */
+(function () {
+  'use strict';
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const $ = (id) => document.getElementById(id);
+  const TYP = { spiel: { n: 'Spiel', c: '#19e6ff' }, zusammenfassung: { n: 'Zusammenfassung', c: '#37ff8b' }, folien: { n: 'Folien', c: '#ffb52e' } };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const today = new Date().toISOString().slice(0, 10);
+  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb52e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  const S = { reg: null, pending: null, inViewer: false, reloading: false, cur: null };
+  window.__GT = S;
+
+  /* ---------- Übersicht ---------- */
+  function render() {
+    $('ver').textContent = D.stand + ' · ' + D.version.split('-').pop();
+    $('list').innerHTML = D.themen.map((t) => {
+      const items = D.inhalte.filter((i) => i.thema === t.id);
+      if (!items.length) return '';
+      return '<section class="thema"><h2>' + esc(t.titel) + '</h2><div class="grid">' + items.map((i) => {
+        const neu = i.neuBis && i.neuBis >= today && !i.gesperrt;
+        return '<button class="tile' + (i.gesperrt ? ' lock' : '') + '" data-id="' + esc(i.id) + '" style="--c:' + esc(i.farbe) + '">' +
+          '<span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><span class="tt">' + esc(i.titel) + '</span><span class="bd">' + TYP[i.typ].n + '</span>' +
+          (neu ? '<i class="neu">NEU</i>' : '') + (i.gesperrt ? '<i class="lk">' + LOCK + '</i>' : '') + '</button>';
+      }).join('') + '</div></section>';
+    }).join('');
+  }
+  const find = (id) => D.inhalte.find((i) => i.id === id);
+
+  /* ---------- Info-Karte ---------- */
+  function openSheet(id) {
+    const i = find(id); if (!i) return;
+    S.cur = i;
+    $('sheetCard').innerHTML = '<div class="sh-top" style="--c:' + esc(i.farbe) + '"><span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><div><h3>' + esc(i.titel) + '</h3><div class="bd">' + TYP[i.typ].n + '</div></div></div>' +
+      '<div class="sh-txt">' + esc(i.beschreibung || '') + '</div>' + (i.gesperrt ? '<div class="sh-lock">🔒 ' + esc(i.sperrtext) + '</div>' : '') +
+      '<div class="sh-btns"><button class="btn" id="shClose">Schließen</button><button class="btn primary" id="shOpen"' + (i.gesperrt ? ' disabled' : '') + '>Öffnen</button></div>';
+    $('sheet').hidden = false;
+  }
+  const closeSheet = () => { $('sheet').hidden = true; };
+
+  /* ---------- Inhalt in der Hülle öffnen ---------- */
+  function openContent(i) {
+    if (i.gesperrt) return;
+    closeSheet();
+    $('vTitle').textContent = i.titel;
+    $('vFrame').src = 'inhalte/' + i.id + '/' + i.start;
+    $('viewer').hidden = false;
+    S.inViewer = true;
+    try { history.pushState({ v: 1 }, ''); } catch (e) { /* egal */ }
+  }
+  function closeContent(fromPop) {
+    if (!S.inViewer) return;
+    S.inViewer = false;
+    $('viewer').hidden = true;
+    $('vFrame').src = 'about:blank';
+    if (!fromPop) { try { history.back(); } catch (e) { /* egal */ } }
+    if (S.pending) applyUpdate();
+  }
+  window.addEventListener('popstate', () => closeContent(true));
+
+  /* ---------- Bedienung ---------- */
+  $('list').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openSheet(t.dataset.id); });
+  $('sheet').addEventListener('click', (e) => {
+    if (e.target === $('sheet') || e.target.id === 'shClose') closeSheet();
+    else if (e.target.id === 'shOpen') openContent(S.cur);
+  });
+  $('vBack').addEventListener('click', () => closeContent(false));
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.inViewer) closeContent(false); else closeSheet(); } });
+
+  /* ---------- Toast ---------- */
+  let tt = 0;
+  function toast(m, ms) { const t = $('toast'); t.textContent = m; t.hidden = false; clearTimeout(tt); tt = setTimeout(() => { t.hidden = true; }, ms || 3200); }
+
+  /* ---------- Update (Service Worker) ---------- */
+  function applyUpdate() {
+    if (!S.pending) return;
+    try { localStorage.setItem('gt-updated', '1'); } catch (e) { /* egal */ }
+    S.pending.postMessage('skip');
+  }
+  function onPending(sw) {
+    S.pending = sw;
+    if (!S.inViewer && S.tab !== 'karten' && !S.druck) applyUpdate();   // sofort – außer in einem Inhalt oder bei den Karteikarten (dann beim Wechsel)
+    else $('updMsg').textContent = 'Update bereit – wird nach dem Schließen geladen.';
+  }
+  function setupSW() {
+    if (!('serviceWorker' in navigator) || !/^https?:$/.test(location.protocol)) { $('btnUpd').disabled = true; $('updMsg').textContent = 'Updates gibt es nur in der installierten Version.'; return; }
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => {
+      S.reg = reg;
+      if (reg.waiting && navigator.serviceWorker.controller) onPending(reg.waiting);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing; if (!nw) return;
+        if (navigator.serviceWorker.controller) $('updMsg').textContent = 'Update wird geladen …';
+        nw.addEventListener('statechange', () => { if (nw.state === 'installed' && navigator.serviceWorker.controller) onPending(nw); });
+      });
+      reg.update().catch(() => {});
+    }).catch(() => {});
+    let hadCtl = !!navigator.serviceWorker.controller;      // beim allerersten Installieren nicht neu laden
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtl) { hadCtl = true; return; } if (S.reloading) return; S.reloading = true; location.reload(); });
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && S.reg) S.reg.update().catch(() => {}); });
+  }
+  $('btnUpd').addEventListener('click', () => {
+    if (!S.reg) return;
+    $('updMsg').textContent = 'Suche …';
+    S.reg.update().then(() => setTimeout(() => {
+      if (S.pending || S.reg.installing || S.reg.waiting) $('updMsg').textContent = 'Update wird geladen …';
+      else $('updMsg').textContent = 'Du hast die neueste Version.';
+    }, 1500)).catch(() => { $('updMsg').textContent = 'Keine Verbindung – später nochmal versuchen.'; });
+  });
+
+  /* ---------- Reiter: Apps, Heft, Karten ---------- */
+  const PANES = { apps: 'home', heft: 'pHeft', karten: 'pKarten' };
+  function showTab(t) {
+    if (!PANES[t]) t = 'apps';
+    Object.keys(PANES).forEach((k) => { const p = $(PANES[k]); p.hidden = k !== t; p.classList.toggle('aktiv', k === t); });
+    document.querySelectorAll('#tabbar button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+    S.tab = t;
+    try { localStorage.setItem('gt-tab', t); } catch (e) { /* egal */ }
+    if (S.pending && t !== 'karten') { applyUpdate(); return; }
+    if (t === 'heft') window.GTL.renderHeft($('pHeft'));
+    else if (t === 'karten') window.GTL.renderKarten($('pKarten'));
+    $(PANES[t]).scrollTop = 0;
+  }
+  S.showTab = showTab;
+  $('tabbar').addEventListener('click', (e) => { const b = e.target.closest('button[data-tab]'); if (b) showTab(b.dataset.tab); });
+
+  render();
+  const druck = new URLSearchParams(location.search).get('druck');
+  if (druck) {                                 // reine Druckansicht des Hefts (wird aus der Home-Bildschirm-App in Safari geöffnet)
+    S.druck = true; $('tabbar').hidden = true; $('home').hidden = true;
+    $('pHeft').hidden = false; $('pHeft').classList.add('aktiv');
+    window.GTL.renderDruck($('pHeft'), druck);
+  } else {
+    let t = 'apps'; try { t = localStorage.getItem('gt-tab') || 'apps'; } catch (e) { /* egal */ }
+    showTab(t);
+  }
+  setupSW();
+  try { if (localStorage.getItem('gt-updated')) { localStorage.removeItem('gt-updated'); toast('Aktualisiert auf Version ' + D.version.split('-').pop()); } } catch (e) { /* egal */ }
+})();
+
+</script>
+</body>
+</html>

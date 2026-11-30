@@ -1,0 +1,12 @@
+{
+  "titel": "TERM-INATOR",
+  "thema": "werkzeuge",
+  "typ": "spiel",
+  "beschreibung": "Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.",
+  "start": "index.html",
+  "icon": "icon.svg",
+  "farbe": "#a35cff",
+  "neuBis": "2026-12-31",
+  "reihenfolge": 10,
+  "quelle": "../../../TERM-INATOR_V07.html"
+}

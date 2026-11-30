@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#07051a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>REDLINE – Crashtest</title>
+<style>
+:root{
+  --bg0:#07051a; --bg1:#120a33; --ink:#eef1ff; --mut:#8c93bd; --cy:#19e6ff; --mg:#ff2fd0; --am:#ffb52e; --gr:#37ff8b; --rd:#ff3b5c;
+  --pn:rgba(16,11,46,.82); --line:rgba(140,150,255,.26); --top:52px;
+  --font:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{touch-action:manipulation;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;margin:0;height:100%;background:var(--bg0);color:var(--ink);font-family:var(--font);overscroll-behavior:none;-webkit-user-select:none;user-select:none;overflow:hidden}
+#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 80% at 50% 0%,#1c1052 0%,var(--bg0) 62%)}
+button{font-family:inherit;color:inherit}
+canvas{display:block}
+
+#top{position:fixed;left:0;right:0;top:0;height:calc(var(--top) + env(safe-area-inset-top));padding:env(safe-area-inset-top) 12px 0;display:flex;align-items:center;gap:10px;z-index:5}
+#topTitle{flex:1;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.06em;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ico{width:40px;height:40px;border-radius:12px;border:1px solid var(--line);background:rgba(20,14,56,.8);font-size:24px;line-height:1;display:grid;place-items:center;cursor:pointer;flex:none}
+.chip{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:17px;background:rgba(20,14,56,.8);border:1px solid var(--line);font-weight:800;font-variant-numeric:tabular-nums}
+.chip:empty{display:none}
+#btnBack{visibility:hidden}
+body[data-screen=level] #btnBack{visibility:visible}
+
+.scr{position:absolute;left:0;right:0;bottom:0;top:calc(var(--top) + env(safe-area-inset-top));display:none;padding:6px 12px calc(10px + env(safe-area-inset-bottom));z-index:2;flex-direction:column;min-height:0}
+.scr.active{display:flex}
+.card{background:var(--pn);border:1px solid var(--line);border-radius:18px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+
+.btn{border:1px solid rgba(140,150,255,.4);background:linear-gradient(180deg,rgba(62,50,150,.92),rgba(26,18,74,.96));border-radius:14px;padding:12px 18px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:14px;cursor:pointer;min-height:44px;transition:transform .08s}
+.btn:active{transform:scale(.97) translateY(1px)}
+.btn:disabled{opacity:.4;pointer-events:none}
+.btn.primary{border-color:rgba(255,255,255,.55);background:linear-gradient(120deg,#19e6ff,#6a5cff 55%,#ff2fd0);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);box-shadow:0 0 18px rgba(25,230,255,.35)}
+.btn.big{font-size:18px;padding:14px 26px;min-height:52px}
+
+/* Menü */
+.menuWrap{width:100%;max-width:820px;margin:0 auto;overflow:auto;-webkit-overflow-scrolling:touch;padding-bottom:20px}
+.hero{text-align:center;padding:6px 0 14px}
+.logo{font-size:clamp(40px,9vw,66px);font-weight:900;font-style:italic;letter-spacing:.04em;line-height:1;text-shadow:0 0 28px rgba(25,230,255,.35)}
+.logo span{color:var(--mg);text-shadow:0 0 28px rgba(255,47,208,.55)}
+.tag{margin-top:6px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+.world{padding:14px 14px 16px;margin-bottom:12px}
+.wHead{display:flex;align-items:center;gap:10px;margin-bottom:4px}
+.wHead b{font-size:17px;letter-spacing:.06em;text-transform:uppercase;font-style:italic}
+.schild{font-size:12px;font-weight:900;letter-spacing:.1em;text-transform:uppercase;padding:3px 10px;border-radius:9px;border:1px solid}
+.schild.k{color:var(--cy);border-color:var(--cy);box-shadow:0 0 10px rgba(25,230,255,.35)}
+.schild.g{color:var(--am);border-color:var(--am);box-shadow:0 0 10px rgba(255,181,46,.35)}
+.schild.s{color:var(--mg);border-color:var(--mg);box-shadow:0 0 10px rgba(255,47,208,.35)}
+.wSub{color:var(--mut);font-size:13px;margin-bottom:10px;line-height:1.35}
+.lvGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.lv{border:1px solid var(--line);background:linear-gradient(180deg,rgba(50,40,130,.55),rgba(20,14,60,.7));border-radius:14px;padding:10px 10px 8px;text-align:left;cursor:pointer;min-height:74px}
+.lv:active{transform:scale(.97)}
+.lv .no{font-size:12px;color:var(--mut);font-weight:800}
+.lv .nm{font-weight:800;font-size:15px;margin:1px 0 3px}
+.lv .st{letter-spacing:2px;font-size:16px;color:#4a4a78}
+.lv .st i{font-style:normal}
+.lv .st i.on{color:var(--am);text-shadow:0 0 8px rgba(255,181,46,.6)}
+
+/* Level */
+#goal{display:flex;align-items:center;gap:12px;padding:8px 14px;flex:none}
+#goalTxt{flex:1;font-weight:800;font-size:15px;line-height:1.25}
+#goalTxt small{display:block;color:var(--mut);font-weight:600;font-size:12px}
+#tries{font-weight:800;font-size:13px;color:var(--mut);text-align:right;white-space:nowrap}
+#tries b{color:var(--am);letter-spacing:2px}
+#stage{position:relative;flex:1;min-height:150px;margin:8px 0;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#0a0724}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%}
+#ctrl{display:flex;align-items:center;gap:14px;padding:10px 14px;flex:none}
+.cMain{flex:1;min-width:0}
+.cLab{font-weight:800;font-size:13px;color:var(--mut);letter-spacing:.04em;margin-bottom:4px;line-height:1.2}
+.cRow{display:flex;align-items:center;gap:10px}
+.cVal{min-width:96px;text-align:right;font-size:26px;font-weight:900;font-variant-numeric:tabular-nums;color:var(--cy);text-shadow:0 0 14px rgba(25,230,255,.5)}
+input[type=range]{flex:1;min-width:0;height:44px;-webkit-appearance:none;appearance:none;background:transparent;touch-action:none}
+input[type=range]::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(25,230,255,.55),rgba(255,47,208,.55))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-11px;border-radius:50%;background:#fff;border:3px solid var(--cy);box-shadow:0 0 14px rgba(25,230,255,.8)}
+input[type=range]::-moz-range-track{height:8px;border-radius:4px;background:linear-gradient(90deg,rgba(25,230,255,.55),rgba(255,47,208,.55))}
+input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;background:#fff;border:3px solid var(--cy)}
+body.running #ctrl .cMain{opacity:.45;pointer-events:none}
+
+/* Fenster */
+#modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:14px;background:rgba(5,3,20,.72);backdrop-filter:blur(3px)}
+#modal.show{display:flex}
+#modalCard{width:100%;max-width:540px;max-height:100%;overflow:auto;padding:18px 18px 16px;animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(.92);opacity:0}to{transform:none;opacity:1}}
+#modalCard h2{margin:0 0 6px;font-size:26px;font-style:italic;font-weight:900;letter-spacing:.04em;text-transform:none}
+#modalCard h2.win{color:var(--gr);text-shadow:0 0 16px rgba(55,255,139,.45)}
+#modalCard h2.lose{color:var(--rd);text-shadow:0 0 16px rgba(255,59,92,.4)}
+#modalCard p{margin:6px 0;line-height:1.4;font-size:15px}
+.stars{font-size:34px;letter-spacing:6px;color:#3c3c66;margin:2px 0 4px}
+.stars i{font-style:normal}
+.stars i.on{color:var(--am);text-shadow:0 0 14px rgba(255,181,46,.7)}
+.mBtns{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.mBtns .btn{flex:1;min-width:110px}
+.waage{margin:10px 0 4px;border:1px solid var(--line);border-radius:14px;padding:8px 10px 6px;background:rgba(8,5,30,.6)}
+.waage h3{margin:0 0 2px;font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.waage svg{display:block;width:100%;height:auto}
+.evl{font-size:13px;color:#c9cdf0;line-height:1.5;margin-top:4px;font-variant-numeric:tabular-nums}
+.sumline{font-weight:800;font-size:14px;margin-top:2px}
+.sumline.good{color:var(--gr)}
+
+@media (max-width:640px){
+  #ctrl{flex-wrap:wrap}
+  #btnGo{width:100%}
+  .cVal{min-width:80px;font-size:22px}
+}
+@media (orientation:portrait) and (max-width:640px){
+  #stage::after{content:"Querformat ist besser ⟳";position:absolute;right:10px;bottom:8px;font-size:11px;color:var(--mut);font-weight:700}
+}
+
+.ico.sm{width:34px;height:34px;font-size:18px;font-weight:900;color:var(--am);border-radius:10px}
+.tutRow{display:flex;gap:10px;align-items:baseline;margin:6px 0;font-size:15px;line-height:1.35}
+.tg{flex:none;min-width:78px;text-align:center;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;padding:2px 8px;border-radius:8px;border:1px solid var(--cy);color:var(--cy)}
+.tg.s{border-color:var(--am);color:var(--am)}
+.tutEx{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(8,5,30,.6);border:1px solid var(--line);line-height:1.7;font-size:15px;font-variant-numeric:tabular-nums}
+.tutEx b{color:var(--gr)}
+
+#btnHelp{width:26px;height:26px;font-size:14px;font-style:italic;font-family:Georgia,serif;font-weight:700;color:var(--mut);background:transparent;border:1px solid rgba(140,150,255,.3);border-radius:50%;opacity:.7;align-self:flex-start;margin-top:2px}
+#btnHelp:active{opacity:1}
+.given{margin-top:4px;font-size:17px;font-weight:800;color:var(--cy)}
+.given b{font-size:21px;text-shadow:0 0 12px rgba(25,230,255,.55)}
+
+#tools{position:absolute;top:8px;right:8px;display:flex;gap:6px;z-index:3}
+.tb{height:32px;padding:0 12px;border-radius:16px;border:1px solid var(--line);background:rgba(20,14,56,.85);font-weight:800;font-size:12px;letter-spacing:.03em;color:var(--mut);cursor:pointer}
+.tb.on{border-color:var(--cy);color:var(--cy);box-shadow:0 0 12px rgba(25,230,255,.3)}
+.tutQ{font-size:17px;line-height:1.4;margin:4px 0 10px}
+.scene{margin:8px 0;border:1px solid var(--line);border-radius:14px;padding:6px 8px;background:rgba(8,5,30,.6)}
+.scene svg{display:block;width:100%;height:auto}
+.tutSteps{margin:10px 0}
+.tutStep{display:flex;gap:10px;align-items:flex-start;margin:9px 0;font-size:15.5px;line-height:1.45}
+.tutStep .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--am);color:#07051a;font-weight:900;display:grid;place-items:center;font-size:14px;margin-top:1px}
+.tutStep b{color:var(--gr)}
+.merke{margin:12px 0 4px;padding:8px 12px;border-left:3px solid var(--gr);background:rgba(55,255,139,.08);border-radius:0 10px 10px 0;font-size:15px;line-height:1.4}
+
+/* CRASHTEST */
+.modell{color:var(--mut);font-size:12.5px;line-height:1.45;text-align:center;max-width:640px;margin:6px auto 0}
+.crit{list-style:none;margin:8px 0;padding:0}
+.crit li{display:flex;gap:10px;align-items:baseline;font-size:15px;margin:5px 0}
+.crit li b{flex:none;width:22px;text-align:center;font-size:17px}
+.crit li.y b{color:var(--gr)} .crit li.n b{color:#59597f}
+.rech{margin:10px 0;padding:10px 12px;border-radius:12px;background:rgba(8,5,30,.6);border:1px solid var(--line);line-height:1.75;font-size:15px;font-variant-numeric:tabular-nums}
+.rech b{color:var(--cy)}
+.tipp{color:var(--am);font-size:14.5px;line-height:1.4}
+.real{color:var(--mut);font-size:13px;line-height:1.4;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+.schild{text-transform:none}
+
+/* ===== V02: Karriere und Steuerung ===== */
+#career{display:grid;grid-template-columns:repeat(auto-fill,minmax(360px,1fr));gap:12px}
+.auftrag{padding:14px 16px 16px;border-left:4px solid var(--c)}
+.aKopf{display:flex;align-items:baseline;gap:10px;margin-bottom:2px}
+.aNr{font-size:12px;font-weight:900;letter-spacing:.12em;color:var(--c)}
+.aKunde{margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.auftrag h3{margin:0 0 4px;font-size:22px;font-style:italic;font-weight:900;letter-spacing:.03em}
+.auftrag p{margin:0 0 10px;color:var(--mut);font-size:13.5px;line-height:1.4}
+.stufen{display:flex;gap:10px;flex-wrap:wrap}
+.lv.zu{opacity:.38;pointer-events:none}
+.lv .no{font-size:11px}
+#ctrl{display:flex;align-items:center;gap:14px;padding:10px 14px;flex:none;min-height:76px;flex-wrap:wrap}
+.cInfo{flex:1;min-width:200px;font-size:14px;line-height:1.4;color:#c9cdf0}
+.cInfo b{color:var(--cy)}
+.cMsg{font-weight:800;font-size:14px}
+.cMsg.gut{color:var(--gr)} .cMsg.schlecht{color:var(--rd)}
+.btn.zuend{font-size:24px;min-height:62px;padding:12px 34px;border-color:#fff;background:linear-gradient(120deg,#ff3b5c,#ff9d1c);color:#fff;box-shadow:0 0 26px rgba(255,59,92,.6);animation:puls .6s infinite alternate}
+@keyframes puls{from{box-shadow:0 0 12px rgba(255,59,92,.45)}to{box-shadow:0 0 30px rgba(255,157,28,.85)}}
+.bau{flex:1;display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:center;min-width:300px}
+.bau .bl{font-weight:800;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.06em}
+.bau .opts{display:flex;gap:6px;flex-wrap:wrap}
+.opt{border:1px solid var(--line);background:rgba(16,11,46,.8);border-radius:11px;padding:6px 11px;min-height:40px;cursor:pointer;text-align:left;line-height:1.15}
+.opt b{display:block;font-size:13.5px}
+.opt span{font-size:11.5px;color:var(--mut);font-variant-numeric:tabular-nums}
+.opt[aria-pressed=true]{border-color:var(--mg);background:rgba(255,47,208,.16);box-shadow:0 0 12px rgba(255,47,208,.35)}
+.summe{min-width:150px;font-variant-numeric:tabular-nums;font-size:14px;line-height:1.5;text-align:right}
+.summe b{font-size:20px;color:var(--cy)}
+.summe .teuer{color:var(--rd)}
+.zuo{flex:1;display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;min-width:300px}
+.zuo .ft{font-size:14px;line-height:1.3}
+.zuo .seg2{display:flex;gap:5px}
+.zuo .seg2 button{width:44px;height:40px;border-radius:10px;border:1px solid var(--line);background:rgba(16,11,46,.8);font-weight:900;font-size:16px;cursor:pointer}
+.zuo .seg2 button[aria-pressed=true]{color:#07051a;border-color:#fff}
+
+</style>
+</head>
+<body data-screen="menu">
+<div id="app">
+  <header id="top">
+    <button class="ico" id="btnBack" aria-label="Zurück">‹</button>
+    <div id="topTitle">REDLINE · CRASHTEST</div>
+    <span class="chip" id="stStars"></span>
+  </header>
+
+  <section class="scr active" id="scrMenu">
+    <div class="menuWrap">
+      <div class="hero">
+        <div class="logo">CRASH<span>TEST</span></div>
+        <div class="tag">Karriere als Crash-Ingenieur</div>
+      </div>
+      <div id="career"></div>
+      <p class="modell">Vereinfachtes Modell mit Spielwerten: Bewertet wird die mittlere Kraft auf den ganzen Dummy. Echte Crashtests messen zum Beispiel die Beschleunigung der Brust oder wie weit sie eingedrückt wird.</p>
+    </div>
+  </section>
+
+  <section class="scr" id="scrLevel">
+    <div id="goal" class="card"><div id="goalTxt"></div><div id="tries"></div><button class="ico sm" id="btnHelp" aria-label="Info zum Aufgabentyp" title="Info">i</button></div>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <div id="ctrl" class="card"></div>
+  </section>
+
+  <div id="modal"><div class="card" id="modalCard"></div></div>
+</div>
+<script>
+/* REDLINE: CRASHTEST V02 – Physik-Kern und Karriere
+   Modell: Der Dummy wird in der Zeit Δt abgebremst. Kraftverlauf = Buckel F(t) = F_max · sin²(π t / Δt)
+   wie bei echten Crashpulsen, mittlere Kraft F̄ = Δp / Δt = F_max / 2. Fläche unter der Kurve = Kraftstoß = Δp.
+   Δt setzt sich im Spiel aus den Beiträgen von Knautschzone, Gurt und Airbag zusammen (vereinfachte Spielwerte). */
+
+const KMH = 3.6, G_ERDE = 9.81;
+function fmt(x, d) {
+  if (!isFinite(x)) return '–';
+  const auto = d == null;
+  let s = (Math.round(x * Math.pow(10, auto ? 2 : d)) / Math.pow(10, auto ? 2 : d)).toFixed(auto ? 2 : d);
+  if (auto && s.indexOf('.') >= 0) s = s.replace(/0+$/, '').replace(/\.$/, '');
+  if (s === '-0') s = '0';
+  const [a, b] = s.split('.');
+  return a.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + (b ? ',' + b : '');
+}
+
+// Crashpuls des Dummys: Masse m, Tempowechsel dv (Betrag), Dauer dt (s)
+function puls(m, dv, dt) {
+  const dp = m * dv, Fm = dp / dt, w = 2 * Math.PI / dt, cl = (t) => Math.max(0, Math.min(dt, t));
+  return {
+    m, dv, dt, dp, Fm, Fmax: 2 * Fm,
+    F: (t) => (t <= 0 || t >= dt) ? 0 : 2 * Fm * Math.pow(Math.sin(Math.PI * t / dt), 2),
+    p: (t) => { t = cl(t); return Fm * (t - Math.sin(w * t) / w); },
+    s: (t) => { const u = cl(t), a = Fm / m; return dv * u - a * (u * u / 2 + (Math.cos(w * u) - 1) / (w * w)); },  // Weg nach vorn
+  };
+}
+
+/* ---------- Airbag ----------
+   Der Airbag bläst sich in 30 ms auf, bleibt 40 ms prall und ist nach weiteren 40 ms leer.
+   Der Kopf erreicht ihn zur Zeit tk nach dem Aufprall. T = Zündzeit (ms, negativ = vor dem Aufprall). */
+const BAG = { auf: 30, prall: 40, leer: 40 };
+function bagFuelle(T, t) {              // Füllung 0…1 zur Zeit t (ms) bei Zündung T
+  if (T == null || t < T) return 0;
+  const u = t - T;
+  if (u < BAG.auf) return u / BAG.auf;
+  if (u < BAG.auf + BAG.prall) return 1;
+  return Math.max(0, 1 - (u - BAG.auf - BAG.prall) / BAG.leer);
+}
+function bagWirkung(T, tk) { return T == null ? 0 : bagFuelle(T, tk); }   // wie gut der Airbag den Kopf auffängt (0…1)
+
+/* ---------- Baukasten ---------- */
+const TEILE = {
+  kz: { name: 'Knautschzone', opt: [{ n: 'kurz', dt: 40, k: 2 }, { n: 'mittel', dt: 60, k: 4 }, { n: 'lang', dt: 80, k: 7 }] },
+  gurt: { name: 'Gurt', opt: [{ n: 'einfach', dt: 20, k: 1 }, { n: 'mit Kraftbegrenzer', dt: 35, k: 3 }] },
+  bag: { name: 'Airbag', opt: [{ n: 'keiner', dt: 0, k: 0 }, { n: 'normal', dt: 25, k: 2 }, { n: 'groß', dt: 40, k: 4 }] },
+};
+const bauWerte = (w) => ({ dt: TEILE.kz.opt[w.kz].dt + TEILE.gurt.opt[w.gurt].dt + TEILE.bag.opt[w.bag].dt, k: TEILE.kz.opt[w.kz].k + TEILE.gurt.opt[w.gurt].k + TEILE.bag.opt[w.bag].k });
+function alleBauten() { const r = []; for (let a = 0; a < 3; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 3; c++) r.push({ kz: a, gurt: b, bag: c }); return r; }
+function bauOptimum(L) {                 // günstigste Kombination, die den Dummy schützt
+  const need = dtMin(L);
+  return alleBauten().filter((w) => bauWerte(w).dt >= need).sort((x, y) => bauWerte(x).k - bauWerte(y).k || bauWerte(x).dt - bauWerte(y).dt)[0];
+}
+
+/* ---------- Karriere ---------- */
+const AUFTRAEGE = [
+  { n: 1, titel: 'Airbag-Timing', kunde: 'Zulieferer AIRTEC', farbe: '#19e6ff',
+    text: 'Ein neuer Airbag-Sensor soll getestet werden. Du zündest den Airbag von Hand – im richtigen Moment.' },
+  { n: 2, titel: 'Baukasten', kunde: 'Hersteller VOLTA', farbe: '#ff2fd0',
+    text: 'Für ein neues Modell stellst du die Sicherheitsausstattung zusammen. Sicher muss es sein – aber das Budget ist knapp.' },
+  { n: 3, titel: 'Unfallakte', kunde: 'Gutachterbüro KESSLER', farbe: '#ffb52e',
+    text: 'Echte Unfälle, aufgezeichnet vom Unfallschreiber. Lies die F-t-Diagramme aus und finde heraus, was passiert ist.' },
+  { n: 4, titel: 'Gegenverkehr', kunde: 'Verkehrsministerium', farbe: '#37ff8b',
+    text: 'Kleinwagen gegen SUV, frontal. Beide bekommen denselben Kraftstoß – aber nicht dieselbe Belastung.' },
+];
+const LEVELS = [
+  { id: 'a1', auftrag: 1, stufe: 1, typ: 'airbag', title: 'Erster Zündtest', m: 75, v0: 50 / KMH, base: 60, bagDt: 60, tk: 40, G: 10000, slow: 22,
+    text: 'Dummy 75 kg, 50 km/h. Knautschzone und Gurt bremsen ihn in 60 ms ab. Ein gut getroffener Airbag verlängert die Bremszeit um bis zu 60 ms.<br>Rechne zuerst: Wie lange muss der Dummy mindestens abgebremst werden, damit die mittlere Kraft höchstens 10 kN beträgt?' },
+  { id: 'a2', auftrag: 1, stufe: 2, typ: 'airbag', title: 'Euro-NCAP-Tempo', m: 75, v0: 64 / KMH, base: 80, bagDt: 60, tk: 35, G: 10000, slow: 15,
+    text: 'Jetzt mit 64 km/h – so schnell wie beim Euro-NCAP-Test. Knautschzone und Gurt schaffen 80 ms. Der Kopf ist schneller am Lenkrad, das Zeitfenster wird enger.' },
+  { id: 'b1', auftrag: 2, stufe: 1, typ: 'bau', title: 'Stadtauto', m: 75, v0: 50 / KMH, G: 10000, budget: 9,
+    text: 'Dummy 75 kg, Aufprall mit 50 km/h, Grenze 10 kN. Budget: 9 T€. Drei Sterne gibt es nur für die günstigste sichere Ausstattung.' },
+  { id: 'b2', auftrag: 2, stufe: 2, typ: 'bau', title: 'Autobahn-Modell', m: 75, v0: 64 / KMH, G: 10000, budget: 12,
+    text: 'Das Modell muss den Test mit 64 km/h bestehen. Dummy 75 kg, Grenze 10 kN, Budget 12 T€.' },
+  { id: 'c1', auftrag: 3, stufe: 1, typ: 'zuordnen', title: 'Drei Unfälle', m: 75,
+    faelle: [{ id: 'ohne', txt: '30 km/h, <b>ohne Gurt</b> gegen das Lenkrad', v0: 30 / KMH, dt: 0.03 },
+      { id: 'klein', txt: '50 km/h, Kleinwagen mit Gurt', v0: 50 / KMH, dt: 0.08 },
+      { id: 'ober', txt: '70 km/h, Oberklasse mit Gurt und Airbag', v0: 70 / KMH, dt: 0.12 }],
+    reihe: ['klein', 'ober', 'ohne'],          // Kurve A, B, C
+    text: 'Der Unfallschreiber hat drei Unfälle aufgezeichnet – immer mit einem Dummy von 75 kg. Ordne jeder Kurve den passenden Unfall zu. Tipp: Achte auf die Breite der Kurve und auf ihre Fläche.' },
+  { id: 'c2', auftrag: 3, stufe: 2, typ: 'tempo', title: 'Zu schnell?', rec: { m: 80, v0: 17.5, dt: 0.1 }, limit: 50,
+    text: 'Unfall in der Stadt, erlaubt sind 50 km/h. Dummy 80 kg. Lies Δt und die mittlere Kraft ab und bestimme das Aufpralltempo. Stell den Unfall nach: Wenn du richtig rechnest, liegt deine Kurve genau auf der Aufzeichnung.' },
+  { id: 'd1', auftrag: 4, stufe: 1, typ: 'gegen', title: 'Frontal', mA: 1000, mB: 2000, vA: 50 / KMH, vB: -50 / KMH, m: 75, dtB: 0.12, G: 10000,
+    text: 'Kleinwagen (1 000 kg) und SUV (2 000 kg) prallen mit je 50 km/h frontal zusammen und verhaken sich. Wie lange muss die Sicherheitsausstattung des Kleinwagens den Dummy (75 kg) mindestens abbremsen, damit er höchstens 10 kN abbekommt?' },
+];
+
+// gemeinsames Tempo nach dem Gegenverkehr-Stoß und Tempowechsel der Dummys
+function gegenDaten(L) {
+  const u = (L.mA * L.vA + L.mB * L.vB) / (L.mA + L.mB);
+  return { u, dvA: Math.abs(L.vA - u), dvB: Math.abs(L.vB - u) };
+}
+const dpOf = (L) => L.typ === 'gegen' ? L.m * gegenDaten(L).dvA : L.m * L.v0;
+const dtMin = (L) => Math.ceil(dpOf(L) / L.G * 1000 - 1e-9);           // ms, aufgerundet
+
+const INPUT = {
+  rechnen: { label: 'Mindest-Bremszeit Δt', unit: 'ms', min: 20, max: 200, step: 1, start: 50 },
+  tempo: { label: 'Aufpralltempo v₀', unit: 'km/h', min: 10, max: 100, step: 1, start: 30 },
+  gegen: { label: 'Bremszeit des Dummys im Kleinwagen Δt', unit: 'ms', min: 40, max: 220, step: 1, start: 80 },
+};
+
+/* ---------- Auswertung ---------- */
+function evalAirbag(L, rechnungOk, T) {
+  const f = bagWirkung(T, L.tk), dt = (L.base + L.bagDt * f) / 1000, P = puls(L.m, L.v0, dt);
+  const heil = P.Fm <= L.G + 1e-6, perfekt = f >= 0.999;
+  return { P, f, heil, perfekt, rechnungOk, ok: heil, stars: heil ? 1 + (rechnungOk ? 1 : 0) + (perfekt ? 1 : 0) : 0 };
+}
+function evalBau(L, w) {
+  const W = bauWerte(w), P = puls(L.m, L.v0, W.dt / 1000), opt = bauWerte(bauOptimum(L));
+  const heil = P.Fm <= L.G + 1e-6, imBudget = W.k <= L.budget, guenstigst = heil && W.k === opt.k;
+  return { P, W, heil, imBudget, guenstigst, ok: heil && imBudget, stars: heil && imBudget ? 1 + (guenstigst ? 2 : (W.k < L.budget ? 1 : 0)) : 0 };
+}
+function evalZuordnen(L, wahl, versuch) {            // wahl: { fallId: 'A'|'B'|'C' }
+  const ok = L.faelle.every((f) => wahl[f.id] === 'ABC'[L.reihe.indexOf(f.id)]);
+  return { ok, stars: ok ? (versuch === 1 ? 3 : versuch === 2 ? 2 : 1) : 0 };
+}
+function evalTempo(L, kmh, versuch) {
+  const sol = Math.round(L.rec.v0 * KMH), ok = Math.abs(kmh - sol) < 0.5, P = puls(L.rec.m, kmh / KMH, L.rec.dt);
+  return { P, sol, ok, stars: ok ? (versuch === 1 ? 3 : versuch <= 3 ? 2 : 1) : 0 };
+}
+function evalGegen(L, ms, versuch) {
+  const g = gegenDaten(L), P = puls(L.m, g.dvA, ms / 1000), PB = puls(L.m, g.dvB, L.dtB);
+  const heil = P.Fm <= L.G + 1e-6, sparsam = heil && P.Fm >= 0.9 * L.G - 1e-6;
+  return { P, PB, g, heil, sparsam, erster: versuch === 1, ok: heil, stars: heil ? 1 + (sparsam ? 1 : 0) + (versuch === 1 ? 1 : 0) : 0 };
+}
+
+if (typeof module !== 'undefined') module.exports = { KMH, G_ERDE, fmt, puls, BAG, bagFuelle, bagWirkung, TEILE, bauWerte, alleBauten, bauOptimum, AUFTRAEGE, LEVELS, gegenDaten, dpOf, dtMin, INPUT, evalAirbag, evalBau, evalZuordnen, evalTempo, evalGegen };
+
+/* REDLINE: CRASHTEST V02 – Oberfläche, Crashtest-Halle, Ablauf */
+const $ = (id) => document.getElementById(id);
+window.__errs = [];
+window.addEventListener('error', (e) => window.__errs.push(String(e.message)));
+
+let PS = { stars: {}, seen: {} };
+try { PS = Object.assign(PS, JSON.parse(localStorage.getItem('crashtest-v2') || '{}')); } catch (e) { /* ohne Speicher */ }
+const saveP = () => { try { localStorage.setItem('crashtest-v2', JSON.stringify(PS)); } catch (e) { /* egal */ } };
+
+const S = { L: null, li: 0, phase: 'bereit', val: 0, attempts: 0, calcOk: null, calcVal: null, T: null, wahl: { kz: 0, gurt: 0, bag: 0 }, zu: {}, res: null,
+  running: false, done: false, scn: null, real: 0, tau: 0, last: 0, fx: [], parts: [], shake: 0, fast: false, runId: 0, word: '', hit: false };
+const cvEl = $('cv'), ctx = cvEl.getContext('2d');
+let CW = 300, CH = 200, DPR = 1;
+const FONT = 'Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif';
+const kN = (F) => fmt(F / 1000);
+const APP = 0.75, TAU0 = -0.12, NACH = 0.75;   // Anfahrt (echte s), Beginn der Zeitlupe (s vor dem Aufprall), Nachlauf (echte s)
+const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
+const ease = (x) => x < 0 ? 0 : x > 1 ? 1 : x * x * (3 - 2 * x);
+
+/* ================= Menü ================= */
+function setScreen(n) {
+  document.body.dataset.screen = n;
+  $('scrMenu').classList.toggle('active', n === 'menu');
+  $('scrLevel').classList.toggle('active', n === 'level');
+  $('topTitle').textContent = n === 'menu' ? 'REDLINE · CRASHTEST' : 'Auftrag ' + S.L.auftrag + '.' + S.L.stufe + ' · ' + S.L.title;
+}
+const totalStars = () => LEVELS.reduce((a, L) => a + (PS.stars[L.id] || 0), 0);
+function updStars() { $('stStars').textContent = '★ ' + totalStars() + '/' + LEVELS.length * 3; }
+const offen = (i) => i === 0 || (PS.stars[LEVELS[i - 1].id] || 0) > 0 || window.__alleOffen;
+function buildMenu() {
+  $('career').innerHTML = AUFTRAEGE.map((A) => '<div class="card auftrag" style="--c:' + A.farbe + '"><div class="aKopf"><span class="aNr">AUFTRAG ' + A.n + '</span><span class="aKunde">' + A.kunde + '</span></div><h3>' + A.titel + '</h3><p>' + A.text + '</p><div class="stufen">' +
+    LEVELS.map((L, i) => L.auftrag === A.n ? '<button class="lv' + (offen(i) ? '' : ' zu') + '" data-lv="' + i + '"><div class="no">' + (offen(i) ? 'STUFE ' + L.stufe : '🔒 STUFE ' + L.stufe) + '</div><div class="nm">' + L.title + '</div><div class="st">' +
+      [1, 2, 3].map((k) => '<i class="' + ((PS.stars[L.id] || 0) >= k ? 'on' : '') + '">★</i>').join('') + '</div></button>' : '').join('') + '</div></div>').join('');
+  updStars();
+}
+
+/* ================= Level öffnen, Ziel, Steuerung ================= */
+function openLevel(i) {
+  S.li = i; S.L = LEVELS[i]; S.attempts = 0; S.running = false; S.done = false; S.fx = []; S.parts = []; S.res = null; S.T = null; S.hit = false;
+  S.calcOk = null; S.calcVal = null; S.wahl = { kz: 0, gurt: 0, bag: 0 }; S.zu = {};
+  S.phase = S.L.typ === 'airbag' ? 'rechnen' : 'bereit';
+  S.val = S.L.typ === 'airbag' ? INPUT.rechnen.start : S.L.typ === 'tempo' ? INPUT.tempo.start : S.L.typ === 'gegen' ? INPUT.gegen.start : 0;
+  document.body.classList.remove('running');
+  closeModal(); setScreen('level'); goal(); buildCtrl(); S.scn = scenario();
+  requestAnimationFrame(() => { layout(); draw(0); if (!PS.seen[S.L.id] && !window.__noIntro) showBrief(); });
+}
+function toMenu() { S.running = false; S.runId++; document.body.classList.remove('running'); closeModal(); buildMenu(); setScreen('menu'); }
+function goal() {
+  const L = S.L, n = S.attempts + 1;
+  const t = {
+    airbag: 'Mittlere Kraft am Dummy höchstens <b style="color:var(--rd)">' + kN(L.G) + ' kN</b><small>Dummy ' + L.m + ' kg · ' + fmt(L.v0 * KMH, 0) + ' km/h · Knautschzone + Gurt ' + L.base + ' ms · Airbag bis +' + L.bagDt + ' ms</small>',
+    bau: 'Sicher (F̄ ≤ <b style="color:var(--rd)">' + kN(L.G) + ' kN</b>) und so günstig wie möglich<small>Dummy ' + L.m + ' kg · ' + fmt(L.v0 * KMH, 0) + ' km/h · Budget ' + L.budget + ' T€</small>',
+    zuordnen: 'Welcher Unfall gehört zu welcher Kurve?<small>Alle drei Dummys wiegen ' + L.m + ' kg.</small>',
+    tempo: 'Mit welchem Tempo prallte das Auto auf?<small>Dummy ' + (L.rec && L.rec.m) + ' kg · Δt und F̄ liest du im Diagramm ab.</small>',
+    gegen: 'Dummy im Kleinwagen höchstens <b style="color:var(--rd)">' + kN(L.G) + ' kN</b> · sparsam ab ' + kN(0.9 * L.G) + ' kN<small>Kleinwagen ' + fmt(L.mA) + ' kg gegen SUV ' + fmt(L.mB) + ' kg, je 50 km/h, sie verhaken sich · Dummy ' + L.m + ' kg</small>',
+  }[L.typ];
+  $('goalTxt').innerHTML = t;
+  const max = L.typ === 'airbag' || L.typ === 'bau' ? 3 : L.typ === 'gegen' ? (n === 1 ? 3 : 2) : (n === 1 ? 3 : n <= (L.typ === 'zuordnen' ? 2 : 3) ? 2 : 1);
+  $('tries').innerHTML = 'Versuch ' + n + '<br><b>' + '★'.repeat(max) + '</b>';
+}
+const inpRow = (inp) => '<div class="cMain"><div class="cLab">' + inp.label + '</div><div class="cRow"><button class="ico" data-act="minus" aria-label="weniger">−</button><input type="range" id="cRange" min="' + inp.min + '" max="' + inp.max + '" step="' + inp.step + '" value="' + S.val + '"><button class="ico" data-act="plus" aria-label="mehr">+</button><div class="cVal" id="cVal">' + fmt(S.val, 0) + ' ' + inp.unit + '</div></div></div>';
+function curInput() { const L = S.L; return L.typ === 'airbag' ? INPUT.rechnen : L.typ === 'tempo' ? INPUT.tempo : INPUT.gegen; }
+function buildCtrl() {
+  const L = S.L, c = $('ctrl');
+  if (S.running) {
+    c.innerHTML = L.typ === 'airbag' ? '<div class="cInfo">Der Kopf erreicht das Lenkrad etwa <b>' + L.tk + ' ms</b> nach dem Aufprall. Der Airbag braucht <b>30 ms</b> zum Aufblasen und bleibt dann <b>40 ms</b> prall.</div><button class="btn zuend" data-act="zuend"' + (S.T != null ? ' disabled' : '') + '>💥 AIRBAG!</button>'
+      : '<div class="cInfo">Zeitlupe läuft …</div><button class="btn" data-act="restart">↺ Neustart</button>';
+    return;
+  }
+  if (L.typ === 'airbag') {
+    if (S.phase === 'rechnen') c.innerHTML = inpRow(INPUT.rechnen) + '<button class="btn primary big" data-act="pruefen">✓ Prüfen</button>';
+    else c.innerHTML = '<div class="cInfo">' + (S.calcOk ? '<span class="cMsg gut">✓ Richtig gerechnet: mindestens ' + S.calcVal + ' ms.</span>' : '<span class="cMsg schlecht">✗ Nicht ganz: Nötig sind mindestens ' + dtMin(L) + ' ms.</span>') +
+      '<br>Knautschzone und Gurt schaffen ' + L.base + ' ms. Den Rest muss der Airbag bringen – zünde ihn während der Zeitlupe im richtigen Moment.</div><button class="btn primary big" data-act="go">▶ CRASH</button>';
+  } else if (L.typ === 'bau') {
+    const W = bauWerte(S.wahl), teuer = W.k > L.budget;
+    c.innerHTML = '<div class="bau">' + Object.keys(TEILE).map((key) => '<div class="bl">' + TEILE[key].name + '</div><div class="opts">' + TEILE[key].opt.map((o, i) => '<button class="opt" data-teil="' + key + '" data-i="' + i + '" aria-pressed="' + (S.wahl[key] === i) + '"><b>' + o.n + '</b><span>+' + o.dt + ' ms · ' + o.k + ' T€</span></button>').join('') + '</div>').join('') + '</div>' +
+      '<div class="summe">Δt = <b>' + W.dt + ' ms</b><br><span class="' + (teuer ? 'teuer' : '') + '">Kosten ' + W.k + ' / ' + L.budget + ' T€' + (teuer ? ' – zu teuer!' : '') + '</span></div><button class="btn primary big" data-act="go"' + (teuer ? ' disabled' : '') + '>▶ CRASH</button>';
+  } else if (L.typ === 'zuordnen') {
+    const alle = L.faelle.every((f) => S.zu[f.id]);
+    c.innerHTML = '<div class="zuo">' + L.faelle.map((f) => '<div class="ft">' + f.txt + '</div><div class="seg2">' + 'ABC'.split('').map((k, i) => '<button data-zu="' + f.id + '" data-k="' + k + '" aria-pressed="' + (S.zu[f.id] === k) + '" style="' + (S.zu[f.id] === k ? 'background:' + KURVE[i] : '') + '">' + k + '</button>').join('') + '</div>').join('') + '</div><button class="btn primary big" data-act="go"' + (alle ? '' : ' disabled') + '>✓ Abgeben</button>';
+  } else {
+    c.innerHTML = inpRow(curInput()) + '<button class="btn primary big" data-act="go">' + (L.typ === 'tempo' ? '▶ NACHSTELLEN' : '▶ CRASH') + '</button>';
+  }
+  const r = $('cRange'); if (r) r.addEventListener('input', (e) => setVal(+e.target.value));
+}
+function setVal(v) {
+  const inp = curInput();
+  S.val = clamp(Math.round(v / inp.step) * inp.step, inp.min, inp.max);
+  if ($('cRange')) $('cRange').value = S.val;
+  if ($('cVal')) $('cVal').textContent = fmt(S.val, 0) + ' ' + inp.unit;
+  S.done = false; S.scn = scenario(); draw(0);
+}
+
+/* ================= Fenster ================= */
+function showModal(html) { $('modalCard').innerHTML = html; $('modal').classList.add('show'); }
+function closeModal() { $('modal').classList.remove('show'); }
+function showBrief() {
+  const L = S.L, A = AUFTRAEGE[L.auftrag - 1];
+  showModal('<div class="aKopf" style="--c:' + A.farbe + '"><span class="aNr">AUFTRAG ' + A.n + ' · STUFE ' + L.stufe + '</span><span class="aKunde">' + A.kunde + '</span></div><h2>' + L.title + '</h2><p>' + L.text + '</p>' +
+    (S.li === 0 ? '<p style="color:var(--mut)">Rechts siehst du das F-t-Diagramm am Dummy. Die Fläche unter der Kurve ist der Kraftstoß – genauso groß wie die Impulsänderung Δp. Das kleine i oben rechts erklärt dir den Rechenweg.</p>' : '') +
+    '<div class="mBtns"><button class="btn primary" data-act="brief">Los</button></div>');
+}
+const TUT = {
+  airbag: { q: 'Wie lange muss der Dummy mindestens abgebremst werden?', steps: ['Tempo in m/s: km/h geteilt durch 3,6.', 'Impulsänderung: <b>Δp = m · v₀</b> (der Dummy kommt zum Stillstand).', 'Kraftstoß: <b>F̄ · Δt = Δp</b>, also <b>Δt = Δp / F̄</b>. Setz die Grenze ein und runde auf ganze ms <b>auf</b>.'],
+    ex: 'Dummy 60 kg, 43,2 km/h = 12 m/s, Grenze 8 kN:<br>Δp = 60 kg · 12 m/s = 720 kg·m/s<br>Δt = 720 kg·m/s : 8 000 N = <b>0,09 s = 90 ms</b>', merke: 'Die Fläche unter der F-t-Kurve ist immer Δp. Mehr Zeit macht den Buckel flacher: gleiche Fläche, kleinere Kraft.' },
+  bau: { q: 'Welche Ausstattung reicht – und ist am günstigsten?', steps: ['Berechne die Mindest-Bremszeit: <b>Δt = Δp / F̄</b> mit Δp = m · v₀.', 'Die Bauteile addieren ihre Zeiten: Knautschzone + Gurt + Airbag.', 'Suche die <b>billigste</b> Kombination, die mindestens dieses Δt erreicht.'],
+    ex: 'Nötig: 90 ms. Knautschzone mittel (60 ms) + Gurt einfach (20 ms) = 80 ms – reicht nicht. Mit Airbag normal (+25 ms) = 105 ms – reicht.', merke: 'Längere Bremszeit bei gleichem Δp bedeutet kleinere mittlere Kraft: F̄ = Δp / Δt.' },
+  zuordnen: { q: 'Welche Kurve gehört zu welchem Unfall?', steps: ['<b>Breite</b> der Kurve = Dauer Δt. Ohne Gurt ist sie am kürzesten, mit Gurt und Airbag am längsten.', '<b>Fläche</b> unter der Kurve = Δp = m · v₀. Höheres Tempo – größere Fläche.', 'Die <b>Höhe</b> allein verrät wenig: Eine kurze Kurve ist hoch, auch wenn die Fläche klein ist.'],
+    ex: 'Kurve 20 ms breit und sehr hoch: kurzer, heftiger Aufprall – typisch ohne Gurt.', merke: 'Kraftstoß = Fläche unter der F-t-Kurve = Δp.' },
+  tempo: { q: 'Wie schnell war das Auto?', steps: ['Ablesen: <b>Δt</b> = Breite des Buckels, <b>F̄</b> = Höhe der gestrichelten Linie.', 'Kraftstoß: <b>Δp = F̄ · Δt</b> (Fläche des Rechtecks).', '<b>v₀ = Δp / m</b>, dann mal 3,6 für km/h.'],
+    ex: 'Dummy 70 kg, Δt = 120 ms, F̄ = 7 kN:<br>Δp = 7 000 N · 0,12 s = 840 kg·m/s<br>v₀ = 840 : 70 = 12 m/s = <b>43,2 km/h</b>', merke: 'N · s ist dasselbe wie kg · m/s. Kraftstoß und Impuls haben dieselbe Einheit.' },
+  gegen: { q: 'Wie lange muss der Dummy im Kleinwagen abgebremst werden?', steps: ['Gemeinsames Tempo nach dem Stoß (wie bei KUPPLUNG): <b>u = (m₁ · v₁ + m₂ · v₂) / (m₁ + m₂)</b>. Gegenverkehr: v₂ negativ!', 'Tempowechsel des Kleinwagens: <b>Δv = v₁ − u</b>. Δp des Dummys = m · Δv.', '<b>Δt = Δp / F̄</b> mit der Grenze, auf ganze ms aufrunden.'],
+    ex: '800 kg mit 10 m/s gegen 1 200 kg mit −10 m/s:<br>u = (8 000 − 12 000) : 2 000 = −2 m/s<br>Δv = 10 − (−2) = 12 m/s', merke: 'Beide Autos bekommen denselben Kraftstoß. Das leichte Auto ändert sein Tempo aber viel stärker – darum ist sein Dummy stärker belastet.' },
+};
+function showTut() {
+  const t = TUT[S.L.typ];
+  showModal('<h2>' + t.q + '</h2><div class="tutSteps">' + t.steps.map((s, i) => '<div class="tutStep"><span class="num">' + (i + 1) + '</span><div>' + s + '</div></div>').join('') + '</div><div class="tutEx">Beispiel: ' + t.ex + '</div><div class="merke">' + t.merke + '</div><div class="mBtns"><button class="btn primary" data-act="close">OK</button></div>');
+}
+const sterne = (n) => '<div class="stars">' + [1, 2, 3].map((k) => '<i class="' + (n >= k ? 'on' : '') + '">★</i>').join('') + '</div>';
+const crit = (list) => '<ul class="crit">' + list.map(([y, t]) => '<li class="' + (y ? 'y' : 'n') + '"><b>' + (y ? '✓' : '✗') + '</b>' + t + '</li>').join('') + '</ul>';
+function rechnung(L, P, dv, txtDv) {
+  return '<div class="rech">Δp = m · Δv = ' + L.m + ' kg · ' + (txtDv || fmt(dv) + ' m/s') + ' = <b>' + fmt(P.dp) + ' kg·m/s</b><br>F̄ = Δp / Δt = ' + fmt(P.dp) + ' kg·m/s : ' + fmt(P.dt, 3) + ' s = <b>' + kN(P.Fm) + ' kN</b><br>Das ist das ' + fmt(P.Fm / (L.m * G_ERDE), 1) + '-Fache der Gewichtskraft des Dummys.</div>';
+}
+function showResult() {
+  const L = S.L, r = S.res, last = S.li >= LEVELS.length - 1;
+  let h = '';
+  if (L.typ === 'airbag') {
+    h = (r.heil ? '<h2 class="win">Dummy heil!</h2>' + sterne(r.stars) : '<h2 class="lose">Überlast!</h2>') + crit([[r.rechnungOk, 'richtig gerechnet'], [r.heil, 'Dummy heil: F̄ ≤ ' + kN(L.G) + ' kN'], [r.perfekt, 'perfektes Timing']]);
+    const T = S.T == null ? 'nicht gezündet' : (S.T < 0 ? fmt(-S.T, 0) + ' ms vor' : fmt(S.T, 0) + ' ms nach') + ' dem Aufprall';
+    h += '<p>Airbag: ' + T + ' – er hat ' + fmt(r.f * 100, 0) + ' % seiner Wirkung erreicht. Bremszeit Δt = ' + L.base + ' ms + ' + fmt(L.bagDt * r.f, 0) + ' ms = <b>' + fmt(r.P.dt * 1000, 0) + ' ms</b>.</p>' + rechnung(L, r.P, L.v0);
+    if (!r.perfekt) h += '<p class="tipp">' + (S.T == null ? 'Nicht gezündet – ohne Airbag reicht die Bremszeit nicht.' : S.T > L.tk - 30 ? 'Zu spät: Der Airbag muss schon prall sein, wenn der Kopf kommt.' : 'Zu früh: Als der Kopf kam, war der Airbag schon wieder schlaff.') + ' Perfekt ist eine Zündung zwischen ' + fmt(L.tk - 70, 0) + ' und +' + fmt(L.tk - 30, 0) + ' ms.</p>';
+    h += '<p class="real">Echte Airbags werden nach dem Aufprall von einem Sensor gezündet und blasen sich in wenigen Hundertstelsekunden auf.</p>';
+  } else if (L.typ === 'bau') {
+    const opt = bauWerte(bauOptimum(L));
+    h = (r.ok ? '<h2 class="win">Test bestanden!</h2>' + sterne(r.stars) : '<h2 class="lose">Überlast!</h2>') + crit([[r.heil, 'Dummy heil: F̄ ≤ ' + kN(L.G) + ' kN'], [r.imBudget && r.W.k < L.budget, 'unter dem Budget'], [r.guenstigst, 'günstigste sichere Ausstattung']]);
+    h += '<p>Bremszeit Δt = ' + r.W.dt + ' ms · Kosten ' + r.W.k + ' T€</p>' + rechnung(L, r.P, L.v0);
+    if (!r.heil) h += '<p class="tipp">Rechne zuerst das nötige Δt aus: Δt = Δp / F̄ mit der Grenze.</p>';
+    else if (!r.guenstigst) h += '<p class="tipp">Sicher – aber es geht günstiger. Nötig sind ' + dtMin(L) + ' ms. Die billigste passende Ausstattung kostet ' + opt.k + ' T€.</p>';
+  } else if (L.typ === 'zuordnen') {
+    h = r.ok ? '<h2 class="win">Akte gelöst!</h2>' + sterne(r.stars) : '<h2 class="lose">Nicht ganz</h2>';
+    if (r.ok) h += '<div class="rech">' + L.faelle.map((f) => { const P = puls(L.m, f.v0, f.dt); return 'Kurve ' + 'ABC'[L.reihe.indexOf(f.id)] + ': ' + f.txt.replace(/<[^>]+>/g, '') + ' – Δt = ' + fmt(f.dt * 1000, 0) + ' ms, Δp = ' + fmt(P.dp, 0) + ' kg·m/s, F̄ = ' + kN(P.Fm) + ' kN'; }).join('<br>') + '</div><p class="tipp">Ohne Gurt ist der Aufprall bei nur 30 km/h am heftigsten: kleinste Fläche, aber kürzeste Zeit.</p>';
+    else h += '<p>Mindestens eine Zuordnung stimmt nicht.</p><p class="tipp">Breite = Δt (Schutz), Fläche = Δp (Tempo). Die schmalste Kurve hat keinen Gurt, die größte Fläche das höchste Tempo.</p>';
+  } else if (L.typ === 'tempo') {
+    const R = puls(L.rec.m, L.rec.v0, L.rec.dt);
+    h = r.ok ? '<h2 class="win">Gutachten stimmt!</h2>' + sterne(r.stars) + '<div class="rech">Abgelesen: Δt = ' + fmt(R.dt * 1000, 0) + ' ms = ' + fmt(R.dt, 2) + ' s, F̄ = ' + kN(R.Fm) + ' kN<br>Δp = F̄ · Δt = ' + fmt(R.Fm, 0) + ' N · ' + fmt(R.dt, 2) + ' s = <b>' + fmt(R.dp) + ' kg·m/s</b><br>v₀ = Δp / m = ' + fmt(R.dp) + ' : ' + R.m + ' = ' + fmt(R.v0) + ' m/s = <b>' + fmt(R.v0 * KMH, 0) + ' km/h</b></div><p class="tipp">' + fmt(R.v0 * KMH, 0) + ' km/h bei erlaubten ' + L.limit + ' km/h: ' + fmt(R.v0 * KMH - L.limit, 0) + ' km/h zu schnell.</p>'
+      : '<h2 class="lose">Passt nicht</h2><p>Deine Kurve (blau) liegt ' + (r.P.Fm > R.Fm ? 'über' : 'unter') + ' der Aufzeichnung (orange). Mit deinem Tempo wäre F̄ = ' + kN(r.P.Fm) + ' kN.</p><p class="tipp">Lies Δt und F̄ genau an den Gitterlinien ab. Δp = F̄ · Δt.</p>';
+  } else {
+    const g = r.g;
+    h = (r.heil ? '<h2 class="win">Dummy heil!</h2>' + sterne(r.stars) : '<h2 class="lose">Überlast!</h2>') + crit([[r.heil, 'Dummy heil: F̄ ≤ ' + kN(L.G) + ' kN'], [r.sparsam, 'sparsam: F̄ ≥ ' + kN(0.9 * L.G) + ' kN'], [r.erster, 'im ersten Versuch']]);
+    h += '<div class="rech">u = (' + fmt(L.mA) + ' · ' + fmt(L.vA) + ' + ' + fmt(L.mB) + ' · (' + fmt(L.vB) + ')) : ' + fmt(L.mA + L.mB) + ' = <b>' + fmt(g.u) + ' m/s</b><br>Kleinwagen: Δv = ' + fmt(L.vA) + ' − (' + fmt(g.u) + ') = ' + fmt(g.dvA) + ' m/s<br>' +
+      'Δp = ' + L.m + ' kg · ' + fmt(g.dvA) + ' m/s = <b>' + fmt(r.P.dp) + ' kg·m/s</b> → F̄ = ' + fmt(r.P.dp) + ' : ' + fmt(r.P.dt, 3) + ' s = <b>' + kN(r.P.Fm) + ' kN</b><br>SUV: Δv = ' + fmt(g.dvB) + ' m/s → F̄ = ' + kN(r.PB.Fm) + ' kN</div>';
+    h += '<p class="tipp">Beide Autos bekommen denselben Kraftstoß (' + fmt(L.mA * g.dvA, 0) + ' N·s). Der leichte Kleinwagen ändert sein Tempo aber doppelt so stark – sein Dummy trägt die größere Last.</p>';
+  }
+  h += '<div class="mBtns">' + (r.ok ? '<button class="btn" data-act="again">Nochmal</button><button class="btn primary" data-act="next">' + (last ? 'Karriere' : 'Weiter ▶') + '</button>' : '<button class="btn" data-act="menu">Karriere</button><button class="btn primary" data-act="again">Nochmal</button>') + '</div>';
+  if (r.ok && last && totalStars() > 0) h = h.replace('<div class="mBtns">', '<p class="cMsg gut">Alle Aufträge erledigt – du bist Crash-Ingenieur! ★ ' + totalStars() + '/' + LEVELS.length * 3 + '</p><div class="mBtns">');
+  showModal(h);
+}
+
+/* ================= Szenario: was wird gezeigt ================= */
+const KURVE = ['#19e6ff', '#ff2fd0', '#ffb52e'];
+function scenario() {
+  const L = S.L;
+  if (L.typ === 'airbag') {
+    const f = S.T == null ? 0 : bagWirkung(S.T, L.tk), P = puls(L.m, L.v0, (L.base + L.bagDt * f) / 1000);
+    return { cars: [{ dir: 1, v: L.v0, P, dtCar: L.base * 0.0007, bagT: S.T, tk: L.tk, model: 'mittel' }], wall: true, slow: L.slow, dtShow: P.dt };
+  }
+  if (L.typ === 'bau') {
+    const W = bauWerte(S.wahl), P = puls(L.m, L.v0, W.dt / 1000), bag = TEILE.bag.opt[S.wahl.bag].dt > 0;
+    return { cars: [{ dir: 1, v: L.v0, P, dtCar: TEILE.kz.opt[S.wahl.kz].dt / 1000, bagT: bag ? -10 : null, tk: 40, model: 'mittel', kzLen: [0.75, 0.95, 1.15][S.wahl.kz] }], wall: true, slow: 2.6 / (P.dt + 0.24), dtShow: P.dt };
+  }
+  if (L.typ === 'tempo') {
+    const P = puls(L.rec.m, S.val / KMH, L.rec.dt);
+    return { cars: [{ dir: 1, v: S.val / KMH, P, dtCar: 0.07, bagT: -10, tk: 40, model: 'mittel' }], wall: true, slow: 2.6 / (P.dt + 0.24), dtShow: P.dt, rec: puls(L.rec.m, L.rec.v0, L.rec.dt) };
+  }
+  if (L.typ === 'gegen') {
+    const g = gegenDaten(L), P = puls(L.m, g.dvA, S.val / 1000), PB = puls(L.m, g.dvB, L.dtB);
+    return { cars: [{ dir: 1, v: L.vA, P, dtCar: 0.08, bagT: -10, tk: 40, model: 'klein', dvCar: g.dvA }, { dir: -1, v: L.vB, P: PB, dtCar: 0.08, bagT: -10, tk: 40, model: 'suv', dvCar: g.dvB }], wall: false, u: g.u, slow: 2.6 / (Math.max(P.dt, PB.dt) + 0.24), dtShow: Math.max(P.dt, PB.dt) };
+  }
+  return { cars: [], wall: true, slow: 20, dtShow: 0.15, akte: true };
+}
+
+/* ================= Ablauf ================= */
+function go() {
+  const L = S.L;
+  if (S.running) return;
+  if (L.typ === 'zuordnen') { S.attempts++; S.res = evalZuordnen(L, S.zu, S.attempts); S.done = true; afterRun(); return; }
+  if (L.typ === 'airbag') S.T = null;
+  S.runId++; S.scn = scenario(); S.fx = []; S.parts = []; S.shake = 0; S.hit = false; S.burst = false;
+  S.real = 0; S.tau = TAU0; S.running = true; S.done = false; document.body.classList.add('running'); buildCtrl();
+  if (S.fast) { if (L.typ === 'airbag' && window.__autoT != null) zuenden(window.__autoT); S.tau = S.scn.dtShow + 0.15; finish(); return; }
+  S.last = performance.now(); requestAnimationFrame(frame);
+}
+function zuenden(Tms) {
+  const L = S.L; if (!S.running || L.typ !== 'airbag' || S.T != null) return;
+  S.T = Tms != null ? Tms : Math.round(S.tau * 1000);
+  // ab der Berührung des Kopfes (tk) ist das Ergebnis festgelegt – vorher wird der Puls neu berechnet
+  if (S.tau * 1000 <= L.tk) S.scn = scenario();
+  const b = document.querySelector('[data-act=zuend]'); if (b) b.disabled = true;
+}
+function frame(now) {
+  if (!S.running) return;
+  const dtR = Math.min(0.05, (now - S.last) / 1000); S.last = now;
+  S.real += dtR;
+  if (S.real > APP) S.tau = Math.min(S.scn.dtShow + 0.15, S.tau + dtR / S.scn.slow);
+  if (!S.burst && S.tau >= 0) { S.burst = true; burst(); }
+  draw(dtR);
+  if (S.tau >= S.scn.dtShow + 0.15 && S.real > APP + 0.2) { if (!S.nach) S.nach = S.real; if (S.real - S.nach > NACH) { S.nach = 0; finish(); return; } }
+  requestAnimationFrame(frame);
+}
+function finish() {
+  const L = S.L;
+  S.running = false; S.done = true; S.attempts++; document.body.classList.remove('running');
+  if (L.typ === 'airbag') { S.scn = scenario(); S.res = evalAirbag(L, S.calcOk, S.T); }
+  else if (L.typ === 'bau') S.res = evalBau(L, S.wahl);
+  else if (L.typ === 'tempo') S.res = evalTempo(L, S.val, S.attempts);
+  else if (L.typ === 'gegen') S.res = evalGegen(L, S.val, S.attempts);
+  afterRun();
+}
+function afterRun() {
+  draw(0);
+  if (S.res.ok && S.res.stars > (PS.stars[S.L.id] || 0)) { PS.stars[S.L.id] = S.res.stars; saveP(); }
+  updStars(); goal(); buildCtrl();
+  const rid = S.runId;
+  if (S.fast || S.L.typ === 'zuordnen') showResult(); else setTimeout(() => { if (!S.running && S.runId === rid) showResult(); }, 500);
+}
+function restart() { if (!S.running) return; S.running = false; S.runId++; document.body.classList.remove('running'); S.fx = []; S.parts = []; S.done = false; if (S.L.typ === 'airbag') S.T = null; S.scn = scenario(); buildCtrl(); draw(0); }
+
+const WORDS = ['KRACH!', 'RUMMS!', 'KNIRSCH!', 'BAMM!', 'WUMMS!', 'SCHEPPER!', 'KRAWUMM!'];
+function burst() {
+  const cam = camera(), x = cam.X(0), y = cam.Y(1.1);
+  let w; do { w = WORDS[Math.floor(Math.random() * WORDS.length)]; } while (w === S.word); S.word = w;
+  S.fx.push({ born: performance.now(), x: x - 20, y: y - 60, txt: w, rot: (Math.random() - 0.5) * 0.3, fs: w.length > 7 ? 22 : 28 });
+  S.shake = 1.2;
+  for (let i = 0; i < 46; i++) { const glas = i % 3 === 0, a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4; const sp = 80 + Math.random() * 260;
+    S.parts.push({ x, y: cam.Y(0.6 + Math.random() * 0.6), vx: Math.cos(a) * sp * (S.scn.wall ? -0.8 : 1) * (Math.random() < 0.5 ? 1 : -1), vy: Math.sin(a) * sp * 0.7, life: 0.7 + Math.random() * 0.8, age: 0, glas, rot: Math.random() * 6, col: glas ? '#bfe9ff' : ['#ffffff', '#ffb52e', '#8c93bd'][i % 3] }); }
+}
+
+/* ================= Geometrie und Kamera ================= */
+function layout() {
+  const r = cvEl.getBoundingClientRect();
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  CW = Math.max(120, r.width); CH = Math.max(120, r.height);
+  cvEl.width = Math.round(CW * DPR); cvEl.height = Math.round(CH * DPR);
+}
+function areas() {
+  if (S.L && S.L.typ === 'zuordnen') return { sc: null, gr: { x: 0, y: 0, w: CW, h: CH } };
+  if (CW / CH > 1.25) { const w = Math.round(CW * 0.56); return { sc: { x: 0, y: 0, w, h: CH }, gr: { x: w, y: 0, w: CW - w, h: CH } }; }
+  const h = Math.round(CH * 0.52); return { sc: { x: 0, y: 0, w: CW, h }, gr: { x: 0, y: h, w: CW, h: CH - h } };
+}
+function camera() {
+  const sc = areas().sc || { x: 0, y: 0, w: CW, h: CH }, live = S.running || S.done;
+  const a = live ? ease((S.real - APP * 0.4) / (APP * 1.2)) : 0, gegen = S.scn && !S.scn.wall;
+  const zoom = 1 + 0.65 * a, cx = gegen ? 0 : (-2.6 + 1.1 * a), k = sc.w / 10.5 * zoom, gy = sc.y + sc.h * (0.80 - 0.04 * a);
+  return { sc, k, zoom, X: (x) => sc.x + sc.w / 2 + (x - cx) * k, Y: (y) => gy - y * k, gy };
+}
+// Lage eines Autos zur Spielzeit: Frontposition, Knautschung, Vorverlagerung des Dummys
+function carState(car, i) {
+  const live = S.running || S.done, tau = live ? S.tau : TAU0, gegen = !S.scn.wall, d = car.dir;
+  const vC = Math.abs(car.v), vis = 1.25, kzLen = car.kzLen || (car.model === 'suv' ? 1.0 : car.model === 'klein' ? 0.8 : 0.95);
+  const dvCar = car.dvCar != null ? car.dvCar : vC, Pc = puls(1, dvCar, car.dtCar);
+  let front, crush = 0, rel = 0;
+  const xc = gegen ? (tau > 0 ? S.scn.u * Math.max(0, tau - car.dtCar / 2) + (tau < car.dtCar ? 0 : 0) : 0) : 0;
+  if (!live) front = gegen ? -d * 2.4 : -2.2;
+  else if (S.real < APP) { const a = S.real / APP; front = -d * (9 * (1 - a) + vC * -TAU0 * a); if (!gegen) front = -(9 * (1 - a) + vC * -TAU0 * a); }
+  else if (tau < 0) front = -d * vC * -tau;
+  else { front = xc; crush = Math.min(kzLen * 0.85, vis * Pc.s(tau)); rel = Math.max(0, car.P.s(tau) - Pc.s(tau)); }
+  if (live && tau > car.P.dt) rel *= Math.max(0.35, 1 - (tau - car.P.dt) * 6);
+  return { front, crush, rel, kzLen, tau };
+}
+
+/* ================= Zeichnen ================= */
+const rr = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
+function draw(dtR) {
+  if (!S.L || !S.scn) return;
+  const c = ctx, A = areas();
+  c.setTransform(DPR, 0, 0, DPR, 0, 0);
+  c.fillStyle = '#07051a'; c.fillRect(0, 0, CW, CH);
+  c.save();
+  if (S.shake > 0.01) { c.translate((Math.random() - 0.5) * 10 * S.shake, (Math.random() - 0.5) * 7 * S.shake); S.shake *= Math.pow(0.03, dtR || 0.016); }
+  if (A.sc) drawScene(c, A.sc, dtR || 0);
+  drawGraph(c, A.gr);
+  c.restore();
+}
+
+function drawHall(c, sc, cam) {
+  // Rückwand
+  const bg = c.createLinearGradient(0, sc.y, 0, cam.gy); bg.addColorStop(0, '#0b0a24'); bg.addColorStop(1, '#1d1846');
+  c.fillStyle = bg; c.fillRect(sc.x, sc.y, sc.w, cam.gy - sc.y);
+  c.strokeStyle = 'rgba(140,150,255,.07)'; c.lineWidth = 1;
+  const pw = cam.k * 1.2, off = ((cam.X(0) % pw) + pw) % pw;
+  for (let x = sc.x + off - pw; x < sc.x + sc.w; x += pw) { c.beginPath(); c.moveTo(x, sc.y); c.lineTo(x, cam.gy); c.stroke(); }
+  // Schriftzug und Kalibriertafel
+  c.save(); c.font = '900 ' + Math.round(cam.k * 0.9) + 'px ' + FONT; c.fillStyle = 'rgba(140,150,255,.07)'; c.textAlign = 'center'; c.fillText('CRASH-LAB', cam.X(-3.5), cam.Y(2.7)); c.restore();
+  const bx = cam.X(-2.2), by = cam.Y(2.35), q = cam.k * 0.22;
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { c.fillStyle = (i + j) % 2 ? 'rgba(255,255,255,.16)' : 'rgba(0,0,0,.25)'; c.fillRect(bx + i * q, by + j * q, q, q); }
+  // Scheinwerfer mit Lichtkegeln
+  for (let i = 0; i < 4; i++) {
+    const lx = sc.x + sc.w * (0.14 + i * 0.25), ly = sc.y + 4;
+    const g = c.createLinearGradient(0, ly, 0, cam.gy); g.addColorStop(0, 'rgba(255,250,220,.20)'); g.addColorStop(1, 'rgba(255,250,220,0)');
+    c.fillStyle = g; c.beginPath(); c.moveTo(lx - 10, ly); c.lineTo(lx + 10, ly); c.lineTo(lx + sc.w * 0.12, cam.gy); c.lineTo(lx - sc.w * 0.12, cam.gy); c.closePath(); c.fill();
+    c.fillStyle = '#2b2850'; rr(c, lx - 16, ly - 4, 32, 12, 4); c.fill(); c.fillStyle = '#fff7d6'; c.shadowColor = '#fff2b0'; c.shadowBlur = 16; c.fillRect(lx - 10, ly + 6, 20, 3); c.shadowBlur = 0;
+  }
+  // Boden mit Messmarken und Schiene
+  const fg = c.createLinearGradient(0, cam.gy, 0, sc.y + sc.h); fg.addColorStop(0, '#2a2748'); fg.addColorStop(1, '#0d0b22');
+  c.fillStyle = fg; c.fillRect(sc.x, cam.gy, sc.w, sc.y + sc.h - cam.gy);
+  c.strokeStyle = '#19e6ff'; c.lineWidth = 2; c.shadowColor = '#19e6ff'; c.shadowBlur = 10; c.beginPath(); c.moveTo(sc.x, cam.gy); c.lineTo(sc.x + sc.w, cam.gy); c.stroke(); c.shadowBlur = 0;
+  c.font = '700 ' + Math.max(9, cam.k * 0.13) + 'px ' + FONT; c.textAlign = 'center';
+  for (let m = -12; m <= 4; m++) { const x = cam.X(m); if (x < sc.x - 20 || x > sc.x + sc.w + 20) continue; c.strokeStyle = 'rgba(255,181,46,.5)'; c.lineWidth = m % 2 ? 1 : 2; c.beginPath(); c.moveTo(x, cam.gy + 3); c.lineTo(x, cam.gy + (m % 2 ? 7 : 12)); c.stroke(); if (!(m % 2)) { c.fillStyle = 'rgba(255,181,46,.6)'; c.fillText(m + ' m', x, cam.gy + 12 + cam.k * 0.16); } }
+}
+function drawWall(c, cam) {
+  const x0 = cam.X(0), x1 = cam.X(1.3), yt = cam.Y(1.75), yb = cam.gy, k = cam.k;
+  const g = c.createLinearGradient(x0, 0, x1, 0); g.addColorStop(0, '#6d6a86'); g.addColorStop(1, '#3d3a5a');
+  c.fillStyle = g; c.fillRect(x0, yt, x1 - x0, yb - yt);
+  c.strokeStyle = 'rgba(0,0,0,.25)'; c.lineWidth = 1; for (let i = 1; i < 5; i++) { c.beginPath(); c.moveTo(x0, yt + (yb - yt) * i / 5); c.lineTo(x1, yt + (yb - yt) * i / 5); c.stroke(); }
+  // Kraftmessplatte
+  c.fillStyle = '#9aa3c2'; c.fillRect(x0 - k * 0.06, cam.Y(1.45), k * 0.1, cam.Y(0.15) - cam.Y(1.45));
+  c.fillStyle = '#2a2748'; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x0 - k * 0.01, cam.Y(0.3 + i * 0.36), Math.max(1.5, k * 0.025), 0, 7); c.fill(); }
+  c.save(); c.beginPath(); c.rect(x0, yt - k * 0.12, x1 - x0, k * 0.12); c.clip();
+  for (let x = x0 - 20; x < x1; x += k * 0.22) { c.fillStyle = '#ffb52e'; c.beginPath(); c.moveTo(x, yt); c.lineTo(x + k * 0.11, yt - k * 0.12); c.lineTo(x + k * 0.22, yt - k * 0.12); c.lineTo(x + k * 0.11, yt); c.fill(); }
+  c.restore();
+  c.save(); c.translate((x0 + x1) / 2, (yt + yb) / 2); c.rotate(-Math.PI / 2); c.font = '900 ' + Math.max(9, k * 0.14) + 'px ' + FONT; c.fillStyle = 'rgba(255,255,255,.55)'; c.textAlign = 'center'; c.fillText('KRAFTMESSWAND', 0, 4); c.restore();
+}
+function marker(c, x, y, r) { c.fillStyle = '#ffd42a'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.fillStyle = '#111'; c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, 0, Math.PI / 2); c.closePath(); c.fill(); c.beginPath(); c.moveTo(x, y); c.arc(x, y, r, Math.PI, Math.PI * 1.5); c.closePath(); c.fill(); c.strokeStyle = '#111'; c.lineWidth = 1; c.beginPath(); c.arc(x, y, r, 0, 7); c.stroke(); }
+
+// Auto im Profil. Lokale Koordinate u (m) vom Heck (0) nach vorn, y nach oben.
+const MODELLE = {
+  mittel: { L: 4.3, h: 1.46, col: ['#f6f7fb', '#c6ccdc'] },
+  klein: { L: 3.7, h: 1.5, col: ['#f6f7fb', '#c6ccdc'] },
+  suv: { L: 4.7, h: 1.78, col: ['#7d86b0', '#3a4170'] },
+};
+function drawCar(c, cam, car, st) {
+  const M = MODELLE[car.model], d = car.dir, Lc = M.L, kz = st.kzLen, u0 = Lc - kz, sq = (kz - st.crush) / kz, H = M.h / 1.46;
+  // u → Welt: Front liegt bei st.front; Teile in der Knautschzone werden gestaucht
+  const U = (u) => u <= u0 ? u : u0 + (u - u0) * sq;
+  const rearX = st.front - d * U(Lc);
+  const P = (u, y) => [cam.X(rearX + d * U(u)), cam.Y(y * H)];
+  const cr = st.crush / kz;
+  const prof = [[0, 0.33], [0, 0.8], [0.15, 0.92], [0.8, 0.98], [1.3 * Lc / 4.3, 1.43], [2.6 * Lc / 4.3, 1.46], [u0 + 0.05, 1.0], [u0 + kz * 0.5, 0.92 + 0.32 * cr], [Lc - 0.12, 0.86 - 0.05 * cr], [Lc, 0.68], [Lc, 0.33]];
+  c.save();
+  // Schatten
+  c.fillStyle = 'rgba(0,0,0,.35)'; c.beginPath(); c.ellipse((P(0, 0)[0] + P(Lc, 0)[0]) / 2, cam.gy + 3, Math.abs(P(Lc, 0)[0] - P(0, 0)[0]) / 2, cam.k * 0.07, 0, 0, 7); c.fill();
+  // Karosserie
+  const g = c.createLinearGradient(0, cam.Y(1.5 * H), 0, cam.Y(0.3)); g.addColorStop(0, M.col[0]); g.addColorStop(1, M.col[1]);
+  c.beginPath(); prof.forEach(([u, y], i) => { const p = P(u, y); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
+  c.fillStyle = g; c.shadowColor = '#19e6ff'; c.shadowBlur = 10; c.fill(); c.shadowBlur = 0; c.strokeStyle = '#3a3f5c'; c.lineWidth = 1.6; c.stroke();
+  // Knautschzone: Falten, Risse
+  if (cr > 0.02) {
+    c.strokeStyle = 'rgba(40,40,70,.7)'; c.lineWidth = 1.4; const n = 3 + Math.round(cr * 6);
+    for (let i = 1; i <= n; i++) { const u = u0 + kz * i / (n + 1), a = P(u, 0.4), b = P(u + 0.05 * (i % 2 ? 1 : -1), 0.85); c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo((a[0] + b[0]) / 2 + d * cam.k * 0.05 * (i % 2 ? 1 : -1), (a[1] + b[1]) / 2); c.lineTo(b[0], b[1]); c.stroke(); }
+  }
+  // Fenster
+  const W = [[1.38 * Lc / 4.3, 1.37], [2.55 * Lc / 4.3, 1.4], [u0 - 0.05, 1.03], [0.95, 1.0]];
+  c.beginPath(); W.forEach(([u, y], i) => { const p = P(u, y); if (i) c.lineTo(p[0], p[1]); else c.moveTo(p[0], p[1]); }); c.closePath();
+  const wg = c.createLinearGradient(P(1, 1.4)[0], 0, P(u0, 1)[0], 0); wg.addColorStop(0, 'rgba(30,40,90,.75)'); wg.addColorStop(1, 'rgba(70,100,170,.55)'); c.fillStyle = wg; c.fill();
+  c.strokeStyle = '#3a3f5c'; c.lineWidth = 1.2; c.stroke();
+  const bp = P(2.0 * Lc / 4.3, 1.4), bp2 = P(2.0 * Lc / 4.3, 0.98); c.lineWidth = Math.max(2, cam.k * 0.05); c.beginPath(); c.moveTo(bp[0], bp[1]); c.lineTo(bp2[0], bp2[1]); c.stroke();
+  // Tür, Lichter, Messmarken
+  c.strokeStyle = 'rgba(58,63,92,.6)'; c.lineWidth = 1; const t1 = P(1.0, 0.95), t2 = P(1.0, 0.42), t3 = P(u0 - 0.1, 0.42), t4 = P(u0 - 0.1, 0.95); c.beginPath(); c.moveTo(t1[0], t1[1]); c.lineTo(t2[0], t2[1]); c.lineTo(t3[0], t3[1]); c.lineTo(t4[0], t4[1]); c.stroke();
+  const hl = P(Lc - 0.02, 0.74); c.fillStyle = cr > 0.4 ? '#777' : '#fff6c0'; c.shadowColor = '#ffe27a'; c.shadowBlur = cr > 0.4 ? 0 : 10; c.fillRect(hl[0] - (d > 0 ? 4 : 0), hl[1] - 3, 4, 7); c.shadowBlur = 0;
+  const tl = P(0.02, 0.72); c.fillStyle = '#ff3b5c'; c.fillRect(tl[0] - (d > 0 ? 0 : 3), tl[1] - 3, 3, 7);
+  const r = Math.max(3, cam.k * 0.075);
+  [[0.55, 0.62], [u0 - 0.3, 0.62], [1.95 * Lc / 4.3, 1.5], [u0 + kz * 0.5, 0.95 + 0.32 * cr]].forEach(([u, y]) => { const p = P(u, y); marker(c, p[0], p[1] - (y > 1.4 ? r : 0), r); });
+  // Dummy, Gurt, Lenkrad, Airbag (lokal um die Hüfte)
+  drawDummy(c, cam, car, st, P, H);
+  // Räder
+  [[0.8, false], [Lc - 0.95, true]].forEach(([u, vorn]) => {
+    const p = P(vorn ? Math.min(u, u0 + kz * 0.3) : u, 0.33), rw = cam.k * 0.33;
+    c.fillStyle = '#16152c'; c.beginPath(); c.arc(p[0], cam.gy - rw, rw, 0, 7); c.fill();
+    c.fillStyle = '#9aa3c2'; c.beginPath(); c.arc(p[0], cam.gy - rw, rw * 0.55, 0, 7); c.fill();
+    c.strokeStyle = '#5d6488'; c.lineWidth = 1.5; for (let i = 0; i < 5; i++) { const a = i * 1.2566 + (st.front * 3); c.beginPath(); c.moveTo(p[0], cam.gy - rw); c.lineTo(p[0] + Math.cos(a) * rw * 0.5, cam.gy - rw + Math.sin(a) * rw * 0.5); c.stroke(); }
+  });
+  c.restore();
+}
+function drawDummy(c, cam, car, st, P, H) {
+  const d = car.dir, Lc = MODELLE[car.model].L, s = Lc / 4.3, k = cam.k;
+  const tauMs = st.tau * 1000, f = car.bagT == null ? 0 : bagFuelle(car.bagT, tauMs);
+  // Vorverlagerung → Neigung; der Airbag fängt den Kopf ab, ohne Airbag schlägt er aufs Lenkrad
+  let lean = Math.atan2(st.rel * 1.6, 0.5);
+  const bagGut = car.bagT != null && bagFuelle(car.bagT, car.tk) > 0.5;
+  lean = Math.min(lean, bagGut ? 0.55 : 0.8);
+  const hip = P(1.95 * s, 0.68), toW = (du, dy) => [d * du * k, -dy * k * H];
+  // Sitz
+  c.strokeStyle = '#4b4f7a'; c.lineWidth = Math.max(3, k * 0.1); c.lineCap = 'round';
+  const sb = P(1.62 * s, 0.62), st2 = P(1.5 * s, 1.25), sf = P(2.25 * s, 0.62);
+  c.beginPath(); c.moveTo(st2[0], st2[1]); c.lineTo(sb[0], sb[1]); c.lineTo(sf[0], sf[1]); c.stroke();
+  // Lenkrad
+  const wh = P(2.85 * s, 1.08), wcol = P(3.05 * s, 0.9);
+  c.strokeStyle = '#2a2748'; c.lineWidth = Math.max(2, k * 0.06); c.beginPath(); c.moveTo(wcol[0], wcol[1]); c.lineTo(wh[0], wh[1]); c.stroke();
+  c.lineWidth = Math.max(2, k * 0.05); c.beginPath(); c.ellipse(wh[0], wh[1], k * 0.04, k * 0.17, d * 0.35, 0, 7); c.stroke();
+  // Beine
+  const knee = P(2.45 * s, 0.82), foot = P(2.95 * s, 0.45);
+  c.strokeStyle = '#e8c33a'; c.lineWidth = Math.max(3, k * 0.1); c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(knee[0], knee[1]); c.lineTo(foot[0], foot[1]); c.stroke();
+  // Oberkörper und Kopf
+  const tl = 0.42, sh = [hip[0] + toW(Math.sin(lean) * tl, 0)[0], hip[1] + toW(0, Math.cos(lean) * tl)[1]];
+  const whip = lean > 0.5 ? (lean - 0.5) * 0.8 : 0, hd = [sh[0] + d * Math.sin(lean + whip) * k * 0.16, sh[1] - Math.cos(lean + whip) * k * 0.16 * H];
+  c.strokeStyle = '#f5d547'; c.lineWidth = Math.max(5, k * 0.17); c.beginPath(); c.moveTo(hip[0], hip[1]); c.lineTo(sh[0], sh[1]); c.stroke();
+  c.strokeStyle = '#e8c33a'; c.lineWidth = Math.max(3, k * 0.08); c.beginPath(); c.moveTo(sh[0], sh[1]); c.lineTo((sh[0] + wh[0]) / 2, (sh[1] + wh[1]) / 2 + k * 0.08); c.lineTo(wh[0], wh[1]); c.stroke();
+  const over = S.done && S.res && S.res.heil === false;
+  c.fillStyle = over ? '#ff3b5c' : '#f5d547'; c.beginPath(); c.arc(hd[0], hd[1], k * 0.115, 0, 7); c.fill();
+  marker(c, hd[0], hd[1], k * 0.07);
+  marker(c, (hip[0] + sh[0]) / 2, (hip[1] + sh[1]) / 2, k * 0.05);
+  // Gurt
+  const anc = P(1.62 * s, 1.36);
+  c.strokeStyle = '#1b1a33'; c.lineWidth = Math.max(2, k * 0.045); c.beginPath(); c.moveTo(anc[0], anc[1]); c.lineTo(sh[0] + d * k * 0.06, sh[1] + k * 0.04); c.lineTo(hip[0] + d * k * 0.12, hip[1]); c.stroke();
+  // Airbag
+  if (f > 0.01) {
+    const ax = wh[0] - d * k * 0.18 * f, ay = wh[1] - k * 0.05, rx = k * 0.3 * f, ry = k * 0.26 * f * (0.7 + 0.3 * f);
+    const ag = c.createRadialGradient(ax - d * rx * 0.3, ay - ry * 0.3, 2, ax, ay, Math.max(rx, ry)); ag.addColorStop(0, '#ffffff'); ag.addColorStop(1, '#c9cfe6');
+    c.fillStyle = ag; c.globalAlpha = 0.95; c.beginPath(); c.ellipse(ax, ay, Math.max(1, rx), Math.max(1, ry), 0, 0, 7); c.fill(); c.globalAlpha = 1;
+    c.strokeStyle = 'rgba(80,90,130,.5)'; c.lineWidth = 1; c.stroke();
+  }
+}
+
+function drawScene(c, sc, dtR) {
+  const cam = camera(), now = performance.now();
+  c.save(); c.beginPath(); c.rect(sc.x, sc.y, sc.w, sc.h); c.clip();
+  drawHall(c, sc, cam);
+  if (S.scn.wall) drawWall(c, cam);
+  S.scn.cars.forEach((car, i) => drawCar(c, cam, car, carState(car, i)));
+  // Funken, Glas
+  S.parts = S.parts.filter((p) => p.age < p.life);
+  S.parts.forEach((p) => { p.age += dtR; p.x += p.vx * dtR; p.y += p.vy * dtR; p.vy += 520 * dtR; p.rot += dtR * 8; c.globalAlpha = Math.max(0, 1 - p.age / p.life); c.fillStyle = p.col;
+    if (p.glas) { c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.beginPath(); c.moveTo(0, -4); c.lineTo(3, 3); c.lineTo(-3, 2); c.closePath(); c.fill(); c.restore(); } else c.fillRect(p.x, p.y, 3, 3); });
+  c.globalAlpha = 1;
+  S.fx = S.fx.filter((f) => now - f.born < 1300);
+  S.fx.forEach((f) => {
+    const a = (now - f.born) / 1300, s2 = a < 0.15 ? a / 0.15 : 1; c.save(); c.globalAlpha = a > 0.75 ? (1 - a) / 0.25 : 1; c.translate(f.x, f.y); c.rotate(f.rot); c.scale(s2, s2);
+    c.font = '900 ' + f.fs + 'px ' + FONT; const tw = c.measureText(f.txt).width, R = tw * 0.72;
+    c.beginPath(); for (let i = 0; i < 22; i++) { const an = i / 22 * Math.PI * 2, rad = (i % 2 ? 0.72 : 1) * R; c.lineTo(Math.cos(an) * rad, Math.sin(an) * rad * 0.62); } c.closePath();
+    c.fillStyle = '#fff27a'; c.fill(); c.strokeStyle = '#07051a'; c.lineWidth = 3; c.stroke(); c.fillStyle = '#ff3b5c'; c.lineWidth = 4; c.textAlign = 'center'; c.strokeText(f.txt, 0, f.fs * 0.35); c.fillText(f.txt, 0, f.fs * 0.35); c.restore();
+  });
+  // Highspeed-Kamera
+  const live = S.running || S.done, inSlow = live && S.real >= APP;
+  const fs = Math.max(11, Math.min(14, sc.w / 42));
+  if (inSlow) {
+    c.strokeStyle = 'rgba(255,255,255,.75)'; c.lineWidth = 2; const m = 10, l = 22;
+    [[sc.x + m, sc.y + m, 1, 1], [sc.x + sc.w - m, sc.y + m, -1, 1], [sc.x + m, sc.y + sc.h - m, 1, -1], [sc.x + sc.w - m, sc.y + sc.h - m, -1, -1]].forEach(([x, y, a, b]) => { c.beginPath(); c.moveTo(x + a * l, y); c.lineTo(x, y); c.lineTo(x, y + b * l); c.stroke(); });
+    c.font = '800 ' + fs + 'px ' + FONT; c.textAlign = 'left'; c.fillStyle = '#ff3b5c'; c.beginPath(); c.arc(sc.x + 26, sc.y + 26, 5, 0, 7); if (Math.floor(now / 400) % 2) c.fill();
+    c.fillStyle = '#fff'; c.fillText('HIGH-SPEED · 1000 fps · Zeitlupe ×' + fmt(S.scn.slow * 1, 0), sc.x + 38, sc.y + 31);
+    c.font = '900 ' + (fs * 2) + 'px ' + FONT; c.textAlign = 'right'; c.fillStyle = S.tau < 0 ? '#8c93bd' : '#ffffff';
+    c.fillText('t = ' + (S.tau >= 0 ? '+' : '−') + fmt(Math.abs(S.tau * 1000), 0) + ' ms', sc.x + sc.w - 22, sc.y + 30 + fs * 1.5);
+  } else {
+    c.font = '800 ' + fs + 'px ' + FONT; c.textAlign = 'left'; c.fillStyle = '#c9cdf0';
+    const L = S.L, info = L.typ === 'tempo' ? 'Nachstellung · Dummy ' + L.rec.m + ' kg · ' + fmt(S.val, 0) + ' km/h' : L.typ === 'gegen' ? 'Kleinwagen ' + fmt(L.mA) + ' kg  ⟷  SUV ' + fmt(L.mB) + ' kg · je 50 km/h' : 'Dummy ' + L.m + ' kg · ' + fmt(L.v0 * KMH, 0) + ' km/h';
+    c.fillText(info, sc.x + 14, sc.y + 24);
+  }
+  // Überlast
+  if (S.done && S.res && S.res.heil === false) { c.fillStyle = 'rgba(255,59,92,' + (0.12 + 0.06 * Math.sin(now / 80)) + ')'; c.fillRect(sc.x, sc.y, sc.w, sc.h); c.font = '900 ' + Math.max(22, sc.w / 15) + 'px ' + FONT; c.textAlign = 'center'; c.fillStyle = '#ff3b5c'; c.shadowColor = '#ff3b5c'; c.shadowBlur = 18; c.fillText('ÜBERLAST', sc.x + sc.w * 0.4, sc.y + sc.h * 0.3); c.shadowBlur = 0; }
+  c.restore();
+}
+
+/* ================= F-t-Diagramm ================= */
+function niceStep(range, px, minPx) { for (const s of [500, 1000, 2000, 2500, 5000, 10000, 20000]) if (px * s / range >= minPx) return s; return 50000; }
+function graphScale() {
+  const L = S.L;
+  if (L.typ === 'zuordnen') return { tMax: 0.15, fMax: 50000 };
+  if (L.typ === 'tempo') return { tMax: 0.15, fMax: 42000 };
+  if (L.typ === 'gegen') return { tMax: 0.24, fMax: 3 * L.G };
+  return { tMax: 0.2, fMax: 3 * L.G };
+}
+function drawGraph(c, gr) {
+  const L = S.L, sc = graphScale(), fs = Math.max(10, Math.min(13, gr.w / 38));
+  const pl = gr.x + fs * 3.6, pr = gr.x + gr.w - 14, pt = gr.y + fs * 4.4, pb = gr.y + gr.h - fs * 3.2;
+  const X = (t) => pl + (pr - pl) * t / sc.tMax, Y = (F) => pb - (pb - pt) * Math.min(F, sc.fMax * 1.04) / sc.fMax;
+  c.save(); c.beginPath(); c.rect(gr.x, gr.y, gr.w, gr.h); c.clip();
+  c.fillStyle = '#0a0724'; c.fillRect(gr.x, gr.y, gr.w, gr.h);
+  const tLab = (pr - pl) * 0.01 / sc.tMax >= fs * 2.6 ? 0.01 : (pr - pl) * 0.02 / sc.tMax >= fs * 2.6 ? 0.02 : 0.05;
+  const fStep = niceStep(sc.fMax, pb - pt, 16), fLab = niceStep(sc.fMax, pb - pt, fs * 1.8);
+  c.font = '600 ' + fs + 'px ' + FONT; c.fillStyle = '#8c93bd'; c.lineWidth = 1;
+  for (let t = 0; t <= sc.tMax + 1e-9; t += 0.01) { const x = X(t), lab = Math.abs(t / tLab - Math.round(t / tLab)) < 1e-6; c.strokeStyle = lab ? 'rgba(140,150,255,.22)' : 'rgba(140,150,255,.09)'; c.beginPath(); c.moveTo(x, pt); c.lineTo(x, pb); c.stroke(); if (lab) { c.textAlign = 'center'; c.fillText(fmt(t * 1000, 0), x, pb + fs + 4); } }
+  for (let F = 0; F <= sc.fMax + 1e-6; F += fStep) { const y = Y(F), lab = Math.abs(F / fLab - Math.round(F / fLab)) < 1e-6; c.strokeStyle = lab ? 'rgba(140,150,255,.22)' : 'rgba(140,150,255,.09)'; c.beginPath(); c.moveTo(pl, y); c.lineTo(pr, y); c.stroke(); if (lab) { c.textAlign = 'right'; c.fillText(fmt(F / 1000, 0), pl - 5, y + fs * 0.35); } }
+  c.strokeStyle = '#c9cdf0'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pl, pt - 6); c.lineTo(pl, pb); c.lineTo(pr + 4, pb); c.stroke();
+  c.fillStyle = '#c9cdf0'; c.font = '800 ' + fs + 'px ' + FONT; c.textAlign = 'left'; c.fillText('F in kN', gr.x + 8, pt - fs * 0.9); c.textAlign = 'right'; c.fillText('t in ms', pr, pb + fs * 2.5);
+  c.textAlign = 'left'; c.font = '900 ' + (fs + 1) + 'px ' + FONT; c.fillStyle = '#ffb52e';
+  c.fillText(L.typ === 'zuordnen' || L.typ === 'tempo' ? 'UNFALLSCHREIBER' : 'KRAFT AM DUMMY', gr.x + 8, gr.y + fs + 6);
+  const curve = (Q, tEnd, col, lw, fill) => {
+    const path = () => { c.beginPath(); c.moveTo(X(0), Y(0)); for (let i = 1; i <= 120; i++) { const t = tEnd * i / 120; c.lineTo(X(t), Y(Q.F(t))); } };
+    if (fill) { path(); c.lineTo(X(tEnd), pb); c.closePath(); c.fillStyle = fill; c.fill(); }
+    path(); c.strokeStyle = col; c.lineWidth = lw; c.shadowColor = col; c.shadowBlur = 8; c.stroke(); c.shadowBlur = 0;
+  };
+  const mean = (Q, col, txt, rect) => {
+    const y = Y(Q.Fm); if (rect) { c.fillStyle = col + '22'; c.fillRect(X(0), y, X(Q.dt) - X(0), pb - y); }
+    c.setLineDash([7, 5]); c.strokeStyle = col; c.lineWidth = 2; c.beginPath(); c.moveTo(X(0), y); c.lineTo(X(Q.dt), y); if (rect) c.lineTo(X(Q.dt), pb); c.stroke(); c.setLineDash([]);
+    if (txt) { c.font = '800 ' + fs + 'px ' + FONT; c.fillStyle = col; c.textAlign = 'left'; c.fillText(txt, Math.min(X(Q.dt) + 6, pr - c.measureText(txt).width), y - 5); }
+  };
+  const live = S.running || S.done, tau = live ? Math.max(0, S.tau) : 0;
+  if (L.G && L.typ !== 'zuordnen' && L.typ !== 'tempo') {
+    const yG = Y(L.G); c.setLineDash([3, 4]); c.strokeStyle = '#ff3b5c'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(pl, yG); c.lineTo(pr, yG); c.stroke(); c.setLineDash([]);
+    c.font = '800 ' + fs + 'px ' + FONT; c.fillStyle = '#ff3b5c'; c.textAlign = 'right'; c.fillText('Grenze für F̄: ' + kN(L.G) + ' kN', pr, yG - 5);
+  }
+  if (L.typ === 'zuordnen') {
+    L.reihe.forEach((id, i) => { const f = L.faelle.find((x) => x.id === id), Q = puls(L.m, f.v0, f.dt); curve(Q, Q.dt, KURVE[i], 3, KURVE[i] + '18'); c.font = '900 ' + (fs + 4) + 'px ' + FONT; c.fillStyle = KURVE[i]; c.textAlign = 'left'; c.fillText('ABC'[i], X(Q.dt / 2) + 6, Y(Q.Fmax) - 6); });
+  } else if (L.typ === 'tempo') {
+    const R = S.scn.rec; curve(R, R.dt, '#ffb52e', 3); mean(R, '#ffb52e', 'mittlere Kraft', false);
+  }
+  if (live && tau > 0 && L.typ !== 'zuordnen') {
+    S.scn.cars.forEach((car, i) => { const Q = car.P, col = i ? '#ffb52e' : '#19e6ff'; curve(Q, Math.min(tau, Q.dt), col, 3, col + '33'); if (tau < Q.dt) { c.fillStyle = '#fff'; c.beginPath(); c.arc(X(tau), Y(Q.F(tau)), 4, 0, 7); c.fill(); }
+      if (Q.Fmax > sc.fMax * 1.04 && tau > Q.dt * 0.3) { c.font = '900 ' + fs + 'px ' + FONT; c.fillStyle = '#ff3b5c'; c.textAlign = 'center'; c.fillText('▲ Spitze ' + kN(Q.Fmax) + ' kN', clamp(X(Q.dt / 2), pl + 60, pr - 60), pt + fs); } });
+    if (S.done && L.typ !== 'tempo') S.scn.cars.forEach((car, i) => { const Q = car.P; mean(Q, i ? '#ffb52e' : (L.G && Q.Fm > L.G + 1e-6 ? '#ff3b5c' : '#37ff8b'), (S.scn.cars.length > 1 ? (i ? 'SUV ' : 'Kleinwagen ') : '') + 'F̄ = ' + kN(Q.Fm) + ' kN', i === 0); });
+    const Q0 = S.scn.cars[0].P; c.font = '900 ' + (fs + 2) + 'px ' + FONT; c.textAlign = 'right'; c.fillStyle = '#19e6ff'; c.fillText('Kraftstoß = Δp = ' + fmt(Q0.p(tau), 0) + ' N·s', pr, gr.y + fs + 6);
+  }
+  if (!live && L.typ !== 'zuordnen' && L.typ !== 'tempo') { c.font = '700 ' + fs + 'px ' + FONT; c.fillStyle = '#8c93bd'; c.textAlign = 'center'; c.fillText('Der Kraftverlauf erscheint beim Crash.', (pl + pr) / 2, (pt + pb) / 2 + fs * 2); }
+  if (S.scn.cars.length > 1) { c.font = '800 ' + fs + 'px ' + FONT; c.textAlign = 'left'; c.fillStyle = '#19e6ff'; c.fillText('— Dummy Kleinwagen', pl + 8, pt + fs); c.fillStyle = '#ffb52e'; c.fillText('— Dummy SUV', pl + 8, pt + fs * 2.3); }
+  c.restore();
+}
+
+/* ================= Bedienung ================= */
+$('career').addEventListener('click', (e) => { const b = e.target.closest('.lv'); if (b) openLevel(+b.dataset.lv); });
+$('btnBack').addEventListener('click', toMenu);
+$('btnHelp').addEventListener('click', showTut);
+$('ctrl').addEventListener('click', (e) => {
+  const b = e.target.closest('button'); if (!b) return;
+  const a = b.dataset.act, L = S.L;
+  if (a === 'minus') setVal(S.val - curInput().step);
+  else if (a === 'plus') setVal(S.val + curInput().step);
+  else if (a === 'pruefen') { S.calcVal = S.val; S.calcOk = S.val === dtMin(L); S.phase = 'bereit'; buildCtrl(); }
+  else if (a === 'go') go();
+  else if (a === 'zuend') zuenden();
+  else if (a === 'restart') restart();
+  else if (b.dataset.teil) { S.wahl[b.dataset.teil] = +b.dataset.i; S.done = false; S.scn = scenario(); buildCtrl(); draw(0); }
+  else if (b.dataset.zu) { S.zu[b.dataset.zu] = b.dataset.k; buildCtrl(); }
+});
+cvEl.addEventListener('pointerdown', () => { if (S.running && S.L.typ === 'airbag') zuenden(); });
+$('modal').addEventListener('click', (e) => {
+  const a = e.target.dataset.act; if (!a) return;
+  if (a === 'brief') { PS.seen[S.L.id] = 1; saveP(); closeModal(); }
+  else if (a === 'close') closeModal();
+  else if (a === 'again') { closeModal(); S.done = false; if (S.L.typ === 'airbag') S.T = null; S.scn = scenario(); buildCtrl(); draw(0); }
+  else if (a === 'next') { if (S.li >= LEVELS.length - 1) toMenu(); else openLevel(S.li + 1); }
+  else if (a === 'menu') toMenu();
+});
+window.addEventListener('resize', () => { if (document.body.dataset.screen === 'level') { layout(); draw(0); } });
+window.addEventListener('keydown', (e) => {
+  if (document.body.dataset.screen !== 'level' || $('modal').classList.contains('show')) return;
+  if (e.key === ' ' && S.running) { e.preventDefault(); zuenden(); }
+  if (!S.running && (e.key === 'ArrowLeft' || e.key === 'ArrowRight') && $('cRange')) setVal(S.val + (e.key === 'ArrowRight' ? 1 : -1) * curInput().step);
+});
+
+buildMenu(); setScreen('menu');
+window.__C = { S, PS, LEVELS, openLevel, setVal, go, zuenden, toMenu, dtMin, bauOptimum, buildCtrl };
+
+</script>
+</body>
+</html>

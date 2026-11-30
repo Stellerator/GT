@@ -1,0 +1,12 @@
+{
+  "titel": "REDLINE",
+  "thema": "kinematik",
+  "typ": "spiel",
+  "beschreibung": "Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.",
+  "gesperrt": true,
+  "quelle": "../../../Redline_V03.html",
+  "sperrtext": "Momentan gesperrt.",
+  "icon": "icon.svg",
+  "farbe": "#ff3b5c",
+  "reihenfolge": 10
+}

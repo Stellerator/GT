@@ -1,0 +1,11 @@
+{
+  "titel": "RÜCKSTOSS-RENNEN",
+  "thema": "impuls",
+  "typ": "spiel",
+  "beschreibung": "Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.",
+  "start": "index.html",
+  "icon": "icon.svg",
+  "farbe": "#ffb52e",
+  "neuBis": "2026-12-15",
+  "reihenfolge": 20
+}
