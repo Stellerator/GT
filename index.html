@@ -265,8 +265,9 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     </header>
     <main id="list"></main>
     <footer id="foot">
-      <div>Version <b id="ver"></b></div>
+      <div>Version <b id="ver"></b> · Server <b id="srv">…</b></div>
       <button class="btn small" id="btnUpd">Nach Updates suchen</button>
+      <button class="btn small" id="btnHart" hidden>Alles neu laden</button>
       <div id="updMsg"></div>
     </footer>
   </div>
@@ -289,7 +290,7 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
 
   <div id="toast" hidden></div>
 </div>
-<script id="data" type="application/json">{"version":"20261127-ecbc9d9","stand":"27.11.2026 09:36","themen":[{"id":"kinematik","titel":"Kinematik"},{"id":"impuls","titel":"Impuls & Stöße"},{"id":"werkzeuge","titel":"Werkzeuge"}],"inhalte":[{"id":"redline","titel":"REDLINE","thema":"kinematik","typ":"spiel","beschreibung":"Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.","start":"index.html","icon":"inhalte/redline/icon.svg","farbe":"#ff3b5c","neuBis":"","gesperrt":true,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"kupplung","titel":"KUPPLUNG","thema":"impuls","typ":"spiel","beschreibung":"Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.","start":"index.html","icon":"inhalte/kupplung/icon.svg","farbe":"#ff2fd0","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"rueckstoss","titel":"RÜCKSTOSS-RENNEN","thema":"impuls","typ":"spiel","beschreibung":"Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.","start":"index.html","icon":"inhalte/rueckstoss/icon.svg","farbe":"#ffb52e","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":20},{"id":"term-inator","titel":"TERM-INATOR","thema":"werkzeuge","typ":"spiel","beschreibung":"Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.","start":"index.html","icon":"inhalte/term-inator/icon.svg","farbe":"#a35cff","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10}]}</script>
+<script id="data" type="application/json">{"version":"20261201-6bb179c","stand":"01.12.2026 12:40","themen":[{"id":"kinematik","titel":"Kinematik"},{"id":"impuls","titel":"Impuls & Stöße"},{"id":"werkzeuge","titel":"Werkzeuge"}],"inhalte":[{"id":"redline","titel":"REDLINE","thema":"kinematik","typ":"spiel","beschreibung":"Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.","start":"index.html","icon":"inhalte/redline/icon.svg","farbe":"#ff3b5c","neuBis":"","gesperrt":true,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"kupplung","titel":"KUPPLUNG","thema":"impuls","typ":"spiel","beschreibung":"Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.","start":"index.html","icon":"inhalte/kupplung/icon.svg","farbe":"#ff2fd0","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"rueckstoss","titel":"RÜCKSTOSS-RENNEN","thema":"impuls","typ":"spiel","beschreibung":"Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.","start":"index.html","icon":"inhalte/rueckstoss/icon.svg","farbe":"#ffb52e","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":20},{"id":"crashtest","titel":"CRASHTEST","thema":"impuls","typ":"spiel","beschreibung":"Deine Karriere als Crash-Ingenieur: Zünde den Airbag im richtigen Moment, bau ein sicheres Auto mit knappem Budget, löse Unfallakten am F-t-Diagramm – und überstehe den Frontalcrash gegen den SUV.","start":"index.html","icon":"inhalte/crashtest/icon.svg","farbe":"#ff3b5c","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":30},{"id":"term-inator","titel":"TERM-INATOR","thema":"werkzeuge","typ":"spiel","beschreibung":"Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.","start":"index.html","icon":"inhalte/term-inator/icon.svg","farbe":"#a35cff","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10}]}</script>
 <script>
 /* GT · Heft „Impuls & Stöße“
    =====================================================================
@@ -477,6 +478,58 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
       { id: "imp-k3-tausch", v: "Zwei gleich schwere Kugeln, eine ruht. Was passiert beim elastischen Stoß?", r: "Sie tauschen die Geschwindigkeiten: Die stoßende Kugel bleibt liegen, die ruhende rollt mit derselben Geschwindigkeit weiter.", s: "elastisch" },
       { id: "imp-k3-unterschied", v: "Was unterscheidet einen elastischen von einem vollständig unelastischen Stoß?", r: "Elastisch: Die Körper trennen sich, die Bewegungsenergie bleibt erhalten.<br>Vollständig unelastisch: Die Körper bleiben verbunden, ein Teil der Bewegungsenergie wird umgewandelt.<br>Bei beiden bleibt der Impuls erhalten." }
     ]
+  },
+  /* ================================ Kapitel 4 ================================ */
+  { kap: "k4", nr: 4, titel: "Kraftstoß",
+    ichkann: [
+      "den Kraftstoß definieren und F̄ · Δt = Δp anwenden.",
+      "die mittlere Kraft aus Δp und Δt berechnen.",
+      "aus einem F-t-Diagramm Δt, F̄ und Δp bestimmen.",
+      "erklären, wie Knautschzone, Gurt und Airbag die Kraft verringern.",
+      "den Kraftstoß als Impuls deuten, den zwei Körper austauschen."
+    ],
+    abschnitte: [
+      { titel: "Kraft und Impulsänderung", inhalt: [
+        ["merke", "Damit sich der Impuls eines Körpers ändert, muss eine <b>Kraft</b> eine gewisse <b>Zeit</b> lang auf ihn wirken. Das Produkt aus mittlerer Kraft und Zeitdauer heißt <b>Kraftstoß</b>."],
+        ["formel", "F̄ · Δt = Δp", "für jeden Körper, auf den während der Zeit Δt eine Kraft wirkt. Der Kraftstoß ist genau so groß wie die Impulsänderung."],
+        ["groessen", [["F̄", "mittlere Kraft während Δt", "N"], ["Δt", "Zeitdauer der Krafteinwirkung", "s"], ["Δp", "Impulsänderung", "kg · {m|s}"]]],
+        ["nebenformel", "F̄ = {Δp|Δt}", "zum Berechnen der mittleren Kraft. Bei konstanter Kraft ist F̄ einfach die Kraft F."],
+        ["nebenformel", "1 N · s = 1 kg · {m|s}", "Kraftstoß und Impuls haben dieselbe Einheit."],
+        ["text", "Das passt zu F = m · a: Mit a = {Δv|Δt} wird F · Δt = m · Δv = Δp."],
+        ["merke", "Treffen zwei Körper aufeinander, wirken die Kräfte gleich lange, gleich stark und entgegengesetzt. Beide erhalten deshalb einen gleich großen, entgegengesetzten Kraftstoß: Der Kraftstoß ist der <b>Impuls, den die Körper austauschen</b>."],
+        ["achtung", "Δt in <b>Sekunden</b> einsetzen: 100 ms = 0,1 s."]
+      ]},
+      { titel: "Das F-t-Diagramm", inhalt: [
+        ["merke", "Die <b>Fläche unter der Kurve</b> im F-t-Diagramm ist der Kraftstoß und damit die Impulsänderung Δp."],
+        ["skizze", "kraftstoss", "Das Rechteck F̄ · Δt hat dieselbe Fläche wie die Fläche unter dem Buckel."],
+        ["merke", "Die <b>mittlere Kraft F̄</b> ist die Höhe eines Rechtecks über der Zeit Δt, das dieselbe Fläche hat wie die Fläche unter der Kurve."],
+        ["text", "So wertest du ein F-t-Diagramm aus: Die Breite des Kraftverlaufs ist Δt. Aus der mittleren Kraft und Δt erhältst du Δp = F̄ · Δt. Mit der Masse folgt daraus die Geschwindigkeitsänderung."],
+        ["achtung", "Die Spitze der Kurve ist <b>nicht</b> die mittlere Kraft. Bei einem buckelförmigen Verlauf wie beim Crashtest ist die Spitze etwa doppelt so groß wie F̄."]
+      ]},
+      { titel: "Knautschzone, Gurt und Airbag", inhalt: [
+        ["merke", "Bei einem Unfall ist die Impulsänderung festgelegt: Δp = m · Δv. Knautschzone, Gurt und Airbag <b>verlängern die Zeit Δt</b>, in der der Körper abgebremst wird. Dadurch wird die mittlere Kraft F̄ = {Δp|Δt} <b>kleiner</b>."],
+        ["skizze", "knautsch", "Gleiche Fläche, also gleiches Δp. Dreimal so lange Zeit, also nur ein Drittel der Kraft."],
+        ["text", "Bei echten Crashtests gegen eine starre Wand mit 56 km/h dauert das Abbremsen des Autos etwa 120 ms. Ohne Gurt prallt der Körper dagegen in wenigen Hundertstelsekunden auf Lenkrad oder Armaturenbrett."],
+        ["text", "Das gleiche Prinzip im Alltag: Turnmatte, beim Landen in die Knie gehen, einen Ball mit nachgebenden Händen fangen, Fahrradhelm."],
+        ["achtung", "Ein Auto soll sich beim Unfall verformen. Ein ganz steifes Auto würde in sehr kurzer Zeit stehen bleiben – die Kraft auf die Insassen wäre viel größer."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k4-def", v: "Was ist der <b>Kraftstoß</b>?", r: "Das Produkt aus mittlerer Kraft und Zeitdauer: F̄ · Δt. Er ist genau so groß wie die Impulsänderung Δp." },
+      { id: "imp-k4-formel", v: "Wie hängen Kraft und Impulsänderung zusammen?", r: "F̄ · Δt = Δp<br>also F̄ = {Δp|Δt}" },
+      { id: "imp-k4-einheit", v: "Welche Einheit hat der Kraftstoß?", r: "N · s. Das ist dasselbe wie kg · m/s, die Einheit des Impulses." },
+      { id: "imp-k4-newton", v: "Wie folgt F · Δt = Δp aus F = m · a?", r: "Mit a = {Δv|Δt} wird F = m · {Δv|Δt}, also F · Δt = m · Δv = Δp." },
+      { id: "imp-k4-flaeche", v: "Was bedeutet die Fläche unter der Kurve im F-t-Diagramm?", r: "Sie ist der Kraftstoß, also die Impulsänderung Δp.", s: "kraftstoss" },
+      { id: "imp-k4-mittel", v: "Was ist die <b>mittlere Kraft</b> F̄?", r: "Die Höhe eines Rechtecks über Δt, das dieselbe Fläche hat wie die Fläche unter der Kurve. Eine konstante Kraft F̄ würde denselben Kraftstoß bewirken." },
+      { id: "imp-k4-spitze", v: "Ist die Spitze der F-t-Kurve die mittlere Kraft?", r: "Nein. Bei einem buckelförmigen Verlauf wie beim Crashtest ist die Spitze etwa doppelt so groß wie F̄." },
+      { id: "imp-k4-ablesen", v: "Was liest du aus einem F-t-Diagramm ab, um Δp zu bestimmen?", r: "Die Dauer Δt (Breite des Kraftverlaufs) und die mittlere Kraft F̄. Dann gilt Δp = F̄ · Δt." },
+      { id: "imp-k4-knautsch", v: "Warum schützt die <b>Knautschzone</b>?", r: "Δp ist beim Unfall festgelegt. Die Knautschzone verlängert Δt – dadurch wird die mittlere Kraft F̄ = Δp / Δt kleiner.", s: "knautsch" },
+      { id: "imp-k4-gurt", v: "Wie schützen Gurt und Airbag?", r: "Wie die Knautschzone: Sie bremsen den Körper über eine längere Zeit ab. Längeres Δt bei gleichem Δp bedeutet eine kleinere Kraft." },
+      { id: "imp-k4-doppelt", v: "Das Abbremsen dauert doppelt so lange. Was passiert mit der mittleren Kraft?", r: "Sie halbiert sich, denn Δp bleibt gleich: F̄ = Δp / Δt." },
+      { id: "imp-k4-alltag", v: "Nenne Alltagsbeispiele, bei denen Δt verlängert wird, um die Kraft zu verringern.", r: "Turnmatte, beim Landen in die Knie gehen, Ball mit nachgebenden Händen fangen, Fahrradhelm." },
+      { id: "imp-k4-austausch", v: "Zwei Körper stoßen zusammen. Welchen Kraftstoß erhalten sie?", r: "Gleich große, entgegengesetzte Kraftstöße: Die Kräfte sind gleich stark, entgegengesetzt und wirken gleich lange. Der eine gewinnt so viel Impuls, wie der andere verliert." },
+      { id: "imp-k4-ms", v: "Worauf musst du beim Einsetzen von Δt achten?", r: "Δt in Sekunden einsetzen: 100 ms = 0,1 s." }
+    ]
   }
   ],
 
@@ -559,7 +612,25 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
       g += G.k(360, 154, 20, "#1f6fd1") + G.t(360, 159, "1", "wt") + G.t(360, 124, "ruht", "st");
       g += G.k(480, 154, 20, "#c46a00") + G.t(480, 159, "2", "wt") + G.pf(id, 508, 154, 578, 154, "o", "m") + G.t(543, 142, "v", "mt");
       g += G.t(375, 204, "gleiche Massen: Die Geschwindigkeiten werden getauscht", "st");
-      return G.svg(id, 640, 214, g, "Elastischer Stoß gleich schwerer Kugeln"); }
+      return G.svg(id, 640, 214, g, "Elastischer Stoß gleich schwerer Kugeln"); },
+    // Buckel F(t) = Fmax · sin²(π t/Δt) als Pfad (x0..x1, Höhe h über der Achse y0)
+    _buckel(x0, x1, y0, h) { let d = "M" + x0 + " " + y0; for (let i = 1; i <= 80; i++) { const u = i / 80; d += "L" + (x0 + (x1 - x0) * u).toFixed(1) + " " + (y0 - h * Math.pow(Math.sin(Math.PI * u), 2)).toFixed(1); } return d; },
+    kraftstoss(G) { const id = "s-kst", y0 = 220, x0 = 80, x1 = 440, h = 160, B = this._buckel(x0, x1, y0, h); let g = "";
+      g += G.pf(id, 60, y0, 600, y0, "k", "ax") + G.pf(id, 60, y0 + 10, 60, 24, "k", "ax") + G.t(606, y0 + 5, "t", "gr", "start") + G.t(70, 30, "F", "gr", "start");
+      g += '<path d="' + B + 'L' + x1 + ' ' + y0 + 'Z" fill="#dfeafa"/><path class="pb" d="' + B + '"/>';
+      g += '<rect x="' + x0 + '" y="' + (y0 - h / 2) + '" width="' + (x1 - x0) + '" height="' + (h / 2) + '" class="md"/>' + G.l(x0, y0 - h / 2, x1, y0 - h / 2, "m") + G.t(x1 + 10, y0 - h / 2 + 5, "F̄", "mt", "start");
+      g += G.t(260, y0 - 30, "Fläche = Kraftstoß = Δp", "bt");
+      g += G.pf(id, x0, y0 + 22, x1, y0 + 22, "k", "k", true) + G.t(260, y0 + 42, "Δt", "gr");
+      g += G.l(300, y0 - h, x1 + 50, y0 - h, "g") + G.t(x1 + 56, y0 - h + 5, "Spitze ≈ 2 · F̄", "st", "start");
+      return G.svg(id, 640, 270, g, "Kraftstoß im F-t-Diagramm"); },
+    knautsch(G) { const id = "s-kn", y0 = 220, x0 = 80; let g = "";
+      g += G.pf(id, 60, y0, 600, y0, "k", "ax") + G.pf(id, 60, y0 + 10, 60, 20, "k", "ax") + G.t(606, y0 + 5, "t", "gr", "start") + G.t(70, 26, "F", "gr", "start");
+      const kurz = this._buckel(x0, x0 + 120, y0, 180), lang = this._buckel(x0, x0 + 360, y0, 60);
+      g += '<path d="' + lang + 'L' + (x0 + 360) + ' ' + y0 + 'Z" fill="#dfeafa"/><path class="pb" d="' + lang + '"/><path class="m" d="' + kurz + '"/>';
+      g += G.t(x0 + 75, 46, "ohne Knautschzone: kurz und heftig", "mt", "start") + G.t(x0 + 290, y0 - 72, "mit Knautschzone: lang und flach", "bt", "start");
+      g += G.pf(id, x0, y0 + 20, x0 + 120, y0 + 20, "o", "m", true) + G.t(x0 + 60, y0 + 40, "Δt", "mt");
+      g += G.pf(id, x0, y0 + 52, x0 + 360, y0 + 52, "b", "pb", true) + G.t(x0 + 180, y0 + 72, "3 · Δt", "bt");
+      return G.svg(id, 640, 300, g, "Knautschzone verlängert die Zeit"); }
   }
 });
 
@@ -913,14 +984,35 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     navigator.serviceWorker.addEventListener('controllerchange', () => { if (!hadCtl) { hadCtl = true; return; } if (S.reloading) return; S.reloading = true; location.reload(); });
     document.addEventListener('visibilitychange', () => { if (!document.hidden && S.reg) S.reg.update().catch(() => {}); });
   }
-  $('btnUpd').addEventListener('click', () => {
-    if (!S.reg) return;
-    $('updMsg').textContent = 'Suche …';
-    S.reg.update().then(() => setTimeout(() => {
-      if (S.pending || S.reg.installing || S.reg.waiting) $('updMsg').textContent = 'Update wird geladen …';
-      else $('updMsg').textContent = 'Du hast die neueste Version.';
-    }, 1500)).catch(() => { $('updMsg').textContent = 'Keine Verbindung – später nochmal versuchen.'; });
-  });
+  // Welche Version liegt wirklich auf dem Server? (version.json wird nie zwischengespeichert)
+  const kurz = (v) => String(v || '').split('-').pop();
+  function serverVersion() {
+    return fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); }).then((j) => j.version);
+  }
+  // Notlösung: Service Worker abmelden, Zwischenspeicher leeren, neu laden. Spielstände (localStorage) bleiben erhalten.
+  function erzwingen() {
+    $('updMsg').textContent = 'Lade alles neu …';
+    const weg = [];
+    if (navigator.serviceWorker) weg.push(navigator.serviceWorker.getRegistrations().then((rs) => Promise.all(rs.map((r) => r.unregister()))));
+    if (window.caches) weg.push(caches.keys().then((ks) => Promise.all(ks.filter((k) => k.startsWith('gt-')).map((k) => caches.delete(k)))));
+    Promise.all(weg).catch(() => {}).then(() => { try { localStorage.setItem('gt-updated', '1'); } catch (e) { /* egal */ } location.replace(location.pathname + '?neu=' + Date.now()); });
+  }
+  S.erzwingen = erzwingen;
+  function pruefen(still) {
+    if (!/^https?:$/.test(location.protocol)) return;
+    if (!still) $('updMsg').textContent = 'Suche …';
+    serverVersion().then((sv) => {
+      $('srv').textContent = kurz(sv);
+      if (sv === D.version) { if (!still) $('updMsg').textContent = 'Du hast die neueste Version.'; $('btnHart').hidden = true; return; }
+      $('updMsg').textContent = 'Neue Version ' + kurz(sv) + ' wird geladen …';
+      if (S.reg) S.reg.update().catch(() => {});
+      // Kommt das Update nicht innerhalb von 12 s an, bleibt der Notknopf
+      clearTimeout(S.hartT); S.hartT = setTimeout(() => { if (!S.reloading) { $('updMsg').textContent = 'Das Update hängt.'; $('btnHart').hidden = false; } }, 12000);
+    }).catch(() => { $('srv').textContent = '–'; if (!still) $('updMsg').textContent = 'Keine Verbindung – später nochmal versuchen.'; });
+  }
+  $('btnUpd').addEventListener('click', () => pruefen(false));
+  $('btnHart').addEventListener('click', erzwingen);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pruefen(true); });
 
   /* ---------- Reiter: Apps, Heft, Karten ---------- */
   const PANES = { apps: 'home', heft: 'pHeft', karten: 'pKarten' };
@@ -949,6 +1041,8 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     showTab(t);
   }
   setupSW();
+  pruefen(true);
+  try { if (/[?&]neu=/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) { /* egal */ }
   try { if (localStorage.getItem('gt-updated')) { localStorage.removeItem('gt-updated'); toast('Aktualisiert auf Version ' + D.version.split('-').pop()); } } catch (e) { /* egal */ }
 })();
 
