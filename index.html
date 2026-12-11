@@ -3,119 +3,322 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<meta name="theme-color" content="#07051a">
+<meta name="theme-color" content="#0b6f76">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="GT">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="format-detection" content="telephone=no">
+<link rel="preload" href="fonts/bricolage-grotesque-latin-800-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/atkinson-hyperlegible-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="icon" href="assets/icon-192.png">
 <title>GT</title>
 <style>
+/* GT-Durchstarten · Gestaltung im Stil der Strom-Werkstatt V2 (hell/dunkel, Schriften lokal im Ordner fonts, SIL OFL) */
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-style:normal;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:600;font-style:normal;font-display:swap;src:url(fonts/bricolage-grotesque-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Bricolage Grotesque";font-weight:800;font-style:normal;font-display:swap;src:url(fonts/bricolage-grotesque-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-weight:400;font-style:normal;font-display:swap;src:url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2")}
 :root{
-  --bg0:#07051a; --ink:#eef1ff; --mut:#8c93bd; --cy:#19e6ff; --mg:#ff2fd0; --am:#ffb52e; --gr:#37ff8b; --rd:#ff3b5c;
-  --pn:rgba(16,11,46,.88); --line:rgba(140,150,255,.26);
-  --font:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,-apple-system,sans-serif;
+  --bg:#e8ecf1; --surface:#ffffff; --sunk:#f2f4f7; --ink:#14202c; --muted:#566373; --line:#cdd5de;
+  --in:#0b7f86; --in-bg:#dcf1f2; --ch:#c65a00; --ch-bg:#ffe9d2; --ex:#6b3fc4; --ex-bg:#ebe3fb;
+  --u:#1a62d6; --u-bg:#deeaff; --good:#17783f; --good-bg:#e0f4e7; --bad:#b3261e; --warn:#8f5400; --warn-bg:#fff0d2;
+  --glow:#ffc62e; --shadow:rgba(20,32,44,.16);
+  --f-display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --f-mono:"Share Tech Mono",ui-monospace,Menlo,monospace;
+  --hfont:-apple-system,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --bg:#0f151c; --surface:#19222d; --sunk:#131b24; --ink:#e9eef4; --muted:#9ba8b7; --line:#34414f;
+    --in:#4fd0d6; --in-bg:#0f3336; --ch:#ffa04d; --ch-bg:#3f2408; --ex:#b79bff; --ex-bg:#2a1f47;
+    --u:#74aaff; --u-bg:#14294a; --good:#6fdc9a; --good-bg:#143524; --bad:#ff9a92; --warn:#ffc46b; --warn-bg:#3a2a0c;
+    --glow:#ffd45e; --shadow:rgba(0,0,0,.45);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#0f151c; --surface:#19222d; --sunk:#131b24; --ink:#e9eef4; --muted:#9ba8b7; --line:#34414f;
+  --in:#4fd0d6; --in-bg:#0f3336; --ch:#ffa04d; --ch-bg:#3f2408; --ex:#b79bff; --ex-bg:#2a1f47;
+  --u:#74aaff; --u-bg:#14294a; --good:#6fdc9a; --good-bg:#143524; --bad:#ff9a92; --warn:#ffc46b; --warn-bg:#3a2a0c;
+  --glow:#ffd45e; --shadow:rgba(0,0,0,.45);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
-html,body{margin:0;height:100%;background:var(--bg0);color:var(--ink);font-family:var(--font);overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.4;overscroll-behavior:none;-webkit-text-size-adjust:100%;-webkit-touch-callout:none}
 body{-webkit-user-select:none;user-select:none}
-button{font-family:inherit;color:inherit}
-#app{position:fixed;inset:0;overflow:hidden;background:radial-gradient(120% 70% at 50% 0%,#1c1052 0%,var(--bg0) 62%)}
-#home{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom))}
-#home>*{max-width:900px;margin-left:auto;margin-right:auto}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;line-height:1.1;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--u);outline-offset:2px}
+.ico{display:inline-block;flex:none;vertical-align:-.2em}
 
-.hero{text-align:center;padding:18px 0 8px}
-.logo{font-size:clamp(54px,12vw,92px);font-weight:900;font-style:italic;letter-spacing:.06em;line-height:1;text-shadow:0 0 30px rgba(25,230,255,.35)}
-.logo span{color:var(--mg);text-shadow:0 0 30px rgba(255,47,208,.55)}
-.tag{margin-top:8px;color:var(--mut);font-weight:700;letter-spacing:.08em;text-transform:uppercase;font-size:13px}
+/* ===== Rahmen: Kopfleiste oben, darunter die Bereiche ===== */
+#app{position:fixed;inset:0;display:flex;flex-direction:column;background:var(--bg)}
+.top{flex:none;display:flex;align-items:center;gap:14px;padding:calc(8px + env(safe-area-inset-top)) 16px 8px;background:var(--surface);border-bottom:1px solid var(--line);min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;border:0;background:none;padding:0;cursor:pointer;font-family:var(--f-display);font-weight:800;font-size:1.15rem;white-space:nowrap;min-height:44px}
+.logo{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:#14202c;color:#ffc62e;box-shadow:0 0 0 1px var(--line);font-family:var(--f-display);font-weight:800;font-size:1rem;letter-spacing:-.02em}
+.ctx{flex:1;min-width:0;font-family:var(--f-mono);font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.quick{display:flex;gap:6px}
+.qbtn{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);font-weight:700;font-size:.95rem;cursor:pointer}
+.qbtn:hover{border-color:var(--ink)}
+.qbtn[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--surface)}
+#themeBtn{padding:6px 10px}
+#stage{position:relative;flex:1;min-height:0}
+#home,.pane{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
+.pane>*{max-width:1000px;margin-left:auto;margin-right:auto}
 
-.thema{margin-top:22px}
-.thema h2{margin:0 0 10px;font-size:15px;font-weight:900;font-style:italic;letter-spacing:.1em;text-transform:uppercase;display:flex;align-items:center;gap:12px}
-.thema h2::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line),transparent)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+/* ===== Startseite ===== */
+.start{max-width:1180px;margin:0 auto;padding:28px 4px 10px;display:flex;flex-direction:column;gap:22px}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.eyebrow{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-size:.85rem}
+.hero h1{font-size:clamp(2.6rem,6vw,4.4rem);font-weight:800;letter-spacing:-.035em;line-height:.95;margin:6px 0 8px}
+.hero h1 span{color:var(--in)}
+.lead{font-size:1.2rem;color:var(--muted)}
+.pillk{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 14px 8px 16px;border-radius:999px;background:var(--surface);color:var(--muted);border:1.5px solid var(--line);cursor:pointer;font:inherit;font-size:.95rem}
+.pillk b{color:var(--ink)}
+.pillk:hover{border-color:var(--ink)}
+.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:16px}
+.tile{position:relative;overflow:hidden;border-radius:28px;padding:24px;color:inherit;display:flex;flex-direction:column;gap:8px;min-height:200px;text-align:left;border:0;font:inherit;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 12px 28px var(--shadow)}
+.tile:active{transform:scale(.99)}
+.tile h2{font-size:clamp(1.6rem,2.6vw,2.2rem);font-weight:800;letter-spacing:-.02em}
+.tsub{font-size:1.05rem;opacity:.9}
+.tmeta{font-family:var(--f-mono);font-size:.9rem;opacity:.85}
+.cta{margin-top:auto;align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;font-weight:700;background:var(--surface);color:var(--ink);min-height:44px}
+.tico{width:56px;height:56px;border-radius:18px;display:grid;place-items:center;background:rgba(255,255,255,.22)}
+.theft{grid-column:span 4;grid-row:span 2;min-height:420px;color:#fff;background:radial-gradient(circle at 85% 15%,#2fb3b9 0,transparent 45%),linear-gradient(140deg,#0b6f76 0%,#14408f 100%)}
+.theft h2{font-size:clamp(2.2rem,4.2vw,3.4rem);letter-spacing:-.03em;max-width:14ch;position:relative}
+.theft .tsub{position:relative;font-size:1.2rem}
+.theft-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative}
+.kap{font-family:var(--f-mono);text-transform:uppercase;letter-spacing:.08em;padding:4px 12px;border-radius:999px;background:rgba(255,255,255,.18)}
+.kapliste{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px;max-width:620px}
+.kapbtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:6px 14px 6px 6px;border-radius:14px;border:1.5px solid rgba(255,255,255,.35);background:rgba(255,255,255,.12);color:#fff;font-weight:700;font-size:.95rem;cursor:pointer}
+.kapbtn:hover{background:rgba(255,255,255,.24)}
+.kapbtn b{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--glow);color:#10161d;font-family:var(--f-display)}
+.theft .tmeta,.theft .cta{position:relative}
+.theft .cta{background:#fff;color:#0b3d6e}
+.deco{position:absolute;right:-30px;bottom:-30px;width:300px;height:300px;color:#fff;opacity:.12;pointer-events:none}
+.tkarten{grid-column:span 2;background:var(--u);color:#fff}
+.tikann{grid-column:span 2;background:var(--ch);color:#fff}
+:root[data-theme="dark"] .tkarten,:root[data-theme="dark"] .tikann{color:#10161d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tkarten,:root:not([data-theme="light"]) .tikann{color:#10161d}}
+.kzahlbig{font-family:var(--f-display);font-weight:800;font-size:2.6rem;line-height:1;letter-spacing:-.03em}
+.kzahlbig small{font-size:1rem;font-weight:600;letter-spacing:0;opacity:.85;margin-left:6px}
+.kbar{display:block;height:10px;border-radius:5px;background:rgba(255,255,255,.28);overflow:hidden;max-width:260px}
+.kbar i{display:block;height:100%;background:currentColor;border-radius:5px}
 
-.tile{position:relative;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 10px 12px;border-radius:20px;border:1px solid var(--line);background:linear-gradient(180deg,rgba(50,40,130,.55),rgba(20,14,60,.78));cursor:pointer;text-align:center;min-height:156px;transition:transform .08s,box-shadow .2s}
-.tile:active{transform:scale(.97)}
-.tile:hover{box-shadow:0 0 22px color-mix(in srgb,var(--c) 40%,transparent)}
-.tile .ic{width:72px;height:72px;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#0a0724);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent)}
-.tile .ic img{width:48px;height:48px;display:block}
-.tile .tt{font-weight:900;font-size:16px;letter-spacing:.03em;line-height:1.15}
-.tile .bd{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
-.tile .neu{position:absolute;top:9px;right:9px;font-style:normal;font-size:10px;font-weight:900;letter-spacing:.08em;padding:2px 7px;border-radius:9px;background:var(--gr);color:#07051a;box-shadow:0 0 12px rgba(55,255,139,.6)}
-.tile .lk{position:absolute;top:9px;left:9px;width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:rgba(7,5,26,.85);border:1px solid var(--line)}
-.tile .lk svg{width:13px;height:13px}
-.tile.lock .ic,.tile.lock .tt{opacity:.45}
-.tile.lock{border-style:dashed}
+/* Kachel Apps auf der Startseite */
+.tapps{grid-column:span 4;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:20px;color:#fff;background:radial-gradient(circle at 90% 0%,#3a2a7a 0,transparent 50%),linear-gradient(120deg,#14202c 0%,#22304a 100%)}
+.tapps h2{margin-top:8px}
+.tapps .kap{display:inline-block}
+.tapps .cta{margin:0;align-self:center;justify-self:start}
+.tapps-ic{display:flex;gap:10px;flex-wrap:wrap}
+.tapps-ic span{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14)}
+.tapps-ic img{width:38px;height:38px}
+.muted{color:var(--muted)}
+/* Apps (Kacheln nach Thema) */
+.appsk{display:flex;align-items:baseline;gap:14px;margin-top:6px}
+.appsk h2{font-size:clamp(1.6rem,3vw,2.2rem);font-weight:800;letter-spacing:-.02em}
+.appsk span{color:var(--muted)}
+.thema{margin-top:16px}
+.thema h3{font-family:var(--f-mono);font-weight:400;font-size:1rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:0 0 10px;display:flex;align-items:center;gap:12px}
+.thema h3::after{content:"";flex:1;height:1px;background:var(--line)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.app{position:relative;display:flex;align-items:center;gap:14px;padding:14px 16px 14px 14px;border-radius:22px;background:var(--surface);border:1.5px solid var(--line);cursor:pointer;text-align:left;min-height:96px;overflow:hidden;transition:transform .15s,box-shadow .15s,border-color .15s}
+.app::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--c)}
+.app:hover{transform:translateY(-2px);box-shadow:0 10px 22px var(--shadow);border-color:var(--ink)}
+.app:active{transform:scale(.99)}
+.app .ic{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;background:#14202c;margin-left:4px}
+.app .ic img{width:44px;height:44px;display:block}
+.app .tx{display:flex;flex-direction:column;gap:6px;min-width:0}
+.app .meta{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.app .tt{font-family:var(--f-display);font-weight:800;font-size:1.2rem;letter-spacing:-.01em;line-height:1.1;overflow-wrap:break-word}
+.app .bd{font-family:var(--f-mono);font-size:.8rem;padding:1px 9px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);color:var(--muted)}
+.app .neu{font-style:normal;font-family:var(--f-mono);font-size:.75rem;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--good);color:var(--surface)}
+.app .lk{display:inline-flex;align-items:center;gap:4px;font-style:normal;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:999px;background:var(--warn-bg);color:var(--warn)}
+.app.lock{border-style:dashed;cursor:pointer}
+.app.lock .ic,.app.lock .tt{opacity:.5}
 
-#foot{margin-top:34px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--mut);font-size:13px;border-top:1px solid var(--line);padding-top:14px}
-#foot b{color:var(--ink);font-variant-numeric:tabular-nums}
-#updMsg{font-weight:700;color:var(--cy)}
+#foot{max-width:1180px;margin:34px auto 0;display:flex;align-items:center;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line);padding-top:14px}
+#foot b{color:var(--ink);font-family:var(--f-mono);font-weight:400}
+#updMsg{font-weight:700;color:var(--in)}
 
-.btn{border:1px solid rgba(140,150,255,.4);background:linear-gradient(180deg,rgba(62,50,150,.92),rgba(26,18,74,.96));border-radius:14px;padding:12px 18px;font-weight:800;font-style:italic;text-transform:uppercase;letter-spacing:.05em;font-size:14px;cursor:pointer;min-height:44px}
-.btn:active{transform:scale(.97)}
+/* ===== Knöpfe ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:6px 16px;border-radius:10px;border:2px solid var(--ink);background:var(--surface);color:var(--ink);font-weight:700;font-size:1rem;cursor:pointer}
+.btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.45;pointer-events:none}
-.btn.primary{border-color:rgba(255,255,255,.55);background:linear-gradient(120deg,#19e6ff,#6a5cff 55%,#ff2fd0);color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.45);box-shadow:0 0 18px rgba(25,230,255,.35)}
-.btn.small{padding:8px 14px;min-height:36px;font-size:12px}
+.btn.primary{background:var(--ink);color:var(--surface)}
+.btn.small{min-height:38px;padding:4px 12px;font-size:.9rem}
+.btn.big{min-height:54px;font-size:1.05rem;padding:12px 26px}
 
-#sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(5,3,20,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.card{background:var(--pn);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-#sheetCard{width:100%;max-width:480px;max-height:100%;overflow:auto;padding:18px;animation:pop .2s ease-out}
+/* ===== Info-Karte ===== */
+#sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;padding:16px;background:rgba(10,16,24,.55);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px}
+#sheetCard{width:100%;max-width:500px;max-height:100%;overflow:auto;padding:22px;animation:pop .2s ease-out;box-shadow:0 20px 50px var(--shadow)}
 @keyframes pop{from{transform:scale(.94);opacity:0}to{transform:none;opacity:1}}
 .sh-top{display:flex;align-items:center;gap:14px;margin-bottom:10px}
-.sh-top .ic{width:72px;height:72px;flex:none;border-radius:20px;display:grid;place-items:center;background:color-mix(in srgb,var(--c) 14%,#0a0724);border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent)}
+.sh-top .ic{width:72px;height:72px;flex:none;border-radius:20px;display:grid;place-items:center;background:#14202c;box-shadow:inset 0 -4px 0 var(--c)}
 .sh-top .ic img{width:48px;height:48px}
-.sh-top h3{margin:0;font-size:24px;font-style:italic;font-weight:900;letter-spacing:.04em}
-.sh-top .bd{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:3px}
-.sh-txt{font-size:16px;line-height:1.45;white-space:pre-line;margin:8px 0 14px}
-.sh-lock{color:var(--am);font-weight:700;font-size:15px;line-height:1.4;margin:8px 0 14px}
+.sh-top h3{font-size:1.8rem;font-weight:800;letter-spacing:-.02em}
+.sh-top .bd{display:inline-block;margin-top:4px;font-family:var(--f-mono);font-size:.8rem;padding:1px 9px;border-radius:999px;background:var(--sunk);border:1px solid var(--line);color:var(--muted)}
+.sh-txt{font-size:1.05rem;line-height:1.5;white-space:pre-line;margin:8px 0 16px}
+.sh-lock{padding:8px 12px;border-radius:8px;border-left:6px solid var(--warn);background:var(--warn-bg);color:var(--warn);font-weight:700;margin:8px 0 16px}
 .sh-btns{display:flex;gap:10px}
 .sh-btns .btn{flex:1}
 
-#viewer{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:var(--bg0);padding-bottom:env(safe-area-inset-bottom)}
-.vbar{flex:none;display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:rgba(10,7,36,.96);border-bottom:1px solid var(--line)}
-#vTitle{font-weight:800;font-style:italic;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#vFrame{flex:1;width:100%;border:0;background:var(--bg0)}
+/* ===== Inhalt in der Hülle ===== */
+#viewer{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;background:#07051a;padding-bottom:env(safe-area-inset-bottom)}
+.vbar{flex:none;display:flex;align-items:center;gap:12px;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--surface);border-bottom:1px solid var(--line)}
+#vTitle{font-family:var(--f-display);font-weight:800;font-size:1.1rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#vFrame{flex:1;width:100%;border:0;background:#07051a}
 
-#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:14px;background:rgba(16,11,46,.96);border:1px solid var(--cy);color:var(--ink);font-weight:800;font-size:14px;box-shadow:0 0 22px rgba(25,230,255,.35);max-width:92vw;text-align:center}
+#toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:50;padding:10px 18px;border-radius:14px;background:var(--ink);color:var(--surface);font-weight:700;font-size:.95rem;box-shadow:0 10px 28px var(--shadow);max-width:92vw;text-align:center}
 
-/* ===== Reiterleiste und Bereiche ===== */
-:root{--tabh:64px;--hfont:-apple-system,"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif}
-#home{padding-bottom:calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
-.pane{position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;padding:calc(10px + env(safe-area-inset-top)) 16px calc(var(--tabh) + 28px + env(safe-area-inset-bottom))}
-.pane>*{max-width:1000px;margin-left:auto;margin-right:auto}
-#tabbar{position:fixed;left:0;right:0;bottom:0;z-index:15;display:flex;justify-content:center;gap:6px;padding:6px 10px calc(6px + env(safe-area-inset-bottom));background:rgba(10,7,36,.94);border-top:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-#tabbar button{flex:0 1 180px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border:0;border-radius:14px;background:none;color:var(--mut);font-weight:800;font-size:12px;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
-#tabbar button svg{width:26px;height:26px}
-#tabbar button[aria-pressed="true"]{color:var(--cy);background:rgba(25,230,255,.08);text-shadow:0 0 12px rgba(25,230,255,.5)}
-#tabbar button[aria-pressed="true"] svg{filter:drop-shadow(0 0 6px rgba(25,230,255,.6))}
-
-/* Kopf der Bereiche Heft/Karten */
-.lkopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:14px 0 12px}
+/* ===== Kopf der Bereiche Heft/Karten ===== */
+.lkopf{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:22px 0 14px}
 .ltitel{flex:1;min-width:180px}
-.leye{display:block;font-size:12px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
-.ltitel h1{margin:2px 0 0;font-size:clamp(26px,4vw,34px);font-weight:900;font-style:italic;letter-spacing:.03em;line-height:1.1}
-.seg{display:inline-flex;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:rgba(16,11,46,.7)}
-.seg button{border:0;background:none;padding:10px 16px;min-height:44px;font-weight:800;font-size:14px;color:var(--mut);cursor:pointer}
-.seg button[aria-pressed="true"]{background:linear-gradient(120deg,rgba(25,230,255,.25),rgba(255,47,208,.2));color:var(--ink)}
+.leye{display:block;font-family:var(--f-mono);font-size:.85rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.ltitel h1{margin:4px 0 0;font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-.03em;line-height:1.05}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface)}
+.seg button{border:0;background:none;padding:8px 16px;min-height:44px;font-weight:700;font-size:.95rem;color:var(--muted);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
 .hleiste{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 auto 18px}
-.chip{border:1px solid var(--line);background:rgba(16,11,46,.75);border-radius:999px;padding:9px 16px;min-height:44px;font-weight:800;font-size:15px;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
-.chip .nr{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:rgba(140,150,255,.18);font-size:14px}
-.chip[aria-pressed="true"]{border-color:var(--cy);box-shadow:0 0 14px rgba(25,230,255,.35);background:rgba(25,230,255,.12)}
-.chip[aria-pressed="true"] .nr{background:var(--cy);color:#07051a}
-.hlade{text-align:center;color:var(--mut);padding:40px 0}
-.hdruckhinweis{max-width:860px;margin:0 auto 16px;padding:12px 16px;border-radius:12px;background:var(--pn);border:1px solid var(--line);font-size:15px;line-height:1.45}
-.hsafari{position:fixed;inset:0;z-index:60;background:rgba(5,3,20,.72);display:grid;place-items:center;padding:20px}
-.hsafari-box{width:min(480px,100%);padding:20px}
-.hsafari-box h3{margin:0 0 14px;font-size:22px;font-style:italic}
-.btn.big{min-height:54px;font-size:16px;padding:14px 26px}
+.chip{border:1.5px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:6px 16px 6px 6px;min-height:44px;font-weight:700;font-size:.95rem;cursor:pointer;display:inline-flex;align-items:center;gap:9px}
+.chip:not(:has(.nr)){padding-left:16px}
+.chip .nr{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:10px;background:var(--in-bg);color:var(--in);font-family:var(--f-display)}
+.chip[aria-pressed="true"]{border-color:var(--in);background:var(--in);color:#fff}
+.chip[aria-pressed="true"] .nr{background:#fff;color:var(--in)}
+.hlade{text-align:center;color:var(--muted);padding:40px 0}
+.hdruckhinweis{max-width:860px;margin:0 auto 16px;padding:12px 16px;border-radius:10px;background:var(--surface);border:1px solid var(--line);border-left:6px solid var(--in);font-size:.95rem;line-height:1.45}
+.hsafari{position:fixed;inset:0;z-index:60;background:rgba(10,16,24,.55);display:grid;place-items:center;padding:20px}
+.hsafari-box{width:min(480px,100%);padding:22px}
+.hsafari-box h3{margin:0 0 14px;font-size:1.5rem}
 
+
+/* ===== Kompakt: Startseite passt auf einen iPad-Bildschirm ohne Scrollen ===== */
+.start{padding:16px 4px 0;gap:14px}
+.hero{gap:14px}
+.hero h1{font-size:clamp(2.2rem,4.4vw,3.2rem);margin:2px 0 4px}
+.lead{font-size:1.05rem}
+.tile{padding:18px 20px;gap:6px;min-height:0;border-radius:22px}
+.tile h2{font-size:clamp(1.4rem,2.2vw,1.75rem)}
+.tsub{font-size:.98rem}
+.tmeta{font-size:.85rem}
+.cta{min-height:40px;padding:7px 16px}
+.tico{width:44px;height:44px;border-radius:14px}
+.tico .ico{width:24px;height:24px}
+.theft{min-height:0}
+.theft h2{font-size:clamp(1.9rem,3.4vw,2.6rem)}
+.theft .tsub{font-size:1.05rem}
+.kapliste{margin:4px 0 2px}
+.kapbtn{min-height:40px;padding:4px 12px 4px 5px}
+.kapbtn b{width:28px;height:28px}
+.deco{width:220px;height:220px;right:-20px;bottom:-20px}
+.kzahlbig{font-size:2rem}
+.tapps{padding:14px 20px;gap:16px}
+.tapps h2{margin-top:4px}
+.tapps-ic span{width:46px;height:46px;border-radius:14px}
+.tapps-ic img{width:32px;height:32px}
+#foot{margin:14px auto 0;padding-top:10px;font-size:.85rem}
+#foot .btn.small{min-height:34px}
+.hero{align-items:center}
+.hero-l{display:flex;align-items:center;gap:18px}
+.hero-l h1{margin:0}
+.hero-l .lead{margin-top:2px}
+.trow{display:flex;align-items:center;gap:12px}
+@media (max-height:780px){.theft>.tsub,.theft>.tmeta{display:none}.tikann .tsub{font-size:.9rem}}
+@media (max-height:780px){.start{gap:10px;padding-top:10px}.tile{padding:14px 18px}.bento{gap:12px}#foot{margin-top:8px;padding-top:8px}.hero h1{font-size:2.4rem}}
+
+.ksmall{border:0;cursor:pointer;font:inherit;font-weight:700;min-height:38px;padding:6px 14px;font-size:.95rem}
+.tkarten .kzahlbig{margin:4px 0 2px}
+
+/* Startseite: Countdown und Probearbeiten */
+.heror{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.countdown{display:flex;align-items:center;gap:12px;padding:10px 18px;border-radius:18px;background:var(--ch-bg);color:var(--ch);border:2px solid var(--ch);line-height:1.25;cursor:pointer;font:inherit;text-align:left}
+.tprobe{grid-column:span 2;background:var(--ex);color:#fff}
+:root[data-theme="dark"] .tprobe{color:#10161d}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tprobe{color:#10161d}}
+
+/* ===== Probearbeiten ===== */
+#pProbe .pwrap{max-width:1240px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start}
+#pProbe .lkopf{max-width:1240px}
+.pblatt .pzeile{font-size:15px;color:#4b5565;margin:10px 0 0}
+.pname{display:none}
+.pteile{list-style:none;margin:10px 0 0;padding:0}
+.pteile li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:4px;margin:8px 0}
+.pteile li>b{color:#1f6fd1}
+.praum{display:none}
+.phbtn{margin-top:12px;border-color:#1f6fd1;color:#1f6fd1;background:#fff}
+.philfe{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 110px);overflow:auto;padding-bottom:6px}
+.phinfo{font-size:.9rem;color:var(--muted)}
+.phk{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.phk.blink{animation:blink 1s ease-out}
+@keyframes blink{0%{box-shadow:0 0 0 4px var(--ex)}100%{box-shadow:0 0 0 0 transparent}}
+.phkopf{display:flex;align-items:center;gap:8px;font-family:var(--f-display);font-size:1.05rem}
+.phkopf .hnr{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:9px;background:var(--ex);color:#fff;margin:0}
+.phstufe{border-radius:10px;padding:8px 10px;font-size:.95rem;line-height:1.4}
+.phstufe>span{display:inline-block;font-family:var(--f-mono);font-size:.75rem;text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px}
+.phstufe.t1{background:var(--u-bg)} .phstufe.t1>span{color:var(--u)}
+.phstufe.t2{background:var(--ex-bg)} .phstufe.t2>span{color:var(--ex)}
+.phstufe.t3{background:var(--good-bg)} .phstufe.t3>span{color:var(--good)}
+.phstufe .pteile li>b{color:var(--good)}
+.phstufe .pteile{margin-top:2px}
+.phbtns{display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:900px),(max-aspect-ratio:1/1){#pProbe .pwrap{grid-template-columns:1fr}.philfe{position:static;max-height:none}}
+@media print{
+  .philfe,.phbtn,.pseg{display:none!important}
+  #pProbe .pwrap{display:block}
+  .pname{display:block;margin:8pt 0 0;font-size:11pt}
+  .praum{display:block;height:30mm;margin-top:3mm;border:0.5pt solid #c9d3e0;background-image:linear-gradient(#dde3ea 0.5pt,transparent 0.5pt),linear-gradient(90deg,#dde3ea 0.5pt,transparent 0.5pt);background-size:5mm 5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pteile li{break-inside:avoid}
+  .paufg{break-inside:auto}
+  .pmuster .mlos{border-color:#c9d3e0;background-size:5mm 5mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pmuster .pteile li,.mlos{break-inside:avoid}
+  .pmuster .mfrage{font-size:10.5pt}
+  .pmuster .paufg h3,.pmuster .mtext{break-after:avoid}
+  .pmuster .skizze{break-inside:avoid}
+  .mstempel{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.pans{margin-left:auto}
+#pProbe .pwrap.nurblatt{grid-template-columns:minmax(0,1fr);max-width:860px;margin:0 auto}
+.pmuster{width:min(794px,100%);margin:0 auto;min-height:1123px}
+.pmuster .hkopf{position:relative}
+.mstempel{margin-left:auto;align-self:center;transform:rotate(-4deg);border:2.5px solid #c0392b;color:#c0392b;border-radius:8px;padding:4px 12px;font:800 15px/1.1 var(--hfont);letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.pmuster .mtext{font-size:.95em}
+.mfrage{color:#5d6675}
+.mlos{margin-top:6px;padding:8px 14px;border:1px solid #cfd8e4;border-radius:6px;background-color:#fff;background-image:linear-gradient(#e3e9f1 1px,transparent 1px),linear-gradient(90deg,#e3e9f1 1px,transparent 1px);background-size:18px 18px;color:#174ea6}
+.mz{margin:3px 0;line-height:1.75}
+.mz .fr{margin:2px .15em}
+.mA{margin-top:6px}
+.mA{text-decoration:underline double #1f6fd1;text-underline-offset:5px;text-decoration-thickness:1px}
+.mA .fr{text-decoration:none}
+.mlab{color:#1d2430;font-weight:800}
+.mdia{margin:6px 0;max-width:520px}
+.mdia svg{width:100%;height:auto}
+.hs .gl{stroke:#dfe5ee;stroke-width:1;fill:none}
+.hs polyline.pbd2{stroke-linejoin:round}
+
+/* Themenfremder Bereich Elektro: bewusst abgesetzt (gestrichelt, eigene Farbe, rechts im Fuß) */
+.elektro{margin-left:auto;display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:6px 14px 6px 6px;border-radius:12px;border:2px dashed var(--muted);background:transparent;color:var(--muted);font:inherit;font-size:.9rem;font-weight:700;cursor:pointer}
+.elektro:hover{border-color:var(--ink);color:var(--ink)}
+.eltag{font-family:var(--f-mono);font-weight:400;text-transform:uppercase;letter-spacing:.06em;font-size:.8rem;padding:4px 9px;border-radius:8px;background:#ffc62e;color:#14202c}
+@media (max-width:900px) and (min-width:701px){.tprobe,.tapps{grid-column:span 1!important}.tapps-ic{display:none}.tapps{display:flex}}
+/* Elektro als eigener Bereich unter der Kopfzeile */
+.pelektro{display:flex;flex-direction:column;padding:0!important;overflow:hidden}
+.pelektro[hidden]{display:none}
+.pelektro>*{max-width:none!important;margin:0!important}
+.ebar{flex:none;display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--surface);border-bottom:2px dashed var(--line)}
+.etitel{color:var(--muted);font-size:.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#eFrame{flex:1;width:100%;border:0;background:#fff;min-height:0}
 /* ===== Heft: Blatt wie Papier ===== */
 .heft{display:flex;flex-direction:column;align-items:center;gap:30px;padding:4px 0 30px}
-.hblatt{width:min(860px,100%);color:#1d2430;background-color:#fff;background-image:linear-gradient(#eef2f7 1px,transparent 1px),linear-gradient(90deg,#eef2f7 1px,transparent 1px);background-size:20px 20px;border-radius:6px;box-shadow:0 12px 34px rgba(0,0,0,.4);padding:34px 46px 46px;font:17px/1.55 var(--hfont);-webkit-user-select:text;user-select:text}
+.hblatt{width:min(860px,100%);color:#1d2430;background-color:#fff;background-image:linear-gradient(#eef2f7 1px,transparent 1px),linear-gradient(90deg,#eef2f7 1px,transparent 1px);background-size:20px 20px;border-radius:6px;box-shadow:0 12px 34px var(--shadow);border:1px solid var(--line);padding:34px 46px 46px;font:17px/1.55 var(--hfont);-webkit-user-select:text;user-select:text}
 .hkopf{display:flex;gap:14px;align-items:center;border-bottom:3px solid #1d2430;padding-bottom:10px;margin-bottom:4px}
 .hknr{flex:none;width:46px;height:46px;border-radius:50%;background:#1f6fd1;color:#fff;display:grid;place-items:center;font:800 24px/1 var(--hfont)}
 .heye{display:block;font:800 12px/1.2 var(--hfont);letter-spacing:.12em;text-transform:uppercase;color:#5d6675}
@@ -194,33 +397,35 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   table.htab tbody th{white-space:normal}
 }
 
+
 /* ===== Karteikarten ===== */
 .kwrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:18px;align-items:start}
 .kwahl,.kstart{padding:18px 20px}
-.kwahl h3,.kstart h3{margin:0 0 12px;font-size:20px;font-style:italic;font-weight:900}
-.kthema{margin:14px 0 4px;color:var(--cy);font-size:13px;letter-spacing:.1em;text-transform:uppercase}
+.kwahl h3,.kstart h3{margin:0 0 12px;font-size:1.4rem;font-weight:800}
+.kthema{margin:14px 0 4px;color:var(--in);font-family:var(--f-mono);font-weight:400;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
 .kgrp{border-top:1px solid var(--line);padding:8px 0}
 .kkopf{display:flex;align-items:center;gap:10px}
-.kklab{flex:1;display:flex;gap:12px;align-items:center;font-size:16px;padding:6px 0;cursor:pointer}
-.kauf{border:1px solid var(--line);background:rgba(16,11,46,.6);border-radius:10px;min-height:38px;min-width:70px;padding:0 10px;font-weight:800;font-size:13px;color:var(--mut);cursor:pointer;font-variant-numeric:tabular-nums}
+.kklab{flex:1;display:flex;gap:12px;align-items:center;font-size:1rem;padding:6px 0;cursor:pointer}
+.kauf{border:1.5px solid var(--line);background:var(--sunk);border-radius:10px;min-height:38px;min-width:70px;padding:0 10px;font-family:var(--f-mono);font-size:.85rem;color:var(--muted);cursor:pointer}
 .kliste{padding:2px 0 6px}
-.kzeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px 8px 26px;font-size:15px;cursor:pointer;border-radius:10px}
-.kzeile:hover{background:rgba(140,150,255,.08)}
-.kwahl input[type=checkbox]{width:22px;height:22px;accent-color:#19e6ff;flex:none}
-.kfaell{font-size:12px;font-weight:800;color:var(--mut);white-space:nowrap}
-.kfaell.neu{color:var(--gr)}
+.kzeile{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 6px 8px 26px;font-size:.95rem;cursor:pointer;border-radius:10px}
+.kzeile:hover{background:var(--sunk)}
+.kwahl input[type=checkbox]{width:22px;height:22px;accent-color:var(--in);flex:none}
+.kfaell{font-family:var(--f-mono);font-size:.8rem;color:var(--muted);white-space:nowrap}
+.kfaell.neu{color:var(--good)}
 .kmodi{display:flex;flex-direction:column;gap:10px}
-.kmodus{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:rgba(7,5,26,.5);cursor:pointer}
-.kmodus b{font-size:16px}
-.kmodus span{font-size:13.5px;color:var(--mut);line-height:1.35}
-.kmodus[aria-pressed="true"]{border-color:var(--cy);background:rgba(25,230,255,.1);box-shadow:0 0 14px rgba(25,230,255,.25)}
-.kzahl{margin:16px 0 12px;color:var(--mut)}
+.kmodus{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);cursor:pointer}
+.kmodus b{font-family:var(--f-display);font-size:1.1rem}
+.kmodus span{font-size:.9rem;color:var(--muted);line-height:1.35}
+.kmodus[aria-pressed="true"]{border-color:var(--u);background:var(--u-bg)}
+.kmodus[aria-pressed="true"] b{color:var(--u)}
+.kzahl{margin:16px 0 12px;color:var(--muted)}
 .kzahl b{color:var(--ink)}
 .kstart .btn.big{width:100%}
 .kabfrage{display:flex;flex-direction:column;align-items:center;gap:18px;padding:4px 0 20px}
-.kfort{width:min(760px,100%);position:relative;height:28px;font-size:13px;font-weight:800;line-height:22px;color:var(--mut);text-align:right}
-.kfort i{position:absolute;left:0;bottom:0;height:4px;border-radius:2px;background:linear-gradient(90deg,var(--cy),var(--mg));transition:width .3s}
-.kkarte{width:min(760px,100%);min-height:300px;background:#fff;color:#1d2430;border-radius:18px;box-shadow:0 14px 36px rgba(0,0,0,.45),0 0 0 1px rgba(25,230,255,.25);padding:24px 32px 28px;display:flex;flex-direction:column;gap:14px;font-family:var(--hfont);background-image:linear-gradient(#eef2f7 1px,transparent 1px);background-size:100% 28px;-webkit-user-select:text;user-select:text}
+.kfort{width:min(760px,100%);position:relative;height:28px;font-family:var(--f-mono);font-size:.85rem;line-height:22px;color:var(--muted);text-align:right}
+.kfort i{position:absolute;left:0;bottom:0;height:6px;border-radius:3px;background:var(--u);transition:width .3s}
+.kkarte{width:min(760px,100%);min-height:300px;background:#fff;color:#1d2430;border-radius:18px;box-shadow:0 14px 36px var(--shadow);border:1px solid var(--line);padding:24px 32px 28px;display:flex;flex-direction:column;gap:14px;font-family:var(--hfont);background-image:linear-gradient(#eef2f7 1px,transparent 1px);background-size:100% 28px;-webkit-user-select:text;user-select:text}
 .kherk{font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#7d8796}
 .kkarte .kv{font-size:24px;font-weight:700;line-height:1.35}
 .kkarte .kr{border-top:2px dashed #c9d3e0;padding-top:14px;font-size:19px;line-height:1.5}
@@ -230,20 +435,26 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
 .kende b{font-size:30px}
 .kende p{font-size:18px;color:#4b5565}
 .kknoepfe{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
-.kbew{min-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.15;font-style:normal;text-transform:none;border:0;color:#fff}
+.kbew{min-width:130px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;line-height:1.15;border:0;color:#fff}
 .kbew small{font-size:12px;font-weight:600;opacity:.9}
 .kbew.nochmal{background:#c2352a} .kbew.schwer{background:#c46a00} .kbew.gut{background:#2e8b57} .kbew.einfach{background:#1f6fd1}
-@media (max-width:820px),(max-aspect-ratio:1/1){ .kwrap{grid-template-columns:1fr} }
+
+/* ===== Schmale Bildschirme ===== */
+@media (max-width:900px){.bento{grid-template-columns:1fr 1fr}.theft,.tapps{grid-column:span 2}.tprobe{grid-column:span 2}.tapps{grid-template-columns:1fr}.tapps-ic span{width:46px;height:46px}.tapps-ic img{width:32px;height:32px}.tkarten,.tikann{grid-column:span 1}}
+@media (max-width:820px),(max-aspect-ratio:1/1){.kwrap{grid-template-columns:1fr}}
+@media (max-width:700px){.quick .qbtn span{display:none}.bname,.ctx{display:none}.top{justify-content:space-between}.tkarten,.tikann{grid-column:span 2}}
+@media (prefers-reduced-motion:reduce){.tile,.app{transition:none}}
 
 /* ===== Druck (A4, hell) ===== */
 @media print{
   @page{size:A4;margin:14mm 15mm 16mm}
   html,body{height:auto!important;background:#fff!important;overflow:visible!important}
-  #app{position:static!important;background:#fff!important;overflow:visible!important}
-  #home,#tabbar,#viewer,#sheet,#toast,.hsafari,.lkopf,.hleiste,.hdruckhinweis,.pane:not(.aktiv){display:none!important}
+  #app{position:static!important;background:#fff!important;overflow:visible!important;display:block!important}
+  #stage{position:static!important}
+  .top,#home,#viewer,#sheet,#toast,.hsafari,.lkopf,.hleiste,.hdruckhinweis,.pane:not(.aktiv){display:none!important}
   .pane{position:static!important;overflow:visible!important;padding:0!important}
   .heft{display:block;padding:0}
-  .hblatt{width:auto;box-shadow:none;border-radius:0;padding:0;background:none;break-after:page;font-size:12pt}
+  .hblatt{width:auto;box-shadow:none;border:0;border-radius:0;padding:0;background:none;break-after:page;font-size:12pt}
   .hblatt:last-child{break-after:auto}
   .hb.merke,.hb.achtung,.hknr,.hbtag,.hf,table.htab thead th{-webkit-print-color-adjust:exact;print-color-adjust:exact}
   .habs h3{margin-top:18pt}
@@ -253,33 +464,52 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   .hs{max-width:150mm}
   .iktab{font-size:10.5pt} .iktab td{padding:3pt 6pt} .iktab td i{width:11pt;height:11pt}
 }
-
 </style>
 </head>
 <body>
 <div id="app">
-  <div id="home">
-    <header class="hero">
-      <div class="logo">G<span>T</span></div>
-      <div class="tag">Übungen, Spiele &amp; Zusammenfassungen</div>
-    </header>
-    <main id="list"></main>
-    <footer id="foot">
-      <div>Version <b id="ver"></b> · Server <b id="srv">…</b></div>
-      <button class="btn small" id="btnUpd">Nach Updates suchen</button>
-      <button class="btn small" id="btnHart" hidden>Alles neu laden</button>
-      <div id="updMsg"></div>
-    </footer>
+  <header class="top" id="top">
+    <button class="brand" type="button" data-go="start" aria-label="Zur Startseite"><span class="logo">GT</span><span class="bname">Grundlagen der Technik</span></button>
+    <div class="ctx" id="ctx"></div>
+    <nav class="quick" id="tabbar" aria-label="Bereiche">
+      <button class="qbtn" type="button" data-tab="start" aria-pressed="true" title="Startseite" aria-label="Startseite"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11l8-7 8 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/></svg></button>
+      <button class="qbtn" type="button" data-tab="apps" aria-pressed="false" title="Apps"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg><span>Apps</span></button>
+      <button class="qbtn" type="button" data-tab="heft" aria-pressed="false" title="Heft"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/></svg><span>Heft</span></button>
+      <button class="qbtn" type="button" data-tab="karten" aria-pressed="false" title="Karten"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><rect x="6.5" y="3" width="14" height="10" rx="2" transform="rotate(8 13.5 8)"/><rect x="3.5" y="9" width="14" height="11" rx="2"/></svg><span>Karten</span></button>
+      <button class="qbtn" type="button" id="themeBtn"></button>
+    </nav>
+  </header>
+
+  <div id="stage">
+    <div id="home">
+      <div class="start">
+        <header class="hero">
+          <div class="hero-l"><h1>G<span>T</span></h1><div><p class="eyebrow">Grundlagen der Technik · BK1</p><p class="lead">Übungen, Spiele &amp; Zusammenfassungen.</p></div></div>
+          <div class="heror"><button class="pillk" type="button" id="pillK" hidden></button><button class="countdown" type="button" id="countdown" data-go="probe" hidden></button></div>
+        </header>
+        <div class="bento" id="bento"></div>
+      </div>
+      <footer id="foot">
+        <div>Version <b id="ver"></b> · Server <b id="srv">…</b></div>
+        <button class="btn small" id="btnUpd">Nach Updates suchen</button>
+        <button class="btn small" id="btnHart" hidden>Alles neu laden</button>
+        <div id="updMsg"></div>
+        <button type="button" class="elektro" id="btnElektro" title="Übungen zur Klassenarbeit aus der Strom-Werkstatt (Elektrizitätslehre)"><span class="eltag">Elektro</span><span>Übungen zur KA · Strom-Werkstatt</span><svg class="ico" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+      </footer>
+    </div>
+
+    <div id="pApps" class="pane" hidden>
+      <header class="lkopf"><div class="ltitel"><span class="leye">Übungen und Spiele</span><h1>Apps</h1></div><span class="muted">Antippen für die Beschreibung</span></header>
+      <main id="list"></main>
+    </div>
+    <div id="pHeft" class="pane" hidden></div>
+    <div id="pProbe" class="pane" hidden></div>
+    <div id="pElektro" class="pane pelektro" hidden>
+      <div class="ebar"><button class="btn small" type="button" id="eBack">‹ Zurück</button><span class="eltag">Elektro</span><span class="etitel">Strom-Werkstatt · Übungen zur KA</span></div>
+      <iframe id="eFrame" title="Elektro: Strom-Werkstatt"></iframe>
+    </div>
+    <div id="pKarten" class="pane" hidden></div>
   </div>
-
-  <div id="pHeft" class="pane" hidden></div>
-  <div id="pKarten" class="pane" hidden></div>
-
-  <nav id="tabbar" aria-label="Bereiche">
-    <button data-tab="apps" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/></svg>Apps</button>
-    <button data-tab="heft" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M5 3.5h12a2 2 0 0 1 2 2v15H7a2 2 0 0 1-2-2z"/><path d="M5 18.5a2 2 0 0 1 2-2h12M9 8h6M9 11.5h4"/></svg>Heft</button>
-    <button data-tab="karten" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="6.5" y="3" width="14" height="10" rx="2" transform="rotate(8 13.5 8)"/><rect x="3.5" y="9" width="14" height="11" rx="2"/></svg>Karten</button>
-  </nav>
 
   <div id="sheet" hidden><div class="card" id="sheetCard"></div></div>
 
@@ -290,7 +520,7 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
 
   <div id="toast" hidden></div>
 </div>
-<script id="data" type="application/json">{"version":"20261201-6bb179c","stand":"01.12.2026 12:40","themen":[{"id":"kinematik","titel":"Kinematik"},{"id":"impuls","titel":"Impuls & Stöße"},{"id":"werkzeuge","titel":"Werkzeuge"}],"inhalte":[{"id":"redline","titel":"REDLINE","thema":"kinematik","typ":"spiel","beschreibung":"Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.","start":"index.html","icon":"inhalte/redline/icon.svg","farbe":"#ff3b5c","neuBis":"","gesperrt":true,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"kupplung","titel":"KUPPLUNG","thema":"impuls","typ":"spiel","beschreibung":"Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.","start":"index.html","icon":"inhalte/kupplung/icon.svg","farbe":"#ff2fd0","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"rueckstoss","titel":"RÜCKSTOSS-RENNEN","thema":"impuls","typ":"spiel","beschreibung":"Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.","start":"index.html","icon":"inhalte/rueckstoss/icon.svg","farbe":"#ffb52e","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":20},{"id":"crashtest","titel":"CRASHTEST","thema":"impuls","typ":"spiel","beschreibung":"Deine Karriere als Crash-Ingenieur: Zünde den Airbag im richtigen Moment, bau ein sicheres Auto mit knappem Budget, löse Unfallakten am F-t-Diagramm – und überstehe den Frontalcrash gegen den SUV.","start":"index.html","icon":"inhalte/crashtest/icon.svg","farbe":"#ff3b5c","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":30},{"id":"term-inator","titel":"TERM-INATOR","thema":"werkzeuge","typ":"spiel","beschreibung":"Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.","start":"index.html","icon":"inhalte/term-inator/icon.svg","farbe":"#a35cff","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10}]}</script>
+<script id="data" type="application/json">{"version":"20261210-gtd01","stand":"10.12.2026","themen":[{"id":"kinematik","titel":"Kinematik"},{"id":"impuls","titel":"Impuls & Stöße"},{"id":"werkzeuge","titel":"Werkzeuge"}],"inhalte":[{"id":"redline","titel":"REDLINE","thema":"kinematik","typ":"spiel","beschreibung":"Das Kinematik-Rennspiel: Zeichne das v(t)-Diagramm, fahre durch Ampeln und Baustellen und komme genau im Ziel an.","start":"index.html","icon":"inhalte/redline/icon.svg","farbe":"#ff3b5c","neuBis":"2026-12-24","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"kupplung","titel":"KUPPLUNG","thema":"impuls","typ":"spiel","beschreibung":"Zwei Wagen, ein Stoß – rechne vorher aus, was passiert, und triff das Ziel.","start":"index.html","icon":"inhalte/kupplung/icon.svg","farbe":"#ff2fd0","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10},{"id":"rueckstoss","titel":"RÜCKSTOSS-RENNEN","thema":"impuls","typ":"spiel","beschreibung":"Im Weltall kommst du nur voran, indem du etwas wegwirfst – dock sanft am Raumschiff an, allein oder im Duell.","start":"index.html","icon":"inhalte/rueckstoss/icon.svg","farbe":"#ffb52e","neuBis":"2026-12-15","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":20},{"id":"crashtest","titel":"CRASHTEST","thema":"impuls","typ":"spiel","beschreibung":"Deine Karriere als Crash-Ingenieur: Zünde den Airbag im richtigen Moment, bau ein sicheres Auto mit knappem Budget, löse Unfallakten am F-t-Diagramm – und überstehe den Frontalcrash gegen den SUV.","start":"index.html","icon":"inhalte/crashtest/icon.svg","farbe":"#ff3b5c","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":30},{"id":"term-inator","titel":"TERM-INATOR","thema":"werkzeuge","typ":"spiel","beschreibung":"Physikformeln umstellen per Drag & Drop: Zieh Größen über das Gleichheitszeichen, spiel dich durch fünf Welten, prüfe Einheiten und besiege den Endgegner mit der kleinsten Zahl an Zügen.","start":"index.html","icon":"inhalte/term-inator/icon.svg","farbe":"#a35cff","neuBis":"2026-12-31","gesperrt":false,"sperrtext":"Momentan gesperrt.","reihenfolge":10}]}</script>
 <script>
 /* GT · Heft „Impuls & Stöße“
    =====================================================================
@@ -530,6 +760,72 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
       { id: "imp-k4-austausch", v: "Zwei Körper stoßen zusammen. Welchen Kraftstoß erhalten sie?", r: "Gleich große, entgegengesetzte Kraftstöße: Die Kräfte sind gleich stark, entgegengesetzt und wirken gleich lange. Der eine gewinnt so viel Impuls, wie der andere verliert." },
       { id: "imp-k4-ms", v: "Worauf musst du beim Einsetzen von Δt achten?", r: "Δt in Sekunden einsetzen: 100 ms = 0,1 s." }
     ]
+  },
+  /* ================================ Kapitel 5 ================================ */
+  { kap: "k5", nr: 5, titel: "Beschleunigung und Kraft",
+    ichkann: [
+      "die Beschleunigung als Geschwindigkeitsänderung pro Zeit erklären und mit a = Δv / Δt berechnen.",
+      "im v-t-Diagramm die Beschleunigung als Steigung bestimmen.",
+      "am Vorzeichen von a erkennen, ob ein Körper schneller oder langsamer wird.",
+      "die Kraft mit F = m · a berechnen und die Formel umstellen.",
+      "die Gewichtskraft mit F<sub>G</sub> = m · g berechnen.",
+      "Masse und Gewichtskraft unterscheiden.",
+      { t: "erklären, wie F = m · a aus F = Δp / Δt folgt.", tief: true }
+    ],
+    abschnitte: [
+      { titel: "Beschleunigung", inhalt: [
+        ["merke", "<b>Beschleunigung:</b> Wird ein Körper schneller oder langsamer, ändert sich seine Geschwindigkeit. Die Beschleunigung sagt, wie schnell das geschieht: <b>Geschwindigkeitsänderung pro Zeit</b>."],
+        ["nebenformel", "Δv = v − v<sub>0</sub>", "immer: Geschwindigkeit am Ende minus Geschwindigkeit am Anfang."],
+        ["formel", "a = {Δv|Δt}", "für jede gleichmäßige Geschwindigkeitsänderung."],
+        ["groessen", [["a", "Beschleunigung", "{m|s²}"], ["Δv", "Geschwindigkeitsänderung", "{m|s}"], ["Δt", "Zeitdauer", "s"]]],
+        ["merke", "<b>a = 5 m/s²</b> heißt: In jeder Sekunde kommen 5 m/s dazu. Ein Kart, das in 4,0 s aus dem Stand auf 72 km/h = 20 m/s kommt, hat a = 20 m/s : 4,0 s = 5,0 m/s²."],
+        ["achtung", "Geschwindigkeiten vor dem Rechnen in <b>m/s</b> umrechnen (km/h : 3,6), Zeiten in <b>s</b>."]
+      ]},
+      { titel: "Beschleunigung im v-t-Diagramm", inhalt: [
+        ["merke", "Im v-t-Diagramm ist die Beschleunigung die <b>Steigung</b> der Geraden. Je steiler die Gerade, desto größer die Beschleunigung."],
+        ["skizze", "beschl", "Steigungsdreieck: Δv nach oben, Δt nach rechts. Die Steigung Δv / Δt ist die Beschleunigung."],
+        ["merke", "<b>Bremsen:</b> Die Geschwindigkeit wird kleiner, also ist Δv negativ und damit auch <b>a negativ</b>. Eine waagerechte Gerade bedeutet konstante Geschwindigkeit: a = 0."],
+        ["text", "Die <b>Fläche unter der Geraden</b> im v-t-Diagramm ist die zurückgelegte Strecke. Bei konstanter Geschwindigkeit ist das ein Rechteck: s = v · t."]
+      ]},
+      { titel: "Kraft und Beschleunigung", inhalt: [
+        ["merke", "Eine Kraft ändert die Geschwindigkeit eines Körpers. Je größer die Kraft und je kleiner die Masse, desto größer die Beschleunigung."],
+        ["formel", "F = m · a", "für einen Körper mit gleichbleibender Masse."],
+        ["groessen", [["F", "Kraft", "N"], ["m", "Masse", "kg"], ["a", "Beschleunigung", "{m|s²}"]]],
+        ["nebenformel", "1 N = 1 kg · {m|s²}", "die Einheit Newton."],
+        ["text", "Umstellen: a = {F|m} und m = {F|a}. Beispiel Fußball: Ein Ball (0,43 kg) wird in 0,10 s auf 20 m/s beschleunigt. a = 20 m/s : 0,10 s = 200 m/s², F = 0,43 kg · 200 m/s² = 86 N."],
+        ["achtung", "Masse immer in <b>kg</b> einsetzen: 170 g = 0,170 kg."]
+      ]},
+      { titel: "Woher kommt F = m · a?", tief: true, inhalt: [
+        ["merke", "Aus dem Kraftstoß F = {Δp|Δt} wird bei gleicher Masse F = m · a. Denn Δp = m · Δv, und {Δv|Δt} ist die Beschleunigung a."],
+        ["nebenformel", "F = {Δp|Δt} = {m · Δv|Δt} = m · a", "beide Wege führen zum selben Ergebnis."]
+      ]},
+      { titel: "Gewichtskraft", inhalt: [
+        ["merke", "Die <b>Gewichtskraft</b> ist die Kraft, mit der ein Planet einen Körper anzieht."],
+        ["formel", "F<sub>G</sub> = m · g", "auf jedem Planeten oder Mond mit dem passenden g."],
+        ["groessen", [["F<sub>G</sub>", "Gewichtskraft", "N"], ["m", "Masse", "kg"], ["g", "Fallbeschleunigung (Gravitationsfeldstärke)", "{N|kg} = {m|s²}"]]],
+        ["tabelle", [["Ort", "g in N/kg", "Gewichtskraft für 80 kg"], ["Erde", "9,81", "785 N"], ["Mond", "1,62", "130 N"], ["Mars", "3,7", "296 N"]]],
+        ["skizze", "gewicht", "Gleiche Masse, verschiedene Gewichtskraft: Der Pfeil ist umso länger, je stärker der Planet zieht."],
+        ["merke", "Die <b>Masse</b> (in kg) ist überall gleich. Die <b>Gewichtskraft</b> (in N) hängt vom Ort ab. Ein frei fallender Körper hat die Beschleunigung a = g."],
+        ["achtung", "Masse und Gewichtskraft nicht verwechseln: Die Masse misst man in <b>kg</b>, die Gewichtskraft in <b>N</b>."]
+      ]}
+    ],
+    karten: [
+      { id: "imp-k5-def", v: "Was gibt die <b>Beschleunigung</b> an?", r: "Wie schnell sich die Geschwindigkeit ändert: Geschwindigkeitsänderung pro Zeit." },
+      { id: "imp-k5-formel", v: "Wie berechnest du die Beschleunigung?", r: "a = {Δv|Δt}<br>mit Δv = v − v<sub>0</sub> (Ende minus Anfang)" },
+      { id: "imp-k5-einheit", v: "Welche Einheit hat die Beschleunigung?", r: "m/s² (Meter pro Sekunde zum Quadrat)" },
+      { id: "imp-k5-bedeutung", v: "Was bedeutet a = 5 m/s²?", r: "In jeder Sekunde kommen 5 m/s Geschwindigkeit dazu." },
+      { id: "imp-k5-steigung", v: "Wo findest du die Beschleunigung im v-t-Diagramm?", r: "Sie ist die Steigung der Geraden: Δv geteilt durch Δt.", s: "beschl" },
+      { id: "imp-k5-bremsen", v: "Ein Zug bremst. Welches Vorzeichen hat a?", r: "Negativ. Die Geschwindigkeit wird kleiner, also ist Δv negativ." },
+      { id: "imp-k5-waagerecht", v: "Im v-t-Diagramm verläuft eine Gerade waagerecht. Wie groß ist a?", r: "a = 0. Die Geschwindigkeit bleibt gleich." },
+      { id: "imp-k5-flaeche", v: "Was bedeutet die Fläche unter der Geraden im v-t-Diagramm?", r: "Die zurückgelegte Strecke." },
+      { id: "imp-k5-fma", v: "Wie hängen Kraft, Masse und Beschleunigung zusammen?", r: "F = m · a<br>also a = {F|m}" },
+      { id: "imp-k5-newton", v: "Was ist 1 Newton?", r: "1 N = 1 kg · m/s². Die Kraft, die 1 kg mit 1 m/s² beschleunigt." },
+      { id: "imp-k5-herleitung", v: "Wie folgt F = m · a aus F = Δp / Δt?", r: "Δp = m · Δv, also F = m · {Δv|Δt} = m · a." },
+      { id: "imp-k5-gewicht", v: "Wie berechnest du die <b>Gewichtskraft</b>?", r: "F<sub>G</sub> = m · g<br>Erde: g = 9,81 N/kg, Mond: g = 1,62 N/kg", s: "gewicht" },
+      { id: "imp-k5-masse", v: "Ein Astronaut fliegt von der Erde zum Mond. Was ändert sich: Masse oder Gewichtskraft?", r: "Nur die Gewichtskraft. Die Masse ist überall gleich." },
+      { id: "imp-k5-fall", v: "Welche Beschleunigung hat ein frei fallender Körper?", r: "a = g, auf der Erde also 9,81 m/s²." },
+      { id: "imp-k5-gramm", v: "Ein Puck hat 170 g. Was setzt du in F = m · a ein?", r: "m = 0,170 kg. Masse immer in kg einsetzen." }
+    ]
   }
   ],
 
@@ -537,6 +833,20 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
      G = Zeichenhilfen aus dem Portal: svg, pf (Pfeil), t (Text), l (Linie), k (Kreis), wagen, feder.
      Farben der Pfeile: "k" grau-schwarz, "b" blau, "o" orange, "g" grün. */
   skizzen: {
+    beschl(G) { const id = "s-beschl", x0 = 70, y0 = 200; let g = "";
+      g += G.pf(id, x0, y0, 600, y0, "k", "ax") + G.pf(id, x0, y0 + 8, x0, 20, "k", "ax") + G.t(606, y0 + 5, "t in s", "gr", "start") + G.t(x0 + 10, 26, "v in m/s", "gr", "start");
+      g += G.l(x0, y0, 460, 50, "pbd2");
+      g += G.l(200, 150, 380, 150, "md") + G.l(380, 150, 380, 80.8, "md");
+      g += G.pf(id, 200, 172, 380, 172, "o", "m", true) + G.t(290, 192, "Δt", "mt");
+      g += G.pf(id, 404, 150, 404, 80.8, "o", "m", true) + G.t(414, 121, "Δv", "mt", "start");
+      g += G.t(470, 60, "a = Δv / Δt", "bt", "start") + G.t(470, 80, "= Steigung", "bt", "start");
+      return G.svg(id, 640, 220, g, "Beschleunigung als Steigung im v-t-Diagramm"); },
+    gewicht(G) { const id = "s-gew"; let g = "";
+      const ort = (x, name, farbe, F) => { const L = Math.max(16, F / 785 * 100);
+        return G.t(x, 24, name, "gr") + '<rect x="' + (x - 34) + '" y="36" width="68" height="56" rx="10" fill="' + farbe + '"/>' + G.t(x, 69, "80 kg", "wt") +
+          G.pf(id, x, 92, x, 92 + L, "b", "pb") + G.t(x + 12, 100 + L / 2, 'F<tspan baseline-shift="sub" font-size="11">G</tspan> = ' + F + ' N', "bt", "start"); };
+      g += ort(110, "Erde", "#1f6fd1", 785) + ort(320, "Mars", "#c46a00", 296) + ort(530, "Mond", "#5d6675", 130);
+      return G.svg(id, 640, 206, g, "Gewichtskraft auf Erde, Mars und Mond"); },
     traegheit(G) { const id = "s-traeg"; let g = "";
       g += G.t(165, 22, "Wagen fährt", "gr") + G.l(20, 170, 300, 170, "k");
       g += G.wagen(60, 170, 150, 44, "", "#9cc1ef") + `<rect x="95" y="78" width="60" height="36" rx="3" fill="#c46a00"/>` + G.t(125, 101, "Klotz", "wt");
@@ -846,6 +1156,15 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     zaehl();
   }
 
+  // Abfrage direkt starten (Knopf „Weitermachen“ auf der Startseite): gewählte Karten, zuletzt benutzter Modus
+  function startAbfrage(root) {
+    const S = kStand(), jetzt = Date.now();
+    let q = alleKarten().filter((c) => S.sel[c.id] !== false);
+    if (S.modus === 'wieder') q = q.filter((c) => faellig(S, c, jetzt));
+    if (!q.length) { renderKarten(root); return; }
+    if (S.modus === 'zufall') for (let i = q.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [q[i], q[j]] = [q[j], q[i]]; }
+    abfrage(root, q, S.modus);
+  }
   function abfrage(root, queue, modus) {
     const S = kStand(), gesamt = queue.length; let fertig = 0, zeigt = false;
     root.innerHTML = '';
@@ -882,10 +1201,273 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     zeichne();
   }
 
-  window.GTL = { HEFTE, renderHeft, renderKarten, renderDruck, _wieder: wiederNeu, _G: G };
+  window.GTL = { HEFTE, renderHeft, renderKarten, renderDruck, setHeft: (o) => { Object.assign(ST, o); saveST(); }, startAbfrage, _wieder: wiederNeu, _G: G };
 })();
+</script>
+<script>
+/* GT · Probearbeiten
+   Je Probearbeit vier Aufgaben, je Aufgabe: Text, optional Diagramm (dia), Teilaufgaben (teile),
+   gestufte Hilfe (tipps: zwei Stufen) und Lösung (loesung: eine Zeile je Teilaufgabe).
+   Brüche: {Zähler|Nenner}. Tiefgestellt: <sub>…</sub>. */
+window.GT_PROBEN = [
+{ id: "p1", titel: "Probearbeit 1", aufgaben: [
+  { thema: "Impulserhaltung", titel: "Sprung aus dem Ruderboot",
+    muster: [["Vor dem Absprung ruhen Jonas und Boot: p<sub>vorher</sub> = 0.", "Das System ist abgeschlossen (Wasserwiderstand vernachlässigt), also gilt die Impulserhaltung.", "A: p<sub>nachher</sub> = p<sub>vorher</sub> = 0."], ["Bezugsrichtung s: zum Steg (Sprungrichtung)", "Geg.: m<sub>J</sub> = 60 kg, u<sub>J</sub> = +2,0 m/s, m<sub>B</sub> = 120 kg &nbsp; Ges.: u<sub>B</sub>", "0 = m<sub>J</sub> · u<sub>J</sub> + m<sub>B</sub> · u<sub>B</sub>", "u<sub>B</sub> = −{m<sub>J</sub> · u<sub>J</sub>|m<sub>B</sub>} = −{60 kg · 2,0 m/s|120 kg} = −1,0 m/s", "A: Das Boot fährt mit 1,0 m/s vom Steg weg (Minus: entgegen s)."], ["Masse des Boots mit Rucksack: m<sub>B</sub> = 120 kg + 30 kg = 150 kg", "u<sub>B</sub> = −{60 kg · 2,0 m/s|150 kg} = −0,8 m/s", "A: Das Boot ist mit 0,8 m/s langsamer als in b), weil sich derselbe Impuls auf mehr Masse verteilt."]],
+    text: "Jonas (60 kg) steht in einem ruhenden Ruderboot (120 kg) am Steg. Er springt waagerecht mit 2,0 m/s aus dem Boot auf den Steg. Den Widerstand des Wassers kannst du vernachlässigen.",
+    teile: [
+      "Wie groß ist der Gesamtimpuls von Jonas und Boot vor und nach dem Absprung? Begründe.",
+      "Lege eine Bezugsrichtung fest und berechne die Geschwindigkeit des Boots nach dem Absprung.",
+      "Beim nächsten Mal liegt noch ein Rucksack (30 kg) im Boot, Jonas springt wieder mit 2,0 m/s ab. Berechne die Geschwindigkeit des Boots und vergleiche mit b)."],
+    tipps: [
+      "Vor dem Absprung ruhen Jonas und Boot, der Gesamtimpuls ist 0. Er bleibt 0, weil keine äußere Kraft in Sprungrichtung wirkt.",
+      "Rückstoß: 0 = m<sub>J</sub> · u<sub>J</sub> + m<sub>B</sub> · u<sub>B</sub>. Bezugsrichtung in Sprungrichtung: u<sub>J</sub> = +2,0 m/s. In c) gehört der Rucksack zur Masse des Boots."],
+    loesung: [
+      "Vorher ruhen beide: p<sub>ges</sub> = 0. Wegen der Impulserhaltung ist auch nachher p<sub>ges</sub> = 0.",
+      "Bezugsrichtung s zum Steg: 0 = 60 kg · 2,0 m/s + 120 kg · u<sub>B</sub>, also u<sub>B</sub> = −120 kg·m/s : 120 kg = −1,0 m/s. Das Boot fährt mit 1,0 m/s vom Steg weg.",
+      "0 = 60 kg · 2,0 m/s + 150 kg · u<sub>B</sub>, also u<sub>B</sub> = −120 kg·m/s : 150 kg = −0,8 m/s. Das Boot ist langsamer als in b), weil sich derselbe Impuls auf eine größere Masse verteilt."] },
+  { thema: "Stöße", titel: "Pfeil im Sandsack",
+    muster: [["A: Vollständig unelastischer Stoß, denn der Pfeil bleibt stecken und beide bewegen sich danach gemeinsam."], ["Geg.: m<sub>1</sub> = 20 g = 0,020 kg, v<sub>1</sub> = 60 m/s, m<sub>2</sub> = 2,0 kg, v<sub>2</sub> = 0 &nbsp; Ges.: u", "u = {m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub>|m<sub>1</sub> + m<sub>2</sub>} = {0,020 kg · 60 m/s + 0|2,02 kg} = {1,2 kg·m/s|2,02 kg} ≈ 0,59 m/s", "A: Pfeil und Sandsack bewegen sich mit etwa 0,59 m/s weiter."], ["A: Der Impuls des Pfeils (1,2 kg·m/s) verteilt sich nach dem Treffer auf eine rund hundertmal größere Masse. Deshalb ist u viel kleiner."], ["Bezugsrichtung s: Flugrichtung des Pfeils, also v<sub>2</sub> = −0,50 m/s", "u = {0,020 kg · 60 m/s + 2,0 kg · (−0,50 m/s)|2,02 kg} = {0,20 kg·m/s|2,02 kg} ≈ 0,10 m/s", "A: u ist positiv: Der Sandsack bewegt sich mit etwa 0,10 m/s in Flugrichtung des Pfeils."]],
+    text: "Ein Pfeil (20 g) fliegt mit 60 m/s waagerecht in einen ruhenden Sandsack (2,0 kg), der an einem langen Seil hängt. Der Pfeil bleibt im Sandsack stecken.",
+    teile: [
+      "Um welche Stoßart handelt es sich? Begründe.",
+      "Berechne die gemeinsame Geschwindigkeit u von Pfeil und Sandsack direkt nach dem Treffer.",
+      "Erkläre ohne Rechnung, warum u viel kleiner ist als die Geschwindigkeit des Pfeils.",
+      "Bei einem zweiten Schuss schwingt der Sandsack gerade mit 0,50 m/s auf den Schützen zu, als der Pfeil (wieder 60 m/s) ihn trifft. Berechne u und gib an, in welche Richtung sich der Sandsack danach bewegt."],
+    tipps: [
+      "Bleiben Pfeil und Sandsack nach dem Treffer zusammen? Rechne die Masse des Pfeils in kg um: 20 g = 0,020 kg.",
+      "u = {m<sub>1</sub> · v<sub>1</sub> + m<sub>2</sub> · v<sub>2</sub>|m<sub>1</sub> + m<sub>2</sub>}. In d) kommt der Sandsack dem Pfeil entgegen, also ist v<sub>2</sub> negativ."],
+    loesung: [
+      "Vollständig unelastischer Stoß: Der Pfeil bleibt stecken, beide bewegen sich danach mit derselben Geschwindigkeit.",
+      "u = {0,020 kg · 60 m/s + 2,0 kg · 0|2,02 kg} = {1,2 kg·m/s|2,02 kg} ≈ 0,59 m/s.",
+      "Der Impuls des leichten Pfeils verteilt sich nach dem Treffer auf eine etwa hundertmal größere Masse.",
+      "Bezugsrichtung in Flugrichtung des Pfeils, also v<sub>2</sub> = −0,50 m/s: u = {0,020 · 60 + 2,0 · (−0,50)|2,02} m/s = {0,20|2,02} m/s ≈ 0,10 m/s. u ist positiv: Der Sandsack bewegt sich danach langsam in Flugrichtung des Pfeils."] },
+  { thema: "Kraftstoß", titel: "Sturz mit dem Fahrrad",
+    muster: [["Bezugsrichtung s: Bewegungsrichtung des Kopfes", "Geg.: m = 5,0 kg, v<sub>1</sub> = 6,0 m/s, v<sub>2</sub> = 0", "Δp = p<sub>2</sub> − p<sub>1</sub> = 0 − 5,0 kg · 6,0 m/s = −30 kg·m/s", "A: Der Impuls des Kopfes ändert sich um 30 kg·m/s (entgegen der Bewegung)."], ["Δt<sub>ohne</sub> = 5 ms = 0,005 s, &nbsp; Δt<sub>mit</sub> = 20 ms = 0,020 s", "ohne Helm: F̄ = {Δp|Δt} = {30 kg·m/s|0,005 s} = 6000 N", "mit Helm: F̄ = {30 kg·m/s|0,020 s} = 1500 N", "A: Mit Helm wirkt nur ein Viertel der Kraft."], ["Δp ist durch Masse und Aufprallgeschwindigkeit festgelegt.", "Der Helm verformt sich und verlängert die Bremszeit Δt (hier auf das Vierfache).", "A: Wegen F̄ = {Δp|Δt} wird die mittlere Kraft auf den Kopf kleiner (hier ein Viertel)."], [{"dia": {"serien": [{"pts": [[0, 0], [2.5, 12000], [5, 0]], "cls": "m", "n": "ohne Helm", "at": [2.5, 12000]}, {"pts": [[0, 0], [10, 3000], [20, 0]], "cls": "pb", "n": "mit Helm", "at": [12, 3000]}], "xmax": 22, "ymax": 13000, "xstep": 5, "ystep": 3000, "xl": "t in ms", "yl": "F in N"}}, "A: Beide Flächen sind gleich groß. Die Fläche unter der F-t-Kurve ist der Kraftstoß, also Δp = 30 N·s."]],
+    text: "Bei einem Sturz prallt der Kopf (m = 5,0 kg) mit 6,0 m/s auf den Boden und wird bis zum Stillstand abgebremst. Ohne Helm dauert das Abbremsen 5 ms, mit Helm 20 ms.",
+    teile: [
+      "Berechne die Impulsänderung des Kopfes.",
+      "Berechne die mittlere Kraft auf den Kopf ohne Helm und mit Helm.",
+      "Erkläre, wie der Helm den Kopf schützt. Verwende die Begriffe Impulsänderung, Zeit und Kraft.",
+      "Skizziere beide Kraftverläufe in einem gemeinsamen F-t-Diagramm. Was haben die beiden Flächen unter den Kurven gemeinsam?"],
+    tipps: [
+      "Δp = p<sub>2</sub> − p<sub>1</sub>: Nach dem Aufprall ruht der Kopf. Zeiten in Sekunden: 5 ms = 0,005 s.",
+      "F̄ = {Δp|Δt}. Δp ist in beiden Fällen gleich, nur Δt ändert sich. Die Fläche unter der F-t-Kurve ist der Kraftstoß."],
+    loesung: [
+      "Bezugsrichtung in Bewegungsrichtung: Δp = 0 − 5,0 kg · 6,0 m/s = −30 kg·m/s. Der Betrag ist 30 kg·m/s.",
+      "Ohne Helm: F̄ = 30 kg·m/s : 0,005 s = 6000 N. Mit Helm: F̄ = 30 kg·m/s : 0,020 s = 1500 N.",
+      "Die Impulsänderung ist durch Masse und Geschwindigkeit festgelegt. Der Helm verformt sich und verlängert die Bremszeit Δt auf das Vierfache. Dadurch sinkt die mittlere Kraft auf ein Viertel.",
+      "Ohne Helm: schmaler, hoher Buckel. Mit Helm: breiter, flacher Buckel. Beide Flächen sind gleich groß, denn die Fläche ist der Kraftstoß und damit Δp."] },
+  { thema: "Beschleunigung und Kraft", titel: "Mit dem E-Bike los",
+    muster: [["I (0 bis 5 s): gleichmäßig schneller von 0 auf 6 m/s", "II (5 bis 15 s): konstante Geschwindigkeit 6 m/s", "III (15 bis 18 s): gleichmäßig abbremsen bis zum Stillstand"], ["a = {Δv|Δt}", "I: a = {6 m/s − 0|5 s} = 1,2 m/s² &nbsp;&nbsp; II: a = {0|10 s} = 0 &nbsp;&nbsp; III: a = {0 − 6 m/s|3 s} = −2,0 m/s²", "A: Das Minus in Abschnitt III bedeutet: Sie bremst."], ["Geg.: m = 100 kg, a = 1,2 m/s² &nbsp; Ges.: F", "F = m · a = 100 kg · 1,2 m/s² = 120 N", "A: Das E-Bike wird mit einer Kraft von 120 N beschleunigt."], ["Strecke = Fläche unter dem Graphen (Rechteck)", "s = v · t = 6 m/s · 10 s = 60 m", "A: In Abschnitt II legt sie 60 m zurück."], ["a = {F|m} = {200 N|100 kg} = 2,0 m/s²", "a = {Δv|Δt} &nbsp;⇒&nbsp; Δt = {Δv|a} = {6 m/s|2,0 m/s²} = 3,0 s", "A: Im Turbo-Modus erreicht sie 6 m/s schon nach 3,0 s."]],
+    text: "Eine Fahrerin fährt mit ihrem E-Bike an einer Ampel los. Fahrerin und Rad haben zusammen eine Masse von 100 kg. Das v-t-Diagramm zeigt die Fahrt.",
+    dia: { pts: [[0, 0], [5, 6], [15, 6], [18, 0]], xmax: 20, ymax: 8, xstep: 2, ystep: 2, xl: "t in s", yl: "v in m/s", ab: [[0, 5, "I"], [5, 15, "II"], [15, 18, "III"]] },
+    teile: [
+      "Beschreibe die Bewegung in den Abschnitten I, II und III.",
+      "Berechne die Beschleunigung in jedem Abschnitt.",
+      "Berechne die Kraft, die das E-Bike in Abschnitt I beschleunigt.",
+      "Bestimme die Strecke, die die Fahrerin in Abschnitt II zurücklegt.",
+      "Im Turbo-Modus wirkt in Abschnitt I eine Kraft von 200 N. Nach welcher Zeit erreicht sie dann 6 m/s?"],
+    tipps: [
+      "Die Steigung im v-t-Diagramm ist die Beschleunigung: Steigt die Gerade, ist sie waagerecht oder fällt sie? Die Strecke ist die Fläche unter dem Graphen.",
+      "a = {Δv|Δt} und F = m · a. Für e) zuerst a = {F|m} berechnen, dann a = {Δv|Δt} nach Δt umstellen: Δt = {Δv|a}."],
+    loesung: [
+      "I (0 bis 5 s): Sie wird gleichmäßig schneller bis 6 m/s. II (5 bis 15 s): Sie fährt mit konstant 6 m/s. III (15 bis 18 s): Sie bremst gleichmäßig bis zum Stillstand.",
+      "I: a = 6 m/s : 5 s = 1,2 m/s². II: a = 0. III: a = (0 − 6 m/s) : 3 s = −2,0 m/s² (Bremsen, deshalb negativ).",
+      "F = m · a = 100 kg · 1,2 m/s² = 120 N.",
+      "Die Fläche ist ein Rechteck: s = 6 m/s · 10 s = 60 m.",
+      "a = 200 N : 100 kg = 2,0 m/s². Δt = 6 m/s : 2,0 m/s² = 3,0 s."] }
+]},
+{ id: "p2", titel: "Probearbeit 2", aufgaben: [
+  { thema: "Impulserhaltung", titel: "Allein im All",
+    muster: [["Vor dem Wurf ruhen Astronautin und Koffer: p<sub>ges</sub> = 0.", "Der Koffer bekommt Impuls von der Station weg.", "A: Damit p<sub>ges</sub> = 0 bleibt, bekommt die Astronautin gleich viel Impuls zur Station hin (Rückstoß)."], ["Bezugsrichtung s: Wurfrichtung des Koffers", "Geg.: m<sub>K</sub> = 5,0 kg, u<sub>K</sub> = 4,2 m/s, m<sub>A</sub> = 70 kg &nbsp; Ges.: u<sub>A</sub>", "0 = m<sub>K</sub> · u<sub>K</sub> + m<sub>A</sub> · u<sub>A</sub>", "u<sub>A</sub> = −{5,0 kg · 4,2 m/s|70 kg} = −0,30 m/s", "A: Sie gleitet mit 0,30 m/s zur Station."], ["doppelt so schnell: u<sub>A</sub> = −0,60 m/s", "u<sub>K</sub> = −{m<sub>A</sub> · u<sub>A</sub>|m<sub>K</sub>} = −{70 kg · (−0,60 m/s)|5,0 kg} = 8,4 m/s", "A: Sie müsste den Koffer mit 8,4 m/s werfen."], ["p<sub>Flasche</sub> = 10 kg · 2,1 m/s = 21 kg·m/s", "p<sub>Koffer</sub> = 5,0 kg · 4,2 m/s = 21 kg·m/s", "A: Beide Impulse sind gleich groß. Sie wäre genauso schnell wie in b): 0,30 m/s."]],
+    text: "Eine Astronautin schwebt ruhig neben der Raumstation, ihr Sicherungsseil ist gerissen. Mit Anzug hat sie eine Masse von 70 kg. Um zurückzukommen, wirft sie einen Werkzeugkoffer (5,0 kg) mit 4,2 m/s von der Station weg.",
+    teile: [
+      "Erkläre mit dem Impuls, warum sich die Astronautin danach zur Station bewegt.",
+      "Berechne ihre Geschwindigkeit nach dem Wurf.",
+      "Mit welcher Geschwindigkeit hätte sie den Koffer werfen müssen, um doppelt so schnell zur Station zu gleiten?",
+      "Statt des Koffers könnte sie eine Sauerstoffflasche (10 kg) mit 2,1 m/s wegwerfen. Wäre sie dann schneller oder langsamer als in b)? Begründe mit einer Rechnung."],
+    tipps: [
+      "Vor dem Wurf ruhen Astronautin und Koffer, der Gesamtimpuls ist 0. Er bleibt auch nach dem Wurf 0.",
+      "0 = m<sub>K</sub> · u<sub>K</sub> + m<sub>A</sub> · u<sub>A</sub>. Lege die Bezugsrichtung in Wurfrichtung des Koffers."],
+    loesung: [
+      "Vorher ist der Gesamtimpuls 0. Der Koffer bekommt Impuls von der Station weg. Damit der Gesamtimpuls 0 bleibt, bekommt die Astronautin gleich viel Impuls in die Gegenrichtung, also zur Station hin (Rückstoß).",
+      "0 = 5,0 kg · 4,2 m/s + 70 kg · u<sub>A</sub>, also u<sub>A</sub> = −21 kg·m/s : 70 kg = −0,30 m/s. Sie gleitet mit 0,30 m/s zur Station.",
+      "Doppelte Geschwindigkeit braucht doppelten Impuls: 70 kg · 0,60 m/s = 42 kg·m/s. Der Koffer müsste also mit 42 kg·m/s : 5,0 kg = 8,4 m/s geworfen werden.",
+      "Impuls der Flasche: 10 kg · 2,1 m/s = 21 kg·m/s, genauso viel wie beim Koffer. Sie wäre gleich schnell wie in b): 0,30 m/s."] },
+  { thema: "Stöße", titel: "Zusammenprall beim Eishockey",
+    muster: [["A: Vollständig unelastischer Stoß, denn die Spieler halten sich fest und bewegen sich gemeinsam weiter.", "Unterschied: Beim elastischen Stoß trennen sich die Körper wieder, und die Bewegungsenergie bleibt erhalten."], ["Bezugsrichtung s nach rechts: v<sub>A</sub> = +5,0 m/s, v<sub>B</sub> = −4,0 m/s", "p<sub>ges</sub> = m<sub>A</sub> · v<sub>A</sub> + m<sub>B</sub> · v<sub>B</sub> = 90 kg · 5,0 m/s + 80 kg · (−4,0 m/s)", "A: p<sub>ges</sub> = 450 kg·m/s − 320 kg·m/s = 130 kg·m/s"], ["u = {p<sub>ges</sub>|m<sub>A</sub> + m<sub>B</sub>} = {130 kg·m/s|170 kg} ≈ 0,76 m/s", "A: u ist positiv: Beide gleiten mit 0,76 m/s nach rechts, in Fahrtrichtung von A."], ["Stehen bleiben heißt: u = 0, also p<sub>ges</sub> = 0", "0 = 90 kg · 5,0 m/s + 80 kg · v<sub>B</sub> &nbsp;⇒&nbsp; v<sub>B</sub> = −{450 kg·m/s|80 kg} ≈ −5,6 m/s", "A: B hätte mit 5,6 m/s entgegenkommen müssen."], ["A: Die Kugeln tauschen ihre Geschwindigkeiten. Die stoßende Kugel bleibt liegen, die getroffene rollt mit 2 m/s weiter."]],
+    text: "Spieler A (90 kg) fährt mit 5,0 m/s nach rechts. Spieler B (80 kg) kommt ihm mit 4,0 m/s entgegen. Die beiden prallen zusammen und halten sich aneinander fest.",
+    teile: [
+      "Um welche Stoßart handelt es sich? Nenne einen Unterschied zum elastischen Stoß.",
+      "Lege eine Bezugsrichtung fest und berechne den Gesamtimpuls vor dem Stoß.",
+      "Berechne die gemeinsame Geschwindigkeit nach dem Stoß. In welche Richtung bewegen sich die beiden?",
+      "Wie schnell hätte B fahren müssen, damit beide nach dem Stoß stehen bleiben?",
+      "Eine Billardkugel rollt mit 2 m/s auf eine gleich schwere, ruhende Kugel (elastischer Stoß). Beschreibe, was passiert."],
+    tipps: [
+      "Halten sich die Spieler fest, bewegen sie sich danach gemeinsam. Mit Bezugsrichtung nach rechts hat B eine negative Geschwindigkeit.",
+      "p<sub>ges</sub> = m<sub>A</sub> · v<sub>A</sub> + m<sub>B</sub> · v<sub>B</sub> und u = {p<sub>ges</sub>|m<sub>A</sub> + m<sub>B</sub>}. Beide bleiben stehen, wenn p<sub>ges</sub> = 0 ist."],
+    loesung: [
+      "Vollständig unelastischer Stoß, denn die Spieler bleiben zusammen. Beim elastischen Stoß trennen sich die Körper wieder, die Verformung geht zurück und die Bewegungsenergie bleibt erhalten.",
+      "Bezugsrichtung nach rechts: p<sub>ges</sub> = 90 kg · 5,0 m/s + 80 kg · (−4,0 m/s) = 450 kg·m/s − 320 kg·m/s = 130 kg·m/s.",
+      "u = 130 kg·m/s : 170 kg ≈ 0,76 m/s. u ist positiv: Beide bewegen sich nach rechts, in die Richtung von A.",
+      "p<sub>ges</sub> = 0 heißt: 80 kg · v<sub>B</sub> = −450 kg·m/s, also v<sub>B</sub> ≈ −5,6 m/s. B hätte mit 5,6 m/s entgegenkommen müssen.",
+      "Die Kugeln tauschen ihre Geschwindigkeiten: Die stoßende Kugel bleibt liegen, die getroffene rollt mit 2 m/s weiter."] },
+  { thema: "Kraftstoß", titel: "Aufschlag beim Tennis",
+    muster: [["Δt = 5 ms = 0,005 s", "F<sub>max</sub> = 1200 N"], ["Kraftstoß = Fläche unter der Kurve (Dreieck)", "F̄ · Δt = ½ · 0,005 s · 1200 N = 3,0 N·s", "A: Der Kraftstoß beträgt 3,0 N·s, also ist Δp = 3,0 kg·m/s."], ["F̄ = {Δp|Δt} = {3,0 N·s|0,005 s} = 600 N", "A: Die Kraft steigt erst an und fällt dann ab, sie ist fast die ganze Zeit kleiner als 1200 N. Ein Rechteck mit gleicher Fläche ist nur halb so hoch."], ["Geg.: m = 58 g = 0,058 kg, Δp = 3,0 kg·m/s, der Ball ruht vorher", "u = {Δp|m} = {3,0 kg·m/s|0,058 kg} ≈ 52 m/s", "52 m/s · 3,6 ≈ 186 km/h", "A: Der Ball fliegt mit etwa 52 m/s, das sind rund 186 km/h."]],
+    text: "Beim Aufschlag trifft der Schläger einen ruhenden Tennisball (m = 58 g). Das F-t-Diagramm zeigt vereinfacht die Kraft auf den Ball während des Kontakts.",
+    dia: { pts: [[0, 0], [2.5, 1200], [5, 0]], xmax: 6, ymax: 1400, xstep: 1, ystep: 200, xl: "t in ms", yl: "F in N" },
+    teile: [
+      "Lies die Kontaktzeit Δt und die größte Kraft ab.",
+      "Bestimme den Kraftstoß aus der Fläche unter der Kurve.",
+      "Berechne die mittlere Kraft F̄. Erkläre, warum sie kleiner ist als die größte Kraft.",
+      "Berechne die Geschwindigkeit des Balls nach dem Aufschlag in m/s und in km/h."],
+    tipps: [
+      "Zeit in Sekunden: 5 ms = 0,005 s. Die Fläche ist ein Dreieck: ½ · Grundseite · Höhe.",
+      "Kraftstoß = Δp = F̄ · Δt. Der Ball ruht vorher, also Δp = m · u und u = {Δp|m}. Masse in kg einsetzen."],
+    loesung: [
+      "Δt = 5 ms = 0,005 s. Die größte Kraft beträgt 1200 N.",
+      "Fläche = ½ · 0,005 s · 1200 N = 3,0 N·s. Das ist der Kraftstoß und damit Δp = 3,0 kg·m/s.",
+      "F̄ = {3,0 N·s|0,005 s} = 600 N. Die Kraft steigt erst an und fällt dann wieder ab, sie ist fast die ganze Zeit kleiner als die Spitze. Das Rechteck mit derselben Fläche ist nur halb so hoch.",
+      "u = 3,0 kg·m/s : 0,058 kg ≈ 52 m/s. In km/h: 52 m/s · 3,6 ≈ 186 km/h."] },
+  { thema: "Beschleunigung und Kraft", titel: "Landung auf dem Mond",
+    muster: [["a = {Δv|Δt} = {4,8 m/s − 0|3,0 s} = 1,6 m/s²", "A: Das entspricht g auf dem Mond (1,62 m/s²): Das Modul fällt frei."], ["Mond: F<sub>G</sub> = m · g = 1500 kg · 1,62 N/kg = 2430 N", "Erde: F<sub>G</sub> = 1500 kg · 9,81 N/kg ≈ 14 700 N"], ["A: 1500 kg. Die Masse ist überall gleich, nur die Gewichtskraft hängt vom Ort ab."], ["a = {Δv|Δt} = {0 − 4,8 m/s|2,0 s} = −2,4 m/s²", "F = m · a = 1500 kg · 2,4 m/s² = 3600 N", "A: Eine Kraft von 3600 N bremst das Modul, sie zeigt nach oben."], ["Strecke = Fläche unter dem Graphen (Dreieck)", "s = ½ · 3,0 s · 4,8 m/s = 7,2 m", "A: In Abschnitt I fällt das Modul 7,2 m."]],
+    text: "Ein Landemodul (m = 1500 kg) schwebt dicht über der Mondoberfläche. Die Triebwerke werden abgeschaltet und das Modul fällt frei (Abschnitt I). Dann zündet das Bremstriebwerk (Abschnitt II). Das Diagramm zeigt die Geschwindigkeit nach unten.",
+    dia: { pts: [[0, 0], [3, 4.8], [5, 0]], xmax: 6, ymax: 6, xstep: 1, ystep: 1, xl: "t in s", yl: "v in m/s", ab: [[0, 3, "I"], [3, 5, "II"]] },
+    teile: [
+      "Bestimme die Beschleunigung in Abschnitt I. Vergleiche mit g auf dem Mond (1,62 N/kg).",
+      "Berechne die Gewichtskraft des Moduls auf dem Mond und auf der Erde.",
+      "Welche Masse hat das Modul auf dem Mond? Begründe.",
+      "Berechne die Beschleunigung in Abschnitt II und die Kraft, die das Modul abbremst.",
+      "Bestimme die Strecke, die das Modul in Abschnitt I fällt."],
+    tipps: [
+      "Die Steigung im v-t-Diagramm ist die Beschleunigung. Ein frei fallender Körper hat a = g. Die Masse hängt nicht vom Ort ab.",
+      "a = {Δv|Δt}, F<sub>G</sub> = m · g und F = m · a. Die Strecke ist die Fläche unter dem Graphen, hier ein Dreieck."],
+    loesung: [
+      "a = 4,8 m/s : 3,0 s = 1,6 m/s². Das passt zu g auf dem Mond (1,62 m/s²): Das Modul fällt frei.",
+      "Mond: F<sub>G</sub> = 1500 kg · 1,62 N/kg = 2430 N. Erde: F<sub>G</sub> = 1500 kg · 9,81 N/kg ≈ 14 700 N.",
+      "1500 kg. Die Masse ist überall gleich, nur die Gewichtskraft hängt vom Ort ab.",
+      "a = (0 − 4,8 m/s) : 2,0 s = −2,4 m/s². F = 1500 kg · 2,4 m/s² = 3600 N, entgegen der Bewegung, also nach oben.",
+      "Dreieck: s = ½ · 3,0 s · 4,8 m/s = 7,2 m."] }
+]}
+];
 
-/* GT-Portal: Übersicht, Info-Karte, Inhalts-Ansicht, Update */
+/* ---------- Ansicht: Blatt im Heftstil, Hilfe-Spalte, Druck ---------- */
+(function () {
+  'use strict';
+  const P = window.GT_PROBEN || [];
+  const ABC = 'abcdefgh';
+  const hfx = (s) => { let t = String(s == null ? '' : s), a; while ((a = t.replace(/\{([^{}|]*)\|([^{}|]*)\}/g, '<span class="fr"><span>$1</span><span>$2</span></span>')) !== t) t = a; return t; };
+  const ST = { id: 'p1', stufe: {}, ansicht: 'a' };
+  try { Object.assign(ST, JSON.parse(localStorage.getItem('gt-probe') || '{}')); } catch (e) { /* egal */ }
+  const save = () => { try { localStorage.setItem('gt-probe', JSON.stringify(ST)); } catch (e) { /* egal */ } };
+  const akt = () => P.find((p) => p.id === ST.id) || P[0];
+  const fmt = (v) => String(v).replace('.', ',');
+
+  // Diagramm (v-t oder F-t) mit Raster, Achsen, Graph und Abschnitten
+  function dia(id, d) {
+    const G = window.GTL._G, x0 = 70, y0 = 250, W = 500, H = 210;
+    const X = (t) => x0 + t / d.xmax * W, Y = (v) => y0 - v / d.ymax * H;
+    let g = '';
+    for (let t = d.xstep; t < d.xmax - 1e-9; t += d.xstep) g += G.l(X(t), y0, X(t), Y(d.ymax), 'gl') + G.t(X(t), y0 + 20, fmt(+t.toFixed(2)), 'st');
+    for (let v = d.ystep; v <= d.ymax + 1e-9; v += d.ystep) g += G.l(x0, Y(v), X(d.xmax), Y(v), 'gl') + G.t(x0 - 8, Y(v) + 5, fmt(+v.toFixed(2)), 'st', 'end');
+    g += G.t(x0 - 8, y0 + 5, '0', 'st', 'end');
+    (d.ab || []).forEach(([a, b, n]) => { if (a > 0) g += G.l(X(a), y0, X(a), Y(d.ymax), 'md'); g += G.t((X(a) + X(b)) / 2, Y(d.ymax) + 18, n, 'mt'); });
+    g += G.pf(id, x0, y0, X(d.xmax) + 26, y0, 'k', 'ax') + G.pf(id, x0, y0, x0, Y(d.ymax) - 22, 'k', 'ax');
+    g += G.t(X(d.xmax) + 26, y0 + 24, d.xl, 'gr', 'end') + G.l(X(d.xmax), y0, X(d.xmax), Y(d.ymax), 'gl') + G.t(x0 + 8, Y(d.ymax) - 12, d.yl, 'gr', 'start');
+    if (d.pts) g += '<polyline class="pbd2" points="' + d.pts.map(([t, v]) => X(t) + ',' + Y(v)).join(' ') + '"/>';
+    (d.serien || []).forEach((s) => {
+      g += '<polyline class="' + s.cls + '" points="' + s.pts.map(([t, v]) => X(t) + ',' + Y(v)).join(' ') + '"/>';
+      if (s.n) g += G.t(X(s.at[0]) + 10, Y(s.at[1]) - 8, s.n, s.cls === 'm' ? 'mt' : 'bt', 'start');
+    });
+    return G.svg(id, 640, 280, g, 'Diagramm ' + d.yl + ' über ' + d.xl);
+  }
+
+  function blatt(p, druck) {
+    let h = '<article class="hblatt pblatt"><header class="hkopf"><span class="hknr">' + p.id.slice(1) + '</span><div><span class="heye">GT · Probearbeit · Impuls &amp; Stöße, Beschleunigung und Kraft</span><h2>' + p.titel + '</h2></div></header>' +
+      '<p class="pzeile">Hilfsmittel: Taschenrechner, Formelsammlung</p><p class="pname">Name: ______________________________ &nbsp; Datum: ______________</p>';
+    p.aufgaben.forEach((a, i) => {
+      h += '<section class="habs paufg" id="pa-' + p.id + '-' + i + '"><h3><span class="hnr">' + (i + 1) + '</span>' + a.thema + ': ' + a.titel + '</h3>' +
+        '<p class="hb text">' + hfx(a.text) + '</p>' + (a.dia ? '<figure class="hb skizze">' + dia('pd-' + p.id + '-' + i, a.dia) + '</figure>' : '') +
+        '<ol class="pteile">' + a.teile.map((t, k) => '<li><b>' + ABC[k] + ')</b><div>' + hfx(t) + '<div class="praum"></div></div></li>').join('') + '</ol>' +
+        (druck ? '' : '<button type="button" class="btn small phbtn" data-hilfe="' + i + '">Hilfe zu Aufgabe ' + (i + 1) + '</button>') + '</section>';
+    });
+    return h + '</article>';
+  }
+  // Musterlösung: A4-Blatt im Layout der Arbeit, Lösung jeweils unter der Teilaufgabe
+  function mZeile(z, id) {
+    if (z && typeof z === 'object' && z.dia) return '<figure class="mdia">' + dia(id, z.dia) + '</figure>';
+    let t = hfx(z).replace(/^(Geg\.:)/, '<b class="mlab">$1</b>').replace(/(&nbsp;\s*)(Ges\.:)/, '$1<b class="mlab">$2</b>');
+    if (/^A: /.test(z)) return '<p class="mz mA"><b class="mlab">A:</b> ' + t.slice(3) + '</p>';
+    return '<p class="mz">' + t + '</p>';
+  }
+  function musterBlatt(p) {
+    let h = '<article class="hblatt pblatt pmuster"><header class="hkopf"><span class="hknr">' + p.id.slice(1) + '</span><div><span class="heye">GT · Probearbeit · Impuls &amp; Stöße, Beschleunigung und Kraft</span><h2>' + p.titel + '</h2></div><span class="mstempel">Musterlösung</span></header>' +
+      '<p class="pzeile">Hilfsmittel: Taschenrechner, Formelsammlung</p>';
+    p.aufgaben.forEach((a, i) => {
+      h += '<section class="habs paufg"><h3><span class="hnr">' + (i + 1) + '</span>' + a.thema + ': ' + a.titel + '</h3>' +
+        '<p class="hb text mtext">' + hfx(a.text) + '</p>' + (a.dia ? '<figure class="hb skizze">' + dia('pm-' + p.id + '-' + i, a.dia) + '</figure>' : '') +
+        '<ol class="pteile">' + a.teile.map((t, k) => '<li><b>' + ABC[k] + ')</b><div><div class="mfrage">' + hfx(t) + '</div><div class="mlos">' +
+          (a.muster && a.muster[k] ? a.muster[k] : [a.loesung[k]]).map((z, n) => mZeile(z, 'pm-' + p.id + '-' + i + '-' + k + '-' + n)).join('') + '</div></div></li>').join('') + '</ol></section>';
+    });
+    return h + '</article>';
+  }
+  const STUFEN = ['Tipp 1', 'Tipp 2', 'Lösung'];
+  function hilfeKarte(p, a, i) {
+    const s = ST.stufe[p.id + i] || 0;
+    let h = '<div class="card phk" id="ph-' + i + '"><div class="phkopf"><span class="hnr">' + (i + 1) + '</span><b>' + a.thema + '</b></div>';
+    if (s >= 1) h += '<div class="phstufe t1"><span>Tipp 1</span><p>' + hfx(a.tipps[0]) + '</p></div>';
+    if (s >= 2) h += '<div class="phstufe t2"><span>Tipp 2</span><p>' + hfx(a.tipps[1]) + '</p></div>';
+    if (s >= 3) h += '<div class="phstufe t3"><span>Lösung</span><ol class="pteile">' + a.loesung.map((t, k) => '<li><b>' + ABC[k] + ')</b><div>' + hfx(t) + '</div></li>').join('') + '</ol></div>';
+    h += '<div class="phbtns">' + (s < 3 ? '<button type="button" class="btn small primary" data-stufe="' + i + '">' + STUFEN[s] + ' zeigen</button>' : '') +
+      (s > 0 ? '<button type="button" class="btn small" data-zu="' + i + '">Ausblenden</button>' : '') + '</div></div>';
+    return h;
+  }
+  function render(root) {
+    const p = akt(); ST.id = p.id; save();
+    root.innerHTML = '';
+    const kopf = document.createElement('header'); kopf.className = 'lkopf';
+    kopf.innerHTML = '<div class="ltitel"><span class="leye">Klassenarbeit üben</span><h1>Probearbeiten</h1></div>' +
+      '<div class="seg pseg">' + P.map((x) => '<button type="button" data-probe="' + x.id + '" aria-pressed="' + (x === p) + '">' + x.titel + '</button>').join('') + '</div>' +
+      '<div class="seg pans">' + [['a', 'Aufgaben'], ['m', 'Musterlösung']].map(([k, n]) => '<button type="button" data-ansicht="' + k + '" aria-pressed="' + (ST.ansicht === k) + '">' + n + '</button>').join('') + '</div>' +
+      '<button type="button" class="btn small" data-druck="">' + (ST.ansicht === 'm' ? 'Musterlösung drucken / PDF' : 'Drucken / PDF') + '</button>';
+    root.appendChild(kopf);
+    const w = document.createElement('div'); w.className = 'pwrap';
+    if (ST.ansicht === 'm') { w.classList.add('nurblatt'); w.innerHTML = '<div class="heft">' + musterBlatt(p) + '</div>'; }
+    else w.innerHTML = '<div class="heft">' + blatt(p) + '</div><aside class="philfe"><p class="phinfo">Gestufte Hilfe: erst Tipp 1, dann Tipp 2, zuletzt die Lösung. Versuche es zuerst allein.</p>' + p.aufgaben.map((a, i) => hilfeKarte(p, a, i)).join('') + '</aside>';
+    root.appendChild(w);
+    root.onclick = (e) => {
+      const b = e.target.closest('button'); if (!b) return;
+      if (b.dataset.probe) { ST.id = b.dataset.probe; render(root); root.scrollTop = 0; }
+      else if (b.dataset.ansicht) { ST.ansicht = b.dataset.ansicht; save(); render(root); root.scrollTop = 0; }
+      else if (b.dataset.stufe != null) { const k = ST.id + b.dataset.stufe; ST.stufe[k] = Math.min(3, (ST.stufe[k] || 0) + 1); save(); neuKarte(root, +b.dataset.stufe); }
+      else if (b.dataset.zu != null) { ST.stufe[ST.id + b.dataset.zu] = 0; save(); neuKarte(root, +b.dataset.zu); }
+      else if (b.dataset.hilfe != null) { const c = root.querySelector('#ph-' + b.dataset.hilfe); if (c) { c.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); c.classList.remove('blink'); void c.offsetWidth; c.classList.add('blink'); } }
+      else if (b.dataset.druck != null) drucken(root, b.dataset.druck);
+    };
+  }
+  function neuKarte(root, i) { const p = akt(), alt = root.querySelector('#ph-' + i); if (alt) alt.outerHTML = hilfeKarte(p, p.aufgaben[i], i); }
+  function drucken(root, l) {
+    const q = 'probe:' + akt().id + (ST.ansicht === 'm' ? ':m' : '');
+    const eigen = window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+    if (eigen) { location.href = 'x-safari-' + new URL(location.pathname + '?druck=' + encodeURIComponent(q), location.href).href; return; }
+    try { window.print(); } catch (e) { /* egal */ }
+  }
+  // Reine Druckansicht (?druck=probe:p1 oder probe:p1:m für die Musterlösung)
+  function renderDruck(root, q) {
+    const [, id, l] = String(q).split(':'); ST.id = id;
+    const p = akt();
+    root.innerHTML = '<header class="lkopf"><button type="button" class="btn small" id="pzur">‹ Zum Portal</button><div class="ltitel"><span class="leye">Druckansicht</span><h1>' + p.titel + (l === 'm' ? ' · Musterlösung' : '') + '</h1></div><button type="button" class="btn small primary" id="pdr">Drucken / Als PDF sichern</button></header>' +
+      '<p class="hdruckhinweis">Erscheint kein Druckfenster, tippe in Safari auf <b>Teilen</b> und dann auf <b>Drucken</b>. Für eine PDF-Datei wählst du im Druckfenster <b>Teilen</b> und dann <b>In Dateien sichern</b>.</p>' +
+      '<div class="heft">' + (l === 'm' ? musterBlatt(p) : blatt(p, true)) + '</div>';
+    root.querySelector('#pzur').onclick = () => { location.href = location.pathname; };
+    root.querySelector('#pdr').onclick = () => { try { window.print(); } catch (e) { /* egal */ } };
+    setTimeout(() => { try { window.print(); } catch (e) { /* egal */ } }, 700);
+  }
+  window.GTP = { render, renderDruck, anzahl: P.length };
+})();
+</script>
+<script>
+/* GT-Portal: Startseite (Apps), Info-Karte, Inhalts-Ansicht, Update, Farbmodus */
 (function () {
   'use strict';
   const D = JSON.parse(document.getElementById('data').textContent);
@@ -893,23 +1475,98 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   const TYP = { spiel: { n: 'Spiel', c: '#19e6ff' }, zusammenfassung: { n: 'Zusammenfassung', c: '#37ff8b' }, folien: { n: 'Folien', c: '#ffb52e' } };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const today = new Date().toISOString().slice(0, 10);
-  const LOCK = '<svg viewBox="0 0 24 24" fill="none" stroke="#ffb52e" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>';
+  /* Termin der Klassenarbeit (Countdown auf der Startseite). Ändern: Titel und Datum (JJJJ-MM-TT) anpassen. */
+  const KA = { titel: 'Klassenarbeit 2', datum: '2026-12-15' };
+  const ICO = {
+    rechts: '<path d="M9 5l7 7-7 7"/>',
+    heft: '<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5v17M12 8h4M12 11.5h4"/>',
+    karten: '<rect x="6.5" y="3" width="14" height="10" rx="2" transform="rotate(8 13.5 8)"/><rect x="3.5" y="9" width="14" height="11" rx="2"/>',
+    ziel: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1" fill="currentColor"/>',
+    schloss: '<rect x="5" y="11" width="14" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+    sonne: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4"/>',
+    kalender: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/>',
+    probe: '<path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 6 20V4a.5.5 0 0 1 .5-.5z"/><path d="M14 3.5V8h4M9 13l2 2 4-4"/>',
+    mond: '<path d="M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10z"/>'
+  };
+  const icon = (n, s) => '<svg class="ico" viewBox="0 0 24 24" width="' + (s || 22) + '" height="' + (s || 22) + '" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ICO[n] + '</svg>';
   const S = { reg: null, pending: null, inViewer: false, reloading: false, cur: null };
   window.__GT = S;
 
-  /* ---------- Übersicht ---------- */
+  /* ---------- Farbmodus (hell/dunkel, gespeichert unter gt-theme) ---------- */
+  function theme(neu) {
+    let t = ''; try { t = localStorage.getItem('gt-theme') || ''; } catch (e) { /* egal */ }
+    if (neu) { t = neu; try { localStorage.setItem('gt-theme', t); } catch (e) { /* egal */ } }
+    if (t) document.documentElement.setAttribute('data-theme', t);
+    const dunkel = t ? t === 'dark' : !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+    const b = $('themeBtn'); b.innerHTML = icon(dunkel ? 'sonne' : 'mond', 20); b.setAttribute('aria-label', dunkel ? 'Heller Modus' : 'Dunkler Modus'); b.title = b.getAttribute('aria-label');
+    return dunkel;
+  }
+  $('themeBtn').addEventListener('click', () => theme(theme() ? 'light' : 'dark'));
+  theme();
+
+  /* ---------- Startseite: Heft, Karten, Ich-kann ---------- */
+  function kartenStand() {
+    const H = (window.GTL && window.GTL.HEFTE) || [];
+    const alle = H.flatMap((h) => h.kapitel.flatMap((k) => k.karten || []));
+    let s = {}; try { s = JSON.parse(localStorage.getItem('gt-karten')) || {}; } catch (e) { /* egal */ }
+    const srs = s.srs || {}, sel = s.sel || {}, jetzt = Date.now();
+    const gewaehlt = alle.filter((c) => sel[c.id] !== false);
+    return { gesamt: alle.length, gelernt: alle.filter((c) => srs[c.id] && srs[c.id].reps).length, faellig: gewaehlt.filter((c) => !srs[c.id] || srs[c.id].due <= jetzt).length };
+  }
+  function renderBento() {
+    const HEFTE = (window.GTL && window.GTL.HEFTE) || [];
+    let st = {}; try { st = JSON.parse(localStorage.getItem('gt-heft') || '{}'); } catch (e) { /* egal */ }
+    const H = HEFTE.find((h) => h.thema === st.thema) || HEFTE[0];
+    const K = kartenStand();
+    let h = '';
+    if (H) {
+      h += '<div class="tile theft" role="button" tabindex="0" data-heft="' + esc(H.thema) + '">' +
+        '<div class="theft-top"><span class="kap">Heft</span><span class="tico">' + icon('heft', 30) + '</span></div>' +
+        '<h2>' + esc(H.titel) + '</h2><p class="tsub">Alles Wichtige kurz und klar. Zum Nachlesen und Drucken.</p>' +
+        '<div class="kapliste">' + H.kapitel.map((k) => '<button type="button" class="kapbtn" data-heft="' + esc(H.thema) + '" data-kap="' + esc(k.kap) + '"><b>' + k.nr + '</b>' + k.titel + '</button>').join('') + '</div>' +
+        '<p class="tmeta">' + H.kapitel.length + ' Kapitel' + (HEFTE.length > 1 ? ' · ' + HEFTE.length + ' Hefte' : '') + '</p>' +
+        '<span class="cta">' + (st.kap && st.thema === H.thema && st.kap !== 'alle' ? 'Weiterlesen' : 'Aufschlagen') + icon('rechts', 20) + '</span>' +
+        '<svg class="deco" viewBox="0 0 200 200" aria-hidden="true"><rect x="50" y="30" width="110" height="140" rx="10" fill="none" stroke="currentColor" stroke-width="10"/><path d="M80 30v140M100 70h40M100 100h40" stroke="currentColor" stroke-width="10" stroke-linecap="round"/></svg></div>';
+      h += '<div class="tile tkarten" role="button" tabindex="0" data-go="karten"><div class="trow"><span class="tico">' + icon('karten', 30) + '</span><h2>Karteikarten</h2></div>' +
+        '<p class="kzahlbig">' + K.gelernt + '<small>' + (K.gelernt === 1 ? 'Karte' : 'Karten') + ' schon gelernt</small></p>' +
+        '<button type="button" class="cta ksmall" data-abfrage="1">' + (K.gelernt ? 'Weitermachen' : 'Starten') + icon('rechts', 18) + '</button></div>';
+      h += '<button type="button" class="tile tikann" data-heft="' + esc(H.thema) + '" data-modus="ichkann"><div class="trow"><span class="tico">' + icon('ziel', 30) + '</span><h2>Ich-kann-Liste</h2></div>' +
+        '<p class="tsub">Was kann ich schon sicher? Ehrlich ankreuzen, Lücken schließen.</p><span class="cta">Prüfen' + icon('rechts', 20) + '</span></button>';
+    }
+    h += '<button type="button" class="tile tprobe" data-go="probe"><div class="trow"><span class="tico">' + icon('probe', 30) + '</span><h2>Probearbeiten</h2></div>' +
+      '<p class="tsub">' + ((window.GTP && window.GTP.anzahl) || 0) + ' Arbeiten mit gestufter Hilfe</p><span class="cta">Üben' + icon('rechts', 18) + '</span></button>';
+    const sicht = D.inhalte.filter((i) => !i.gesperrt);
+    h += '<button type="button" class="tile tapps" data-go="apps"><div class="tapps-txt"><span class="kap">Apps</span><h2>Übungen &amp; Spiele</h2><p class="tsub">' + sicht.length + ' Apps zu ' + D.themen.filter((t) => sicht.some((i) => i.thema === t.id)).length + ' Themen</p></div>' +
+      '<div class="tapps-ic" aria-hidden="true">' + sicht.slice(0, 6).map((i) => '<span><img src="' + esc(i.icon) + '" alt=""></span>').join('') + '</div>' +
+      '<span class="cta">Alle Apps' + icon('rechts', 20) + '</span></button>';
+    $('bento').innerHTML = h;
+    // Dezenter Knopf „Weitermachen“, sobald eine App schon einmal geöffnet wurde
+    const p = $('pillK');
+    let z = ''; try { z = localStorage.getItem('gt-zuletzt') || ''; } catch (e) { /* egal */ }
+    const zi = find(z);
+    p.hidden = !zi || !!zi.gesperrt;
+    // Countdown zur Klassenarbeit
+    const c = $('countdown'), dp = KA.datum.split('-'), ziel = new Date(+dp[0], +dp[1] - 1, +dp[2]), heute = new Date(), h0 = new Date(heute.getFullYear(), heute.getMonth(), heute.getDate());
+    const tage = Math.round((ziel - h0) / 864e5);
+    c.hidden = tage < 0;
+    c.innerHTML = icon('kalender', 22) + '<span><b>' + esc(KA.titel) + '</b><br>' + (+dp[2]) + '.' + (+dp[1]) + '. · ' + (tage === 0 ? 'heute' : tage === 1 ? 'morgen' : 'noch ' + tage + ' Tage') + '</span>';
+    if (zi) { p.dataset.weiter = zi.id; p.innerHTML = '<span>Weitermachen: <b>' + esc(zi.titel) + '</b></span>' + icon('rechts', 18); }
+  }
+
+  /* ---------- Apps ---------- */
   function render() {
     $('ver').textContent = D.stand + ' · ' + D.version.split('-').pop();
     $('list').innerHTML = D.themen.map((t) => {
       const items = D.inhalte.filter((i) => i.thema === t.id);
       if (!items.length) return '';
-      return '<section class="thema"><h2>' + esc(t.titel) + '</h2><div class="grid">' + items.map((i) => {
+      return '<section class="thema"><h3>' + esc(t.titel) + '</h3><div class="grid">' + items.map((i) => {
         const neu = i.neuBis && i.neuBis >= today && !i.gesperrt;
-        return '<button class="tile' + (i.gesperrt ? ' lock' : '') + '" data-id="' + esc(i.id) + '" style="--c:' + esc(i.farbe) + '">' +
-          '<span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><span class="tt">' + esc(i.titel) + '</span><span class="bd">' + TYP[i.typ].n + '</span>' +
-          (neu ? '<i class="neu">NEU</i>' : '') + (i.gesperrt ? '<i class="lk">' + LOCK + '</i>' : '') + '</button>';
+        return '<button type="button" class="app' + (i.gesperrt ? ' lock' : '') + '" data-id="' + esc(i.id) + '" style="--c:' + esc(i.farbe) + '">' +
+          '<span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><span class="tx"><span class="tt">' + esc(i.titel) + '</span><span class="meta"><span class="bd">' + TYP[i.typ].n + '</span>' +
+          (neu ? '<i class="neu">NEU</i>' : '') + (i.gesperrt ? '<i class="lk">' + icon('schloss', 14) + 'gesperrt</i>' : '') + '</span></span></button>';
       }).join('') + '</div></section>';
     }).join('');
+    renderBento();
   }
   const find = (id) => D.inhalte.find((i) => i.id === id);
 
@@ -917,8 +1574,8 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   function openSheet(id) {
     const i = find(id); if (!i) return;
     S.cur = i;
-    $('sheetCard').innerHTML = '<div class="sh-top" style="--c:' + esc(i.farbe) + '"><span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><div><h3>' + esc(i.titel) + '</h3><div class="bd">' + TYP[i.typ].n + '</div></div></div>' +
-      '<div class="sh-txt">' + esc(i.beschreibung || '') + '</div>' + (i.gesperrt ? '<div class="sh-lock">🔒 ' + esc(i.sperrtext) + '</div>' : '') +
+    $('sheetCard').innerHTML = '<div class="sh-top" style="--c:' + esc(i.farbe) + '"><span class="ic"><img src="' + esc(i.icon) + '" alt=""></span><div><h3>' + esc(i.titel) + '</h3><span class="bd">' + TYP[i.typ].n + '</span></div></div>' +
+      '<div class="sh-txt">' + esc(i.beschreibung || '') + '</div>' + (i.gesperrt ? '<div class="sh-lock">' + esc(i.sperrtext) + '</div>' : '') +
       '<div class="sh-btns"><button class="btn" id="shClose">Schließen</button><button class="btn primary" id="shOpen"' + (i.gesperrt ? ' disabled' : '') + '>Öffnen</button></div>';
     $('sheet').hidden = false;
   }
@@ -928,6 +1585,7 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   function openContent(i) {
     if (i.gesperrt) return;
     closeSheet();
+    try { localStorage.setItem('gt-zuletzt', i.id); } catch (e) { /* egal */ }
     $('vTitle').textContent = i.titel;
     $('vFrame').src = 'inhalte/' + i.id + '/' + i.start;
     $('viewer').hidden = false;
@@ -939,18 +1597,37 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
     S.inViewer = false;
     $('viewer').hidden = true;
     $('vFrame').src = 'about:blank';
+    renderBento();
     if (!fromPop) { try { history.back(); } catch (e) { /* egal */ } }
     if (S.pending) applyUpdate();
   }
   window.addEventListener('popstate', () => closeContent(true));
 
   /* ---------- Bedienung ---------- */
-  $('list').addEventListener('click', (e) => { const t = e.target.closest('.tile'); if (t) openSheet(t.dataset.id); });
+  $('list').addEventListener('click', (e) => { const t = e.target.closest('.app'); if (t) openSheet(t.dataset.id); });
+  // Kacheln der Startseite und Logo: Bereich wechseln, Heft an der richtigen Stelle aufschlagen
+  function go(el) {
+    if (el.dataset.abfrage && window.GTL) { showTab('karten'); window.GTL.startAbfrage($('pKarten')); return; }
+    if (el.dataset.weiter) { const i = find(el.dataset.weiter); if (i) openContent(i); return; }
+    if (el.dataset.go) return showTab(el.dataset.go);
+    if (el.dataset.heft && window.GTL) {
+      const o = { thema: el.dataset.heft, modus: el.dataset.modus || 'heft' };
+      if (el.dataset.kap) o.kap = el.dataset.kap;
+      window.GTL.setHeft(o);
+      showTab('heft');
+    }
+  }
+  $('app').addEventListener('click', (e) => { const el = e.target.closest('[data-abfrage],[data-go],[data-heft],[data-weiter]'); if (el && !e.target.closest('#list')) go(el); });
+  $('bento').addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.theft,.tkarten')) { e.preventDefault(); go(e.target); } });
   $('sheet').addEventListener('click', (e) => {
     if (e.target === $('sheet') || e.target.id === 'shClose') closeSheet();
     else if (e.target.id === 'shOpen') openContent(S.cur);
   });
   $('vBack').addEventListener('click', () => closeContent(false));
+  // Themenfremd: Übungen zur KA der Strom-Werkstatt (Elektrizitätslehre), unverändert übernommen
+  // Läuft als eigener Bereich unter der Kopfzeile; „Zurück“ führt zum vorherigen Bereich
+  $('btnElektro').addEventListener('click', () => { closeSheet(); showTab('elektro'); });
+  $('eBack').addEventListener('click', () => showTab(S.vorher || 'start'));
   window.addEventListener('keydown', (e) => { if (e.key === 'Escape') { if (S.inViewer) closeContent(false); else closeSheet(); } });
 
   /* ---------- Toast ---------- */
@@ -1015,16 +1692,22 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   document.addEventListener('visibilitychange', () => { if (!document.hidden) pruefen(true); });
 
   /* ---------- Reiter: Apps, Heft, Karten ---------- */
-  const PANES = { apps: 'home', heft: 'pHeft', karten: 'pKarten' };
+  const PANES = { start: 'home', apps: 'pApps', heft: 'pHeft', karten: 'pKarten', probe: 'pProbe', elektro: 'pElektro' };
+  const CTX = { start: '', apps: 'Apps', heft: 'Heft', karten: 'Karteikarten', probe: 'Probearbeiten', elektro: 'Elektro' };
   function showTab(t) {
-    if (!PANES[t]) t = 'apps';
+    if (!PANES[t]) t = 'start';
+    if (t === 'elektro' && S.tab !== 'elektro') S.vorher = S.tab;
     Object.keys(PANES).forEach((k) => { const p = $(PANES[k]); p.hidden = k !== t; p.classList.toggle('aktiv', k === t); });
-    document.querySelectorAll('#tabbar button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+    document.querySelectorAll('#tabbar button[data-tab]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.tab === t)));
+    $('ctx').textContent = CTX[t];
     S.tab = t;
-    try { localStorage.setItem('gt-tab', t); } catch (e) { /* egal */ }
+    if (t !== 'elektro') { try { localStorage.setItem('gt-tab', t); } catch (e) { /* egal */ } }
     if (S.pending && t !== 'karten') { applyUpdate(); return; }
-    if (t === 'heft') window.GTL.renderHeft($('pHeft'));
+    if (t === 'start') renderBento();
+    else if (t === 'heft') window.GTL.renderHeft($('pHeft'));
     else if (t === 'karten') window.GTL.renderKarten($('pKarten'));
+    else if (t === 'probe' && window.GTP) window.GTP.render($('pProbe'));
+    else if (t === 'elektro' && !$('eFrame').getAttribute('src')) $('eFrame').src = 'inhalte/strom-werkstatt/index.html#/ka2';
     $(PANES[t]).scrollTop = 0;
   }
   S.showTab = showTab;
@@ -1033,11 +1716,11 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   render();
   const druck = new URLSearchParams(location.search).get('druck');
   if (druck) {                                 // reine Druckansicht des Hefts (wird aus der Home-Bildschirm-App in Safari geöffnet)
-    S.druck = true; $('tabbar').hidden = true; $('home').hidden = true;
-    $('pHeft').hidden = false; $('pHeft').classList.add('aktiv');
-    window.GTL.renderDruck($('pHeft'), druck);
+    S.druck = true; $('top').hidden = true; $('home').hidden = true;
+    if (/^probe:/.test(druck) && window.GTP) { $('pProbe').hidden = false; $('pProbe').classList.add('aktiv'); window.GTP.renderDruck($('pProbe'), druck); }
+    else { $('pHeft').hidden = false; $('pHeft').classList.add('aktiv'); window.GTL.renderDruck($('pHeft'), druck); }
   } else {
-    let t = 'apps'; try { t = localStorage.getItem('gt-tab') || 'apps'; } catch (e) { /* egal */ }
+    let t = 'start'; try { t = localStorage.getItem('gt-tab') || 'start'; } catch (e) { /* egal */ }
     showTab(t);
   }
   setupSW();
@@ -1045,7 +1728,6 @@ figure.hb.skizze figcaption{font-size:14px;line-height:1.4;color:#5d6675;margin:
   try { if (/[?&]neu=/.test(location.search)) history.replaceState(null, '', location.pathname); } catch (e) { /* egal */ }
   try { if (localStorage.getItem('gt-updated')) { localStorage.removeItem('gt-updated'); toast('Aktualisiert auf Version ' + D.version.split('-').pop()); } } catch (e) { /* egal */ }
 })();
-
 </script>
 </body>
 </html>
